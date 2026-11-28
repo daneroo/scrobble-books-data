@@ -1,5 +1,54 @@
 [
   {
+    "id": "4338550486",
+    "title": "One Hundred Years of Solitude",
+    "bookId": "320",
+    "bookURL": "https://www.goodreads.com/book/show/320.One_Hundred_Years_of_Solitude",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1327881361l/320._SX50_.jpg",
+    "isbn": "",
+    "userRating": 0,
+    "userAddedAt": "2021-11-14T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "1967",
+    "numPages": "417",
+    "workId": "3295655",
+    "userUpdatedAt": "2026-11-27T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "Probably Garcí­a Márquez finest and most famous work. <i>One Hundred Years of Solitude</i> tells the story of the rise and fall, birth and death of a mythical town of Macondo through the history of the Buendia family. Inventive, amusing, magnetic, sad, alive with unforgettable men and women, and with a truth and understanding that strike the soul. <i>One Hundred Years of Solitude</i> is a masterpiece of the art of fiction.",
+    "authorName": "Gabriel García Márquez",
+    "timeline": [
+      {
+        "dateText": "November 14, 2021",
+        "event": "Shelved as: on-deck"
+      },
+      {
+        "dateText": "November 14, 2021",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "November 14, 2021",
+        "event": "Shelved as: to-read"
+      },
+      {
+        "dateText": "February 2, 2022",
+        "event": "Shelved as: on-deck"
+      },
+      {
+        "dateText": "November 27, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "November 27, 2026",
+        "event": "20.0%"
+      }
+    ]
+  },
+  {
     "id": "9122962300",
     "title": "Mavericks (Expeditionary Force, #6)",
     "bookId": "40280648",
@@ -161,7 +210,7 @@
     "userAddedAt": "2026-11-23T08:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "3.2",
+    "averageRating": "3.3",
     "bookPublished": "",
     "numPages": "320",
     "workId": "282470484",
@@ -46865,47 +46914,6 @@
       {
         "dateText": "February 2, 2022",
         "event": "Shelved"
-      }
-    ]
-  },
-  {
-    "id": "4338550486",
-    "title": "One Hundred Years of Solitude",
-    "bookId": "320",
-    "bookURL": "https://www.goodreads.com/book/show/320.One_Hundred_Years_of_Solitude",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1327881361l/320._SX50_.jpg",
-    "isbn": "",
-    "userRating": 0,
-    "userAddedAt": "2021-11-14T08:00:00.000Z",
-    "userShelf": "on-deck",
-    "userTags": [],
-    "averageRating": "4.1",
-    "bookPublished": "1967",
-    "numPages": "417",
-    "workId": "3295655",
-    "userUpdatedAt": "2022-02-02T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "Probably Garcí­a Márquez finest and most famous work. <i>One Hundred Years of Solitude</i> tells the story of the rise and fall, birth and death of a mythical town of Macondo through the history of the Buendia family. Inventive, amusing, magnetic, sad, alive with unforgettable men and women, and with a truth and understanding that strike the soul. <i>One Hundred Years of Solitude</i> is a masterpiece of the art of fiction.",
-    "authorName": "Gabriel García Márquez",
-    "timeline": [
-      {
-        "dateText": "November 14, 2021",
-        "event": "Shelved as: on-deck"
-      },
-      {
-        "dateText": "November 14, 2021",
-        "event": "Shelved"
-      },
-      {
-        "dateText": "November 14, 2021",
-        "event": "Shelved as: to-read"
-      },
-      {
-        "dateText": "February 2, 2022",
-        "event": "Shelved as: on-deck"
       }
     ]
   },
