@@ -14,7 +14,7 @@
     "bookPublished": "1967",
     "numPages": "417",
     "workId": "3295655",
-    "userUpdatedAt": "2026-11-27T08:00:00.000Z",
+    "userUpdatedAt": "2026-11-28T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -45,6 +45,10 @@
       {
         "dateText": "November 27, 2026",
         "event": "20.0%"
+      },
+      {
+        "dateText": "November 28, 2026",
+        "event": "59.0%"
       }
     ]
   },
@@ -48135,7 +48139,7 @@
     "userFirstReadAt": "2021-11-06T07:00:00.000Z",
     "userLastReadAt": "2021-11-06T07:00:00.000Z",
     "userReview": "",
-    "bookDescription": "A masterful commentary on the history of science from the Greeks to modern times, by Nobel Prize-winning physicist Steven Weinberg—a thought-provoking and important book by one of the most distinguished scientists and intellectuals of our time. In this rich, irreverent, and compelling history, Nobel Prize-winning physicist Steven Weinberg takes us across centuries from ancient Miletus to medieval Baghdad and Oxford, from Plato’s Academy and the Museum of Alexandria to the cathedral school of Chartres and the Royal Society of London. He shows that the scientists of ancient and medieval times not only did not understand what we understand about the world—they did not understand what there is to understand, or how to understand it. Yet over the centuries, through the struggle to solve such mysteries as the curious backward movement of the planets and the rise and fall of the tides, the modern discipline of science eventually emerged. Along the way, Weinberg examines historic clashes and collaborations between science and the competing spheres of religion, technology, poetry, mathematics, and philosophy. An illuminating exploration of the way we consider and analyze the world around us, To Explain the World is a sweeping, ambitious account of how difficult it was to discover the goals and methods of modern science, and the impact of this discovery on human knowledge and development.",
+    "bookDescription": "A masterful commentary on the history of science from the Greeks to modern times, by Nobel Prize-winning physicist Steven Weinberg—a thought-provoking and important book by one of the most distinguished scientists and intellectuals of our time.<br /><br />In this rich, irreverent, and compelling history, Nobel Prize-winning physicist Steven Weinberg takes us across centuries from ancient Miletus to medieval Baghdad and Oxford, from Plato’s Academy and the Museum of Alexandria to the cathedral school of Chartres and the Royal Society of London. He shows that the scientists of ancient and medieval times not only did not understand what we understand about the world—they did not understand what there is to understand, or how to understand it. Yet over the centuries, through the struggle to solve such mysteries as the curious backward movement of the planets and the rise and fall of the tides, the modern discipline of science eventually emerged. Along the way, Weinberg examines historic clashes and collaborations between science and the competing spheres of religion, technology, poetry, mathematics, and philosophy.<br /><br />An illuminating exploration of the way we consider and analyze the world around us, <em>To Explain the World</em> is a sweeping, ambitious account of how difficult it was to discover the goals and methods of modern science, and the impact of this discovery on human knowledge and development.",
     "authorName": "Steven Weinberg",
     "timeline": [
       {
@@ -55988,7 +55992,7 @@
     "userAddedAt": "2019-06-17T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "3.8",
+    "averageRating": "3.7",
     "bookPublished": "2019-05-21",
     "numPages": "384",
     "workId": "65256531",
@@ -56907,7 +56911,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "From the author of How Emotions Are Made ,  a captivating collection of short essays about your brain, in the tradition of  Astrophysics for People in a Hurry   and  Seven Brief Lessons on Physics .  <br />Have you ever wondered why you have a brain? Let renowned neuroscientist Lisa Feldman Barrett demystify that big gray blob between your ears. In seven short essays (plus a bite-sized story about how brains evolved), this slim, entertaining, and accessible collection reveals mind-expanding lessons from the front lines of neuroscience research. You'll learn where brains came from, how they're structured (and why it matters), and how yours works in tandem with other brains to create everything you experience. Along the way, you'll also learn to dismiss popular myths such as the idea of a \"lizard brain\" and the alleged battle between thoughts and emotions, or even between nature and nurture, to determine your behavior.<br /> <br />Sure to intrigue casual readers and scientific veterans alike, Seven and a Half Lessons About the Brain is full of surprises, humor, and important implications for human nature--a gift of a book that you will want to savor again and again.",
+    "bookDescription": "<b>From the author of </b><i>\n  <b>How Emotions Are Made</b>\n</i><i>,</i><b> a captivating collection of short essays about your brain, in the tradition of </b><i>\n  <b>Astrophysics for People in a Hurry</b>\n</i><i> </i><b>and </b><i>\n  <b>Seven Brief Lessons on Physics</b>\n</i><i>.</i>  <br /> Have you ever wondered why you have a brain? Let renowned neuroscientist Lisa Feldman Barrett demystify that big gray blob between your ears. In seven short essays (plus a bite-sized story about how brains evolved), this slim, entertaining, and accessible collection reveals mind-expanding lessons from the front lines of neuroscience research. You'll learn where brains came from, how they're structured (and why it matters), and how yours works in tandem with other brains to create everything you experience. Along the way, you'll also learn to dismiss popular myths such as the idea of a \"lizard brain\" and the alleged battle between thoughts and emotions, or even between nature and nurture, to determine your behavior.<br />  <br /> Sure to intrigue casual readers and scientific veterans alike, <i>Seven and a Half Lessons About the Brain</i> is full of surprises, humor, and important implications for human nature--a gift of a book that you will want to savor again and again.",
     "authorName": "Lisa Feldman Barrett",
     "timeline": [
       {
@@ -61842,7 +61846,7 @@
   },
   {
     "id": "924226825",
-    "title": "The Long Hard Road Out of Hell: From a frightened Ohio schoolboy to Anton LaVey's ordained Antichrist—the raw, uncensored memoir of shock rock's most feared icon.",
+    "title": "The Long Hard Road Out of Hell",
     "bookId": "19121625",
     "bookURL": "https://www.goodreads.com/book/show/19121625-the-long-hard-road-out-of-hell",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1386044127l/19121625._SY75_.jpg",
