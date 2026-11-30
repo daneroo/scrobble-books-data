@@ -6,18 +6,18 @@
     "bookURL": "https://www.goodreads.com/book/show/320.One_Hundred_Years_of_Solitude",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1327881361l/320._SX50_.jpg",
     "isbn": "",
-    "userRating": 0,
+    "userRating": 5,
     "userAddedAt": "2021-11-14T08:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "4.1",
     "bookPublished": "1967",
     "numPages": "417",
     "workId": "3295655",
-    "userUpdatedAt": "2026-11-28T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
+    "userUpdatedAt": "2026-11-30T07:35:15.676Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-11-29T08:00:00.000Z",
+    "userLastReadAt": "2026-11-29T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "Probably Garcí­a Márquez finest and most famous work. <i>One Hundred Years of Solitude</i> tells the story of the rise and fall, birth and death of a mythical town of Macondo through the history of the Buendia family. Inventive, amusing, magnetic, sad, alive with unforgettable men and women, and with a truth and understanding that strike the soul. <i>One Hundred Years of Solitude</i> is a masterpiece of the art of fiction.",
     "authorName": "Gabriel García Márquez",
@@ -49,6 +49,14 @@
       {
         "dateText": "November 28, 2026",
         "event": "59.0%"
+      },
+      {
+        "dateText": "November 29, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "November 29, 2026",
+        "event": "Finished Reading"
       }
     ]
   },
@@ -1899,7 +1907,7 @@
     "userAddedAt": "2026-10-06T07:00:00.000Z",
     "userShelf": "to-read",
     "userTags": [],
-    "averageRating": "4.0",
+    "averageRating": "4.1",
     "bookPublished": "",
     "numPages": "272",
     "workId": "282470518",
@@ -34231,7 +34239,7 @@
     "userAddedAt": "2023-09-22T07:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "4.1",
+    "averageRating": "4.2",
     "bookPublished": "1987-05",
     "numPages": "248",
     "workId": "1008111",
@@ -37246,7 +37254,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "<em>The Overstory</em> is a sweeping, impassioned work of activism and resistance that is also a stunning evocation of - and paean to - the natural world. From the roots to the crown and back to the seeds, Richard Powers’s twelfth novel unfolds in concentric rings of interlocking fables that range from antebellum New York to the late twentieth-century Timber Wars of the Pacific Northwest and beyond. There is a world alongside ours—vast, slow, interconnected, resourceful, magnificently inventive, and almost invisible to us. This is the story of a handful of people who learn how to see that world and who are drawn up into its unfolding catastrophe.<br /><br />A <em>New York Times</em> Bestseller.",
+    "bookDescription": "<i>The Overstory</i> is a sweeping, impassioned work of activism and resistance that is also a stunning evocation of—and paean to—the natural world. From the roots to the crown and back to the seeds, Richard Powers’s twelfth novel unfolds in concentric rings of interlocking fables that range from antebellum New York to the late twentieth-century Timber Wars of the Pacific Northwest and beyond. There is a world alongside ours—vast, slow, interconnected, resourceful, magnificently inventive, and almost invisible to us. This is the story of a handful of people who learn how to see that world and who are drawn up into its unfolding catastrophe. <br /><br />A <i>New York Times</i> Bestseller.",
     "authorName": "Richard Powers",
     "timeline": [
       {
