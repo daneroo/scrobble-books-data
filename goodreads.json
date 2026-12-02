@@ -14,7 +14,7 @@
     "bookPublished": "2026-10-13",
     "numPages": "448",
     "workId": "269745418",
-    "userUpdatedAt": "2026-12-01T08:00:00.000Z",
+    "userUpdatedAt": "2026-12-02T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -45,6 +45,10 @@
       {
         "dateText": "December 1, 2026",
         "event": "25.0%"
+      },
+      {
+        "dateText": "December 2, 2026",
+        "event": "55.0%"
       }
     ]
   },
@@ -8599,7 +8603,7 @@
     "userAddedAt": "2025-11-06T08:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.2",
+    "averageRating": "4.3",
     "bookPublished": "2025-11-04",
     "numPages": "602",
     "workId": "230990379",
@@ -46780,7 +46784,7 @@
     "userShelf": "to-read",
     "userTags": [],
     "averageRating": "4.3",
-    "bookPublished": "2001-01",
+    "bookPublished": "2001-05",
     "numPages": "487",
     "workId": "3209783",
     "userUpdatedAt": "2022-02-02T08:00:00.000Z",
