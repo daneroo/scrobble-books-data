@@ -11,13 +11,14 @@ simpler to understand, and producing the same output.
 
 ## Decisions
 
-- Rewrite beside: a new app, `apps/scrape-fx`, next to `apps/scrape`, reusing
-  its domain code (parsers, schema). `apps/scrape` stays untouched and live
-  until the switch.
-- Effect's dependencies, skill, lint and tsconfig rules apply to the new app
-  only.
-- No urgency and no partial use: the new app replaces the old one once it meets
-  the criteria below.
+- Rewrite beside: a new project, `scrape-fx/` at the repo root, next to
+  `apps/scrape`, which stays untouched and live until the switch.
+- `scrape-fx/` is independent of the monorepo while we develop: its own
+  `package.json`, `bun.lock`, tsconfig, lint, skill and `ci`; it copies the
+  domain code it needs (parsers, fixtures) instead of importing it. The root
+  tools ignore it; CI runs its `ci` as a separate step.
+- No urgency and no partial use: once it meets the criteria below, `scrape-fx/`
+  becomes `apps/scrape`.
 - Work merges back to `main` as it goes; `bun run ci` must pass.
 
 ## Criteria

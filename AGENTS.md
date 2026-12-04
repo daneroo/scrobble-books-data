@@ -40,6 +40,9 @@ A bun workspace; the root holds only tooling, agent and docs files, and the
 published data.
 
 - `apps/scrape` — the scraper
+- `scrape-fx/` — the scraper rewritten in Effect, an independent project (its
+  own lockfile, tooling, `ci` and workflow `unit-fx.yml`; the root tools ignore
+  it): see `scrape-fx/AGENTS.md`
 - `cue/` — the schema check for the output, with an example:
   `check-goodreads.cue` (`goodreads.json`)
 - `.github/workflows/` — `mirror-scrape-s3.yml` (at minute 40 of every second
