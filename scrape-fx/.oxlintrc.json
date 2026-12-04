@@ -73,5 +73,18 @@
       "argsIgnorePattern": "^_",
       "varsIgnorePattern": "^_"
     }]
-  }
+  },
+  "overrides": [
+    {
+      // Copied from apps/scrape as is (its casts included); see
+      // ../thoughts/effect-rewrite-criteria.md
+      "files": ["src/domain/**", "src/testing/**"],
+      "rules": { "typescript/no-unsafe-type-assertion": "off" }
+    },
+    {
+      // A test is its own entry point: it provides its layers.
+      "files": ["**/*.test.ts"],
+      "rules": { "effecttsgo/strict-effect-provide": "off" }
+    }
+  ]
 }
