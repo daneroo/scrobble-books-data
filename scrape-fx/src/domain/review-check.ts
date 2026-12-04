@@ -1,16 +1,13 @@
 // Copied from apps/scrape/src/review/scrape.ts, without fetchReviewPages (now
-// ../review-pages.ts, in Effect). `keyof BookPage` is spelled out until the
-// book page parser (apps/scrape/src/book/parse.ts) is copied.
+// ../review-pages.ts, in Effect).
+import type { BookPage } from "./book-parse.ts"
 import { ScrapeFailure } from "./failure.ts"
 import type { Item, ListItem } from "./goodreads.ts"
 import type { ReviewPage } from "./review-parse.ts"
 import { readsOf } from "./timeline.ts"
 
-/** The fields of `BookPage` (apps/scrape/src/book/parse.ts). */
-type BookPageKeys = "workId" | "bookDescription" | "authorName" | "updatedAt"
-
 /** An entry once its review page is read: no book page fields yet. */
-export type Reviewed = Omit<Item, BookPageKeys | "userUpdatedAt">
+export type Reviewed = Omit<Item, keyof BookPage | "userUpdatedAt">
 
 /** A book's review page. */
 export function reviewPageUrl(id: string): string {
