@@ -49,6 +49,19 @@ async function run(fake: FakeGoodreads, { path = output(), cueSchema }: { path?:
   return { result, warnings }
 }
 
+/**
+ * The first 50 rows of the full list: one list page, enough for the tests
+ * that need only some run, passing or failing, to take milliseconds.
+ */
+const smallList = () => realList().slice(0, 50)
+
+/**
+ * The full list's runs, for the same-output test: the new app's takes about
+ * 1.7 s and the old app's about 2.5 s locally, up to twice that on GitHub's
+ * runner; past bun's default 5 s.
+ */
+const FULL_RUN_TIMEOUT = 30_000
+
 /** A `goodreads.json` from an earlier run, in place before this one. */
 const EARLIER = "[\"an earlier run's goodreads.json\"]\n"
 
@@ -74,25 +87,29 @@ describe("a passing run on the fake Goodreads", () => {
   beforeAll(async () => {
     shared = await mkdtemp(join(tmpdir(), "scrape-fx-test-"))
     passing = await run(fakeGoodreads(realList()), { path: written() })
-  })
+  }, FULL_RUN_TIMEOUT)
   afterAll(async () => {
     await rm(shared, { recursive: true, force: true })
   })
 
-  test("on the fake Goodreads, goodreads.json is byte-identical (cmp) to the old app's on the same fake pages", async () => {
-    const { result } = passing
-    if (result._tag !== "Success") throw new Error(String(result.failure))
-    expect(result.success).toMatchObject({ books: 1450, pages: 15, reviewPages: 1450, bookPages: 1450 })
-    // only goodreads.json: the staged copy CUE checked is gone
-    expect(await readdir(dirname(written()))).toEqual(["goodreads.json"])
-    expect(Goodreads.parse(await Bun.file(written()).json())).toHaveLength(1450)
+  test(
+    "on the fake Goodreads, goodreads.json is byte-identical (cmp) to the old app's on the same fake pages",
+    async () => {
+      const { result } = passing
+      if (result._tag !== "Success") throw new Error(String(result.failure))
+      expect(result.success).toMatchObject({ books: 1450, pages: 15, reviewPages: 1450, bookPages: 1450 })
+      // only goodreads.json: the staged copy CUE checked is gone
+      expect(await readdir(dirname(written()))).toEqual(["goodreads.json"])
+      expect(Goodreads.parse(await Bun.file(written()).json())).toHaveLength(1450)
 
-    const old = join(dir, "old-app", "goodreads.json")
-    await oldAppOutput(fakeGoodreads(realList()).fetch, FIXTURE_USER, old)
-    const cmp = Bun.spawnSync(["cmp", old, written()])
-    expect(cmp.stdout.toString()).toBe("")
-    expect(cmp.exitCode).toBe(0)
-  })
+      const old = join(dir, "old-app", "goodreads.json")
+      await oldAppOutput(fakeGoodreads(realList()).fetch, FIXTURE_USER, old)
+      const cmp = Bun.spawnSync(["cmp", old, written()])
+      expect(cmp.stdout.toString()).toBe("")
+      expect(cmp.exitCode).toBe(0)
+    },
+    FULL_RUN_TIMEOUT
+  )
 
   test("a work on the list twice: a warning on a passing run, the count logged, the works returned", () => {
     const { result, warnings } = passing
@@ -112,7 +129,7 @@ test("CUE checks the file before it replaces the old one: a CUE failure leaves t
   await writeEarlier()
   const schema = join(dir, "strict.cue")
   await Bun.write(schema, "[...{numPages: \"1\"}]\n")
-  const { result, warnings } = await run(fakeGoodreads(realList()), { cueSchema: schema })
+  const { result, warnings } = await run(fakeGoodreads(smallList()), { cueSchema: schema })
   const failure = await expectLeftAsItWas(result)
   expect(failure).toMatchObject({ _tag: "ScrapeError", step: "outputs", mode: "cue-failure" })
   expect(failure.detail).toContain("numPages")
@@ -122,9 +139,9 @@ test("CUE checks the file before it replaces the old one: a CUE failure leaves t
 
 test("a failed run leaves goodreads.json as it was", async () => {
   await writeEarlier()
-  const entry = realList()[900]!
+  const entry = smallList()[30]!
   // a 404, failing at once: a 5xx would be retried, on the real clock
-  const fake = fakeGoodreads(realList(), {
+  const fake = fakeGoodreads(smallList(), {
     book: (row) => row.id === entry.id ? new Response("gone", { status: 404 }) : undefined
   })
   const { result, warnings } = await run(fake)
@@ -138,8 +155,8 @@ test("a failed run leaves goodreads.json as it was", async () => {
 })
 
 test("a userAddedAt off its \"Shelved\" row's day: a warning on a passing run, the count logged, the book returned", async () => {
-  const entry = realList()[42]!
-  const fake = fakeGoodreads(realList(), {
+  const entry = smallList()[42]!
+  const fake = fakeGoodreads(smallList(), {
     review: (row) =>
       row.id === entry.id
         ? new Response(reviewPage(row).replace(/\n[^\n]*\n&ndash; Shelved\n/, "\nJanuary 2, 2026\n&ndash; Shelved\n"))
