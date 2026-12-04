@@ -1,12 +1,16 @@
 import { Effect, Schema } from "effect"
 import { ScrapeFailure } from "./domain/failure.ts"
 
-/** Any failure of a run: where (`step`), what kind (`mode`), what was seen. */
+/**
+ * Any failure of a run: where (`step`), what kind (`mode`), what was seen;
+ * for a 429 or 503, the wait its `Retry-After` asked for (`retryAfter`).
+ */
 export class ScrapeError extends Schema.TaggedError<ScrapeError>()("ScrapeError", {
   step: Schema.String,
   mode: Schema.String,
   detail: Schema.String,
-  url: Schema.optional(Schema.String)
+  url: Schema.optional(Schema.String),
+  retryAfter: Schema.optional(Schema.Duration)
 }) {}
 
 /** Runs pure domain code (a parser, a check); its `ScrapeFailure` becomes a `ScrapeError`. */

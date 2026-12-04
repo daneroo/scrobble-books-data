@@ -1,24 +1,22 @@
 import { Effect } from "effect"
-import * as config from "./config.ts"
 import { parseBookPage } from "./domain/book-parse.ts"
 import type { ListItem } from "./domain/goodreads.ts"
 import { domain } from "./errors.ts"
-import { fetchPage } from "./page-source.ts"
+import { RequestPolicy } from "./request-policy.ts"
 
 /**
  * Every book's page, at its title link (`bookURL`, no redirect), one request
- * each, `config.concurrency` at a time, each within `config.requestTimeout`,
- * parsed. The result is in the order of `items`.
+ * each through the run's `RequestPolicy` (which bounds how many run and how
+ * fast they start), parsed. The result is in the order of `items`.
  */
 export const fetchBookPages = Effect.fn("fetchBookPages")(function*(items: ReadonlyArray<ListItem>) {
-  const concurrency = yield* config.concurrency
-  const timeout = yield* config.requestTimeout
+  const requests = yield* RequestPolicy
   return yield* Effect.forEach(
     items,
     ({ bookId, bookURL }) =>
-      fetchPage(bookURL, timeout).pipe(
+      requests.get(bookURL).pipe(
         Effect.flatMap((body) => domain("book-pages", () => parseBookPage(body, bookId, bookURL)))
       ),
-    { concurrency }
+    { concurrency: "unbounded" }
   )
 })

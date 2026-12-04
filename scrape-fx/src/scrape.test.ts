@@ -6,7 +6,6 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { Goodreads } from "./domain/goodreads.ts"
 import { Outputs } from "./outputs.ts"
-import { PageSource } from "./page-source.ts"
 import { scrape } from "./scrape.ts"
 import {
   type FakeGoodreads,
@@ -17,6 +16,7 @@ import {
   SAVED_REVIEWS
 } from "./testing/fake-goodreads.ts"
 import { oldAppOutput } from "./testing/old-app.ts"
+import { requestsOver } from "./testing/requests.ts"
 
 let dir: string
 beforeEach(async () => {
@@ -39,7 +39,7 @@ async function run(fake: FakeGoodreads, { path = output(), cueSchema }: { path?:
     if (logLevel === "Warn") warnings.push([message].flat().join(" "))
   })
   const layer = Layer.mergeAll(
-    PageSource.fromFetch(fake.fetch),
+    requestsOver(fake.fetch),
     Outputs.layer({ path, ...(cueSchema === undefined ? {} : { cueSchema }) }).pipe(
       Layer.provide(BunServices.layer)
     ),
@@ -123,8 +123,9 @@ test("CUE checks the file before it replaces the old one: a CUE failure leaves t
 test("a failed run leaves goodreads.json as it was", async () => {
   await writeEarlier()
   const entry = realList()[900]!
+  // a 404, failing at once: a 5xx would be retried, on the real clock
   const fake = fakeGoodreads(realList(), {
-    book: (row) => row.id === entry.id ? new Response("busy", { status: 503 }) : undefined
+    book: (row) => row.id === entry.id ? new Response("gone", { status: 404 }) : undefined
   })
   const { result, warnings } = await run(fake)
   const failure = await expectLeftAsItWas(result)

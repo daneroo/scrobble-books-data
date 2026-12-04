@@ -1,20 +1,20 @@
 import { expect, test } from "bun:test"
 import { Effect } from "effect"
 import { fetchListPages } from "./list-pages.ts"
-import { PageSource } from "./page-source.ts"
 import { fetchReviewPages } from "./review-pages.ts"
 import { fakeGoodreads, FIXTURE_USER, realList, reviewPage, SAVED_REVIEWS } from "./testing/fake-goodreads.ts"
+import { requestsOver } from "./testing/requests.ts"
 
 /** The books on the fake Goodreads' list, read once from its list pages. */
 const items = await fetchListPages(FIXTURE_USER).pipe(
   Effect.map(({ pages }) => pages.flatMap((page) => page.items)),
-  Effect.provide(PageSource.fromFetch(fakeGoodreads(realList()).fetch)),
+  Effect.provide(requestsOver(fakeGoodreads(realList()).fetch)),
   Effect.runPromise
 )
 
 /** Every book's review page, on `fake`. */
 const run = (fake: ReturnType<typeof fakeGoodreads>) =>
-  fetchReviewPages(items).pipe(Effect.provide(PageSource.fromFetch(fake.fetch)), Effect.result, Effect.runPromise)
+  fetchReviewPages(items).pipe(Effect.provide(requestsOver(fake.fetch)), Effect.result, Effect.runPromise)
 
 test("every book on the list gets exactly one review page request, and each parses", async () => {
   const list = realList()

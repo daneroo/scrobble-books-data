@@ -1,15 +1,15 @@
 import { expect, test } from "bun:test"
-import { ConfigProvider, Effect, Fiber } from "effect"
+import { Effect, Fiber } from "effect"
 import { TestClock } from "effect/testing"
 import { effectTest } from "./effect-test.ts"
 import { fetchListPages } from "./list-pages.ts"
-import { PageSource } from "./page-source.ts"
 import { fakeGoodreads, FIXTURE_USER, REAL_COUNTS, realList } from "./testing/fake-goodreads.ts"
+import { requestsOver } from "./testing/requests.ts"
 
 const run = (list = realList()) => {
   const fake = fakeGoodreads(list)
   const result = fetchListPages(FIXTURE_USER).pipe(
-    Effect.provide(PageSource.fromFetch(fake.fetch)),
+    Effect.provide(requestsOver(fake.fetch)),
     Effect.result,
     Effect.runPromise
   )
@@ -73,7 +73,8 @@ const stallingTransport = (stage: "headers" | "body", count: number) => {
 
 /**
  * Runs the list-page download on `stallingTransport`, under `env` as the
- * config's source; checks that `inFlight` pages stall, none is cancelled
+ * config's source (one attempt per request: retries are the request
+ * policy's tests); checks that `inFlight` pages stall, none is cancelled
  * before `timeoutMs`, and every one is at `timeoutMs`, the run failing as a
  * timeout.
  */
@@ -84,8 +85,7 @@ const stallTest = (
   Effect.gen(function*() {
     const transport = stallingTransport(stage, inFlight)
     const fiber = yield* fetchListPages(FIXTURE_USER).pipe(
-      Effect.provide(PageSource.fromFetch(transport.send)),
-      Effect.provideService(ConfigProvider.ConfigProvider, ConfigProvider.fromUnknown(env)),
+      Effect.provide(requestsOver(transport.send, { SCRAPE_ATTEMPTS: "1", ...env })),
       Effect.flip,
       Effect.forkChild
     )
