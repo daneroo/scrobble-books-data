@@ -1,4 +1,4 @@
-import { Config, Duration, Schema } from "effect"
+import { Config, Cron, Duration, Result, Schema } from "effect"
 
 /**
  * Every number that governs a run, read through Effect `Config` (by default
@@ -15,9 +15,14 @@ import { Config, Duration, Schema } from "effect"
  * `concurrency` permits for its whole life, waits included; each of its
  * `attempts` first takes a turn under `rate`, then waits out any `Retry-After`
  * hold-back, then runs within `requestTimeout`; between attempts it waits
- * `backoffStep` × the retry's number, varied by `backoffJitter`. A
- * `Retry-After` over `retryAfterCeiling` is not waited out: it fails the
- * request as `throttled`.
+ * `backoffStep` × the retry's number, varied by `backoffJitter`.
+ *
+ * Over it, the run's: throttling (a `Retry-After` over `retryAfterCeiling`,
+ * `failuresInARow` temporary failures in a row, more than `retriesBeforePause`
+ * retries) or a WAF challenge pauses every request for `pauseLength`; the
+ * session is checked, then every request not yet done starts again with
+ * fresh attempts, the one that met the trouble included. A pause is taken
+ * only if it ends before the next run of `schedule`; otherwise the run fails.
  */
 
 /**
@@ -25,9 +30,9 @@ import { Config, Duration, Schema } from "effect"
  *
  * Passed to `Semaphore.make`: a request holds one permit (`withPermit`) from
  * its first turn under `rate` to its last attempt's end, its backoff waits
- * included, as the old app's workers did. So at most this many requests are
- * started and not yet done, and a stalled one holds its permit for at most
- * `attempts` × `requestTimeout` plus its waits.
+ * and any pause included, as the old app's workers did. So at most this many
+ * requests are started and not yet done, and a stalled one holds its permit
+ * for at most `attempts` × `requestTimeout` plus its waits, between pauses.
  */
 export const concurrency = Config.schema(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)), "SCRAPE_CONCURRENCY")
   .pipe(Config.withDefault(3))
@@ -102,13 +107,82 @@ export const backoffJitter = Config.schema(
  *
  * A 429 or 503 with a `Retry-After` up to this holds back every attempt
  * start (a shared `Ref`, read after each turn under `rate`) until that time;
- * a longer one fails the request as `throttled`, not retried (`Effect.retry`'s
- * `while` refuses it). The hold-back itself has no number of its own: its
- * length is the server's.
+ * a longer one is throttling: the request's failure becomes `throttled`,
+ * which the per-request `Effect.retry`'s `while` refuses and the pause's
+ * accepts, so every request pauses for `pauseLength` (not the asked wait).
+ * The hold-back itself has no number of its own: its length is the server's.
  */
 export const retryAfterCeiling = Config.Duration("SCRAPE_RETRY_AFTER_CEILING").pipe(
   Config.withDefault(Duration.seconds(60))
 )
+
+/**
+ * This many temporary failures in a row, across all requests, is
+ * throttling: 10 (the old app's `failuresInARow`).
+ *
+ * Counted in a shared `Ref` by every attempt that fails with a temporary
+ * failure (a timeout, a network error, a 5xx, a 429), set back to 0 by any
+ * page that arrives and by a pause. The failure that reaches it becomes
+ * `throttled`, which the per-request `Effect.retry`'s `while` refuses and
+ * the pause's `Effect.retry` `while` accepts: every request pauses. More
+ * than `attempts`, so one stalled request alone cannot reach it while
+ * others succeed: that request fails the run after its `attempts`.
+ */
+export const failuresInARow = Config.schema(
+  Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
+  "SCRAPE_FAILURES_IN_A_ROW"
+).pipe(Config.withDefault(10))
+
+/**
+ * More retries than this since the run's start or its last pause is
+ * throttling: 100 (the old app's `retriesPerPass`; a pause replaces its
+ * pass, so the count starts again after each).
+ *
+ * Counted in the same shared `Ref` as `failuresInARow`, by every temporary
+ * failure, and handled the same way: the one over it becomes `throttled`
+ * and every request pauses. It catches failures spread thinly, which
+ * successes keep from reaching `failuresInARow`.
+ */
+export const retriesBeforePause = Config.schema(
+  Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  "SCRAPE_RETRIES_BEFORE_PAUSE"
+).pipe(Config.withDefault(100))
+
+/**
+ * How long every request waits after a WAF challenge or throttling: 80 s,
+ * what the old app's restart took (its 60 s wait and about 20 s from a new
+ * pass's start to its first book page).
+ *
+ * Passed to `Effect.sleep` by the request that met the trouble, inside the
+ * `while` of the pause's `Effect.retry` (the outer one, around the
+ * per-request retries); every other request, at its next attempt start,
+ * waits on the same pause (`Deferred.await`) instead of starting. After it,
+ * the session is checked once, then every waiting request starts again
+ * with fresh `attempts`, the one that met the trouble included, each
+ * taking a turn under `rate`. Trouble met during a pause joins it; trouble
+ * after it starts a new one, bounded by `schedule`, not by a count.
+ */
+export const pauseLength = Config.Duration("SCRAPE_PAUSE_LENGTH").pipe(
+  Config.withDefault(Duration.seconds(80))
+)
+
+/**
+ * When runs are scheduled, a cron expression in UTC: minute 4 of every
+ * second hour, the old app's cron (the default below).
+ *
+ * Parsed with `Cron.parse`; `Cron.next` of the run's start, when its
+ * request policy is built, is the bound on pauses: a pause is taken only
+ * if it ends by then (`now + pauseLength`); otherwise the run fails with
+ * the trouble that asked for it, leaving `goodreads.json` as it was. So a
+ * run pauses as often as it can still end before the next one (about 70
+ * pauses in 2 hours), never past it.
+ */
+export const schedule = Config.schema(
+  Schema.String.check(
+    Schema.makeFilter((text) => Result.isSuccess(Cron.parse(text, "UTC")) || "not a cron expression")
+  ),
+  "SCRAPE_SCHEDULE"
+).pipe(Config.withDefault("4 */2 * * *"), Config.map((text) => Cron.parseUnsafe(text, "UTC")))
 
 /** All of the above, read at once (`RequestPolicy.layer`). */
 export const requestSettings = Config.all({
@@ -118,7 +192,11 @@ export const requestSettings = Config.all({
   attempts,
   backoffStep,
   backoffJitter,
-  retryAfterCeiling
+  retryAfterCeiling,
+  failuresInARow,
+  retriesBeforePause,
+  pauseLength,
+  schedule
 })
 
 export type RequestSettings = Config.Success<typeof requestSettings>

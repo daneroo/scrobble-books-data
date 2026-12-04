@@ -1,5 +1,6 @@
 import { Clock, Context, Effect, Layer, Result } from "effect"
 import { Headers } from "effect/http"
+import { classifyPage } from "./domain/classify.ts"
 import { ScrapeError } from "./errors.ts"
 
 /**
@@ -7,12 +8,16 @@ import { ScrapeError } from "./errors.ts"
  * `mode`; the temporary ones, which the request policy retries
  * (`request-policy.ts`), are `network-error`, `server-error` (a 5xx) and
  * `too-many-requests` (a 429), and `timeout`, which the policy names itself.
+ * A `waf-challenge` (a 202, or a 200 that is the AWS WAF's challenge page)
+ * makes the policy pause every request.
  */
 export class PageSource extends Context.Service<PageSource, {
   get(url: string): Effect.Effect<string, ScrapeError>
 }>()("scrape-fx/PageSource") {
   /**
-   * Pages from a `fetch`-like transport: only a 200 is a page. Headers and
+   * Pages from a `fetch`-like transport: only a 200 is a page, unless it is
+   * the AWS WAF's challenge page (the old app's classifier, copied), which is
+   * a `waf-challenge`, as is a 202. Headers and
    * body are read in one cancellable call, so interrupting `get` (a timeout)
    * aborts the transport's signal at either stage. Any other status has its
    * body cancelled, unread, so the connection is released; a 429 or 503
@@ -34,9 +39,15 @@ export class PageSource extends Context.Service<PageSource, {
             },
             catch: (e) => new ScrapeError({ step: "pages", mode: "network-error", detail: String(e), url })
           })
-          if (answer.body !== undefined) return answer.body
-          const { status } = answer
-          const mode = status === 429 ? "too-many-requests" : status >= 500 ? "server-error" : "http-error"
+          const { status, body } = answer
+          if (body !== undefined && classifyPage({ url, status, html: body }) !== "waf-challenge") return body
+          const mode = status === 202 || body !== undefined
+            ? "waf-challenge"
+            : status === 429
+            ? "too-many-requests"
+            : status >= 500
+            ? "server-error"
+            : "http-error"
           const header = status === 429 || status === 503 ? answer.retryAfter : null
           const parsed = header === null ? undefined : Result.getOrUndefined(Headers.parseRetryAfter(header))
           const retryAfter = parsed === undefined
@@ -45,7 +56,9 @@ export class PageSource extends Context.Service<PageSource, {
           return yield* new ScrapeError({
             step: "pages",
             mode,
-            detail: `status ${status}${header === null ? "" : `, Retry-After ${header}`}`,
+            detail: `status ${status}${body === undefined ? "" : ", the WAF's challenge page"}${
+              header === null ? "" : `, Retry-After ${header}`
+            }`,
             url,
             ...(retryAfter === undefined ? {} : { retryAfter })
           })

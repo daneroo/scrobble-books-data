@@ -78,10 +78,11 @@ simpler to understand, and producing the same output.
   next scheduled time comes during a run, a setting chooses: stop the running
   job, or postpone the next run (today's cron skips that time and logs it). Both
   are built; which is the default is decided later.
-- Throttling (today: over 100 retries in a pass, 10 failures in a row, or a
-  `Retry-After` over 60 s) pauses every request like a WAF challenge, under the
-  same time bound, and resumes from memory. After a 429, every request holds
-  back for its `Retry-After`, not only the one that got it.
+- Throttling (today: over 100 retries in a pass, 10 failures in a row, a
+  `Retry-After` over 60 s, or a request out of its attempts) pauses every
+  request like a WAF challenge, under the same time bound, and resumes from
+  memory. After a 429, every request holds back for its `Retry-After`, not only
+  the one that got it.
 - Every number in one config, each named with the loop it governs and how it
   composes with the others (per-request timeout and attempts, backoff, the
   `Retry-After` hold-back and its ceiling, the throttle thresholds, the pause

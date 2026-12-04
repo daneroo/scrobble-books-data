@@ -72,3 +72,16 @@ effectTest("a transport that fails is a network error", () =>
     )
     expect(error).toMatchObject({ mode: "network-error", detail: "TypeError: connection reset", url: URL })
   }))
+
+effectTest("a 202, or a 200 that is the AWS WAF's challenge page, is a waf-challenge", () =>
+  Effect.gen(function*() {
+    const { body, response } = unsentBody(202)
+    expect(yield* failureOf(response)).toMatchObject({ mode: "waf-challenge", detail: "status 202", url: URL })
+    expect(body.cancelled).toBe(true)
+    const challengePage = "<html><script>window.gokuProps = {}</script>"
+      + "<script src=\"https://abc.token.awswaf.com/abc/challenge.js\"></script></html>"
+    expect(yield* failureOf(new Response(challengePage))).toMatchObject({
+      mode: "waf-challenge",
+      detail: "status 200, the WAF's challenge page"
+    })
+  }))
