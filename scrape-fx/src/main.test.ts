@@ -1,0 +1,195 @@
+import { BunServices } from "@effect/platform-bun"
+import { afterEach, beforeEach, expect, test } from "bun:test"
+import { ConfigProvider, Duration, Effect, Fiber, Layer, Metric } from "effect"
+import { TestClock, TestConsole } from "effect/testing"
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { requestSettings } from "./config.ts"
+import { reviewPageUrl } from "./domain/review-check.ts"
+import { effectTest } from "./effect-test.ts"
+import { type Flags, run, withFlags } from "./main.ts"
+import { Outputs } from "./outputs.ts"
+import { PageSource } from "./page-source.ts"
+import { RequestPolicy } from "./request-policy.ts"
+import * as RunLog from "./run-log.ts"
+import { Session } from "./session.ts"
+import { FIXTURE_USER, realList } from "./testing/fake-goodreads.ts"
+import { failure, fakePages, type Script, scripted } from "./testing/scripted.ts"
+
+// `bun run scrape`'s run as the command runs it, with the run log in a
+// temp dir, on the fake Goodreads' pages from memory, on the test clock.
+
+let dir: string
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), "scrape-fx-main-"))
+})
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true })
+})
+
+/** The first 50 rows of the full list: one list page, 101 requests in all. */
+const list = realList().slice(0, 50)
+
+const DEFAULTS: Flags = { publish: false, savePages: false, concurrency: 3, rate: "none" }
+
+/** Each page after 1 s of test time, so a stage takes long enough to show its progress. */
+const slowPages: Script = (url, attempt) => Effect.sleep("1 second").pipe(Effect.andThen(fakePages(list)(url, attempt)))
+
+/**
+ * `run` with `flags` on `script`, logged to `dir/logs`, given an hour of
+ * test time, with its own metrics: its result, stdout, its one log file's
+ * lines, and the scripted Goodreads. The run log is set up (real files)
+ * before the clock moves.
+ */
+const logged = (script: Script, flags: Partial<Flags> = {}) =>
+  Effect.gen(function*() {
+    const goodreads = scripted(script)
+    const output = join(dir, "goodreads.json")
+    const layer = Layer.mergeAll(
+      goodreads.layer,
+      Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer))
+    )
+    const result = yield* Effect.gen(function*() {
+      const fiber = yield* run({ ...DEFAULTS, ...flags }, FIXTURE_USER, layer, output).pipe(
+        Effect.result,
+        Effect.forkChild
+      )
+      yield* TestClock.adjust("1 hour")
+      return yield* Fiber.join(fiber)
+    }).pipe(
+      Effect.provide(
+        RunLog.layer({ dir: join(dir, "logs"), secrets: [FIXTURE_USER] }).pipe(Layer.provide(BunServices.layer))
+      ),
+      Effect.provideService(Metric.MetricRegistry, new Map())
+    )
+    const stdout = (yield* TestConsole.logLines).map(String)
+    const logs = yield* Effect.promise(() => readdir(join(dir, "logs")))
+    expect(logs).toHaveLength(1)
+    const file = yield* Effect.promise(() => readFile(join(dir, "logs", logs[0]!), "utf8"))
+    const written = yield* Effect.promise(() => Bun.file(output).exists())
+    return { result, stdout, file: file.trimEnd().split("\n"), goodreads, written }
+  }).pipe(Effect.provide(TestConsole.layer))
+
+/** The lines with `text` in them. */
+const having = (lines: ReadonlyArray<string>, text: string) => lines.filter((line) => line.includes(text))
+
+effectTest(
+  "a passing run shows, live, its settings, each stage's start, progress every 10 s and end with its time, retries, the attempts' summary and PASS; its log file has every line and every attempt",
+  () =>
+    Effect.gen(function*() {
+      const RETRIED = reviewPageUrl(list[10]!.id)
+      const { result, stdout, file, written } = yield* logged((url, attempt) =>
+        url === RETRIED && attempt === 1 ? failure("server-error", { ms: 500 }) : slowPages(url, attempt)
+      )
+      expect(result._tag).toBe("Success")
+      expect(written).toBe(true)
+      expect(having(stdout, "scrape-fx: -c 3 --rate none, --publish no, --save-pages no")).toHaveLength(1)
+      expect(having(stdout, "message=\"review: 50 pages\"")).toHaveLength(1)
+      // 50 review pages, 1 s each, 3 at once: about 17 s, so one progress line at 10 s
+      const progress = stdout.filter((line) => /message="review \d+\/50 \d+\.\d\/s"/.test(line))
+      expect(progress.length).toBeGreaterThanOrEqual(1)
+      expect(having(stdout, "message=\"review: 50 pages in ")).toHaveLength(1)
+      expect(having(stdout, "message=\"book: 50 pages in ")).toHaveLength(1)
+      // the retry, named, with its page (the user redacted)
+      expect(having(stdout, "level=WARN").join("\n")).toContain("server-error: status 503")
+      expect(having(stdout, "message=\"attempts: 102 (ok 101, server-error 1)\"")).toHaveLength(1)
+      expect(having(stdout, "message=\"review attempts: 51, median 1000 ms")).toHaveLength(1)
+      expect(having(stdout, "message=\"pauses: 0\"")).toHaveLength(1)
+      expect(having(stdout, "message=\"PASS in ")).toHaveLength(1)
+      expect(having(stdout, "/review/list/[redacted]").length + having(stdout, FIXTURE_USER).length).toBe(0)
+      // every line has the run's time so far
+      expect(stdout.slice(0, -1).every((line) => / run=\d+ms/.test(line))).toBe(true)
+      // the file: stdout's lines (but where the log went), and one Debug line per attempt
+      expect(file.filter((line) => !line.includes("level=DEBUG"))).toEqual(stdout.slice(0, -1))
+      expect(having(file, "level=DEBUG")).toHaveLength(102)
+      expect(having(file, `GET ${RETRIED}: server-error in 500 ms`)).toHaveLength(1)
+      expect(stdout.at(-1)).toContain(`log: ${join(dir, "logs", "scrape-until-")}`)
+    })
+)
+
+effectTest(
+  "a pause and a failure are shown: the pause's trouble, then FAIL with the failure, named",
+  () =>
+    Effect.gen(function*() {
+      const CHALLENGED = reviewPageUrl(list[20]!.id)
+      const BROKEN = reviewPageUrl(list[30]!.id)
+      const { result, stdout, written } = yield* logged((url, attempt) =>
+        url === CHALLENGED && attempt === 1
+          ? failure("waf-challenge")
+          : url === BROKEN
+          ? failure("http-error")
+          : slowPages(url, attempt)
+      )
+      expect(result._tag).toBe("Failure")
+      expect(written).toBe(false)
+      expect(having(stdout, "message=\"pause 1m 20s after waf-challenge: status 202")).toHaveLength(1)
+      expect(having(stdout, "message=\"pauses: 1\"")).toHaveLength(1)
+      const fail = having(stdout, "level=ERROR")
+      expect(fail).toHaveLength(1)
+      expect(fail[0]).toContain("FAIL after ")
+      expect(fail[0]).toContain("pages http-error: http-error")
+    })
+)
+
+effectTest(
+  "--publish is not available yet: the run fails at once, before any request, and writes nothing",
+  () =>
+    Effect.gen(function*() {
+      const { result, stdout, goodreads, written } = yield* logged(slowPages, { publish: true })
+      expect(result._tag).toBe("Failure")
+      expect(goodreads.urls()).toEqual([])
+      expect(written).toBe(false)
+      expect(having(stdout, "level=ERROR")[0]).toContain(
+        "setup not-available: --publish: the S3 upload is not built yet"
+      )
+    })
+)
+
+test("--help lists the options with the old app's defaults, and runs nothing", async () => {
+  const help = Bun.spawn([process.execPath, "src/main.ts", "--help"], { cwd: `${import.meta.dir}/..`, stdout: "pipe" })
+  const text = await new Response(help.stdout).text()
+  expect(await help.exited).toBe(0)
+  for (const option of ["--publish", "--save-pages", "--concurrency, -c integer", "--rate string"]) {
+    expect(text).toContain(option)
+  }
+  expect(text).toContain("strictly sequential. Default 3.")
+  expect(text).toContain("for no cap. Default 6.")
+})
+
+effectTest(
+  "-c and --rate set the request policy's concurrency and rate, over the environment; the other settings stay its",
+  () =>
+    Effect.gen(function*() {
+      const env = ConfigProvider.layer(
+        ConfigProvider.fromUnknown({ SCRAPE_CONCURRENCY: "5", SCRAPE_RATE: "2", SCRAPE_REQUEST_TIMEOUT: "20 seconds" })
+      )
+      const settings = yield* requestSettings.pipe(
+        Effect.provide(withFlags({ concurrency: 1, rate: "0.5" }).pipe(Layer.provide(env)))
+      )
+      expect(settings.concurrency).toBe(1)
+      expect(settings.rate).toBe(0.5)
+      expect(Duration.toMillis(settings.requestTimeout)).toBe(20_000)
+      const none = yield* requestSettings.pipe(Effect.provide(withFlags({ concurrency: 3, rate: "none" })))
+      expect(none.rate).toBe("none")
+      const bad = yield* Effect.flip(requestSettings.pipe(Effect.provide(withFlags({ concurrency: 3, rate: "fast" }))))
+      expect(bad._tag).toBe("ConfigError")
+    })
+)
+
+effectTest("a bad --rate fails the run as bad-config, before any request", () =>
+  Effect.gen(function*() {
+    const requested: Array<string> = []
+    const source = Layer.succeed(
+      PageSource,
+      PageSource.of({ get: (url) => Effect.sync(() => requested.push(url)).pipe(Effect.as("")) })
+    )
+    const output = join(dir, "goodreads.json")
+    const layer = Layer.mergeAll(
+      RequestPolicy.layer.pipe(Layer.provide(source), Layer.provide(Session.none)),
+      Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer))
+    ).pipe(Layer.provide(withFlags({ concurrency: 3, rate: "fast" })))
+    const error = yield* Effect.flip(run({ ...DEFAULTS, rate: "fast" }, FIXTURE_USER, layer, output))
+    expect(error).toMatchObject({ step: "setup", mode: "bad-config" })
+    expect(requested).toEqual([])
+  }))

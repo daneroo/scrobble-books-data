@@ -1,7 +1,21 @@
-import { Clock, Context, Cron, Deferred, Duration, Effect, Layer, Random, Ref, Schedule, Semaphore } from "effect"
+import {
+  Clock,
+  Context,
+  Cron,
+  Deferred,
+  Duration,
+  Effect,
+  Layer,
+  Metric,
+  Random,
+  Ref,
+  Schedule,
+  Semaphore
+} from "effect"
 import { RateLimiter } from "effect/persistence"
 import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
+import { measured, pauses } from "./monitoring.ts"
 import { PageSource } from "./page-source.ts"
 import { Session } from "./session.ts"
 
@@ -146,24 +160,29 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
             const until = (yield* Clock.currentTimeMillis) + Duration.toMillis(retryAfter)
             yield* Ref.update(holdUntil, (held) => Math.max(held, until))
           }
-          return isTemporary(error) ? yield* counted(error) : error
+          if (!isTemporary(error)) return error
+          yield* Effect.logWarning(`${error.mode}: ${error.detail}${error.url === undefined ? "" : ` (${error.url})`}`)
+          return yield* counted(error)
         }).pipe(Effect.flatMap(Effect.fail))
 
       const attempt = (url: string) =>
         ready(url).pipe(
           Effect.andThen(
-            pages.get(url).pipe(Effect.timeoutOrElse({
-              duration: settings.requestTimeout,
-              orElse: () =>
-                Effect.fail(
-                  new ScrapeError({
-                    step: "pages",
-                    mode: "timeout",
-                    detail: `no full answer in ${Duration.format(settings.requestTimeout)}`,
-                    url
-                  })
-                )
-            }))
+            measured(
+              url,
+              pages.get(url).pipe(Effect.timeoutOrElse({
+                duration: settings.requestTimeout,
+                orElse: () =>
+                  Effect.fail(
+                    new ScrapeError({
+                      step: "pages",
+                      mode: "timeout",
+                      detail: `no full answer in ${Duration.format(settings.requestTimeout)}`,
+                      url
+                    })
+                  )
+              }))
+            )
           ),
           Effect.tap(() => Ref.update(failures, ({ retries }) => ({ retries, inARow: 0 }))),
           Effect.catch(onFailure)
@@ -204,8 +223,11 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
               }, after the next scheduled run at ${new Date(nextRun).toISOString()}`
             )
           }
+          yield* Metric.update(pauses, 1)
           yield* Effect.logWarning(
-            `pause ${Duration.format(settings.pauseLength)} after ${trouble.mode}: ${trouble.detail}`
+            `pause ${Duration.format(settings.pauseLength)} after ${trouble.mode}: ${trouble.detail}${
+              trouble.url === undefined ? "" : ` (${trouble.url})`
+            }`
           )
           yield* Effect.sleep(settings.pauseLength)
           yield* session.check

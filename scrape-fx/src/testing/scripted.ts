@@ -71,7 +71,8 @@ export const scripted = (
       check: Clock.currentTimeMillis.pipe(
         Effect.flatMap((at) => Effect.sync(() => checks.push(at))),
         Effect.andThen(session)
-      )
+      ),
+      headers: Effect.succeed({})
     })
   )
   const layer = RequestPolicy.layer.pipe(

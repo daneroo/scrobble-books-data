@@ -2,6 +2,7 @@ import { Effect } from "effect"
 import { checkCompleteness, listPageUrl, MAX_PAGES, PER_PAGE, sum } from "./domain/list-check.ts"
 import { type ListPage, parseListPage } from "./domain/list-parse.ts"
 import { domain, ScrapeError } from "./errors.ts"
+import { stage } from "./monitoring.ts"
 import { RequestPolicy } from "./request-policy.ts"
 
 /** One list page, fetched through the run's `RequestPolicy`, and parsed. */
@@ -34,11 +35,8 @@ export const fetchListPages = Effect.fn("fetchListPages")(function*(user: string
       detail: `the sidebar counts ${total} books: ${pages} pages, over the ceiling of ${MAX_PAGES}`
     })
   }
-  const rest = yield* Effect.forEach(
-    Array.from({ length: pages - 1 }, (_, i) => i + 2),
-    (page) => listPage(user, page),
-    { concurrency: "unbounded" }
-  )
+  yield* Effect.logInfo(`list: page 1 counts ${total} books, ${pages} pages`)
+  const rest = yield* stage("list", Array.from({ length: pages - 1 }, (_, i) => i + 2), (page) => listPage(user, page))
   const all: Array<ListPage> = [first, ...rest]
   const completeness = yield* domain("checks", () => checkCompleteness(all))
   return { pages: all, completeness }

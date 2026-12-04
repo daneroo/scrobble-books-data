@@ -37,6 +37,9 @@ import { Config, Cron, Duration, Result, Schema } from "effect"
 export const concurrency = Config.schema(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)), "SCRAPE_CONCURRENCY")
   .pipe(Config.withDefault(3))
 
+/** `concurrency`'s default, for `-c`'s in `--help` (`main.ts`), which overrides it. */
+export const DEFAULT_CONCURRENCY = 3
+
 /**
  * Requests started per second at most, across all in flight (the old
  * `--rate`): 6; `none` is no cap.
@@ -52,6 +55,9 @@ export const rate = Config.schema(Schema.Finite.check(Schema.isGreaterThan(0)), 
   Config.orElse(() => Config.Literal("none", "SCRAPE_RATE")),
   Config.withDefault(6)
 )
+
+/** `rate`'s default, for `--rate`'s in `--help` (`main.ts`), which overrides it. */
+export const DEFAULT_RATE = 6
 
 /**
  * One attempt, headers and body, must end within this: 15 s.

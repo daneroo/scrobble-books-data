@@ -2,7 +2,9 @@ import { Clock, Context, Effect, FileSystem, Layer, Path, Result } from "effect"
 import { Headers } from "effect/http"
 import { classifyPage } from "./domain/classify.ts"
 import { pageFileName } from "./domain/page-files.ts"
+import { failureModeFor } from "./domain/page-state.ts"
 import { ScrapeError } from "./errors.ts"
+import { Session } from "./session.ts"
 
 /**
  * The one way pages are read: a URL, its body. Failures are named by their
@@ -19,32 +21,62 @@ export class PageSource extends Context.Service<PageSource, {
   /**
    * Pages from a `fetch`-like transport: only a 200 is a page, unless it is
    * the AWS WAF's challenge page (the old app's classifier, copied), which is
-   * a `waf-challenge`, as is a 202. Headers and
-   * body are read in one cancellable call, so interrupting `get` (a timeout)
-   * aborts the transport's signal at either stage. Any other status has its
-   * body cancelled, unread, so the connection is released; a 429 or 503
-   * carries its `Retry-After` (seconds or an HTTP date, as a wait from now).
-   * It starts no timer itself: the deadline is the caller's.
+   * a `waf-challenge`, as is a 202; with `signedIn`, only a 200 that is
+   * signed in, as the old app accepts (`acceptPage`): any other is named by
+   * what it shows (`signed-out`, `layout-change`…). Each request sends
+   * `headers` (by default none) and follows no redirect: a 3xx is a
+   * `redirect-to-sign-in`, with its `Location`. Headers and body are read in
+   * one cancellable call, so interrupting `get` (a timeout) aborts the
+   * transport's signal at either stage. Any other status has its body
+   * cancelled, unread, so the connection is released; a 429 or 503 carries
+   * its `Retry-After` (seconds or an HTTP date, as a wait from now). It
+   * starts no timer itself: the deadline is the caller's.
    */
-  static readonly fromFetch = (send: (url: string, init: RequestInit) => Promise<Response>) =>
+  static readonly fromFetch = (
+    send: (url: string, init: RequestInit) => Promise<Response>,
+    { headers = Effect.succeed({}), signedIn = false }: {
+      headers?: Effect.Effect<Record<string, string>>
+      signedIn?: boolean
+    } = {}
+  ) =>
     Layer.succeed(
       PageSource,
       PageSource.of({
         get: Effect.fn("PageSource.get")(function*(url: string) {
+          const sent = yield* headers
           const answer = yield* Effect.tryPromise({
-            try: async (signal): Promise<{ status: number; body?: string; retryAfter: string | null }> => {
-              const response = await send(url, { signal })
+            try: async (signal): Promise<{
+              status: number
+              body?: string
+              retryAfter: string | null
+              location: string | null
+            }> => {
+              const response = await send(url, { headers: sent, redirect: "manual", signal })
               const retryAfter = response.headers.get("retry-after")
-              if (response.status === 200) return { status: 200, body: await response.text(), retryAfter }
+              const location = response.headers.get("location")
+              if (response.status === 200) {
+                return { status: 200, body: await response.text(), retryAfter, location }
+              }
               await response.body?.cancel()
-              return { status: response.status, retryAfter }
+              return { status: response.status, retryAfter, location }
             },
             catch: (e) => new ScrapeError({ step: "pages", mode: "network-error", detail: String(e), url })
           })
           const { status, body } = answer
-          if (body !== undefined && classifyPage({ url, status, html: body }) !== "waf-challenge") return body
+          const state = body === undefined ? undefined : classifyPage({ url, status, html: body })
+          if (body !== undefined && state !== "waf-challenge" && (!signedIn || state === "signed-in")) return body
+          if (body !== undefined && state !== "waf-challenge") {
+            return yield* new ScrapeError({
+              step: "pages",
+              mode: failureModeFor(state ?? "unknown"),
+              detail: `status 200, the page is ${state}, not signed in`,
+              url
+            })
+          }
           const mode = status === 202 || body !== undefined
             ? "waf-challenge"
+            : status >= 300 && status < 400
+            ? "redirect-to-sign-in"
             : status === 429
             ? "too-many-requests"
             : status >= 500
@@ -60,10 +92,52 @@ export class PageSource extends Context.Service<PageSource, {
             mode,
             detail: `status ${status}${body === undefined ? "" : ", the WAF's challenge page"}${
               header === null ? "" : `, Retry-After ${header}`
-            }`,
+            }${mode === "redirect-to-sign-in" && answer.location !== null ? `, to ${answer.location}` : ""}`,
             url,
             ...(retryAfter === undefined ? {} : { retryAfter })
           })
+        })
+      })
+    )
+
+  /**
+   * Goodreads, signed in: `fetch`, with the run's `Session` (its cookie and
+   * User-Agent on every request, as it is after the last check); only a
+   * signed-in 200 is a page.
+   */
+  static readonly live = Layer.unwrap(Effect.gen(function*() {
+    const session = yield* Session
+    return PageSource.fromFetch((url, init) => fetch(url, init), { headers: session.headers, signedIn: true })
+  }))
+
+  /**
+   * The pages `PageSource` returns, each also written to `dir` under the old
+   * app's saved-page name, as its `--save-pages` keeps them: so `dir` can be
+   * read back by `PageSource.saved`, and its parent by `bun run reference`.
+   * `dir` is emptied first, so it holds this run's pages only. A page that
+   * cannot be written fails as `error`.
+   */
+  static readonly saving = (dir: string) =>
+    Layer.effect(
+      PageSource,
+      Effect.gen(function*() {
+        const pages = yield* PageSource
+        const fs = yield* FileSystem.FileSystem
+        const paths = yield* Path.Path
+        const failed = (e: { message: string }) =>
+          new ScrapeError({ step: "pages", mode: "error", detail: `saving pages: ${e.message}` })
+        yield* fs.remove(dir, { recursive: true, force: true }).pipe(Effect.mapError(failed))
+        yield* fs.makeDirectory(dir, { recursive: true }).pipe(Effect.mapError(failed))
+        return PageSource.of({
+          get: (url) =>
+            pages.get(url).pipe(
+              Effect.tap((body) =>
+                Effect.try({ try: () => pageFileName(url), catch: (e) => failed({ message: String(e) }) }).pipe(
+                  Effect.flatMap((name) => fs.writeFileString(paths.join(dir, name), body)),
+                  Effect.mapError((e) => failed(e))
+                )
+              )
+            )
         })
       })
     )

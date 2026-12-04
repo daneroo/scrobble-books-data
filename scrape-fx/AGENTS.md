@@ -19,3 +19,10 @@ The scraper rewritten in Effect v4, beside `apps/scrape`. Goal and criteria:
   (`<dir>/pages/` as `--save-pages` leaves `data/scrape/pages/`, and that
   run's `<dir>/goodreads.json`), writing `<out>`, then `cmp`; exits 1 unless
   byte-identical. The reference run is `../data/scrape-fx/reference/`.
+- `bun run scrape` (`src/main.ts`, `--help`): a real run, the old app's options
+  and defaults; the session `bun run login` saved (`secrets/browser-profile/`),
+  `GOODREADS_USER` from `secrets/GOODREADS.env`; writes
+  `../data/scrape-fx/goodreads.json` (never the repo's), pages with
+  `--save-pages` in `../data/scrape-fx/pages/`, one log per run in
+  `../data/scrape-fx/logs/` (last 100 kept). `--publish` fails at once until
+  the upload is built (#90, #91).

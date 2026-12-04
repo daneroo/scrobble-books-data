@@ -3,6 +3,7 @@ import type { ListItem } from "./domain/goodreads.ts"
 import { reviewPageUrl, withProgress } from "./domain/review-check.ts"
 import { parseReviewPage } from "./domain/review-parse.ts"
 import { domain } from "./errors.ts"
+import { stage } from "./monitoring.ts"
 import { RequestPolicy } from "./request-policy.ts"
 
 /**
@@ -14,11 +15,11 @@ import { RequestPolicy } from "./request-policy.ts"
  */
 export const fetchReviewPages = Effect.fn("fetchReviewPages")(function*(items: ReadonlyArray<ListItem>) {
   const requests = yield* RequestPolicy
-  const reviews = yield* Effect.forEach(items, ({ id }) => {
+  const reviews = yield* stage("review", items, ({ id }) => {
     const url = reviewPageUrl(id)
     return requests.get(url).pipe(
       Effect.flatMap((body) => domain("review-pages", () => parseReviewPage(body, id, url)))
     )
-  }, { concurrency: "unbounded" })
+  })
   return yield* domain("checks", () => withProgress(items, reviews))
 })
