@@ -11,7 +11,12 @@ export class ScrapeError extends Schema.TaggedError<ScrapeError>()("ScrapeError"
   detail: Schema.String,
   url: Schema.optional(Schema.String),
   retryAfter: Schema.optional(Schema.Duration)
-}) {}
+}) {
+  /** One line, as an uncaught failure is reported: step, mode, detail, the page. */
+  override get message() {
+    return `${this.step} ${this.mode}: ${this.detail}${this.url === undefined ? "" : ` (${this.url})`}`
+  }
+}
 
 /** Runs pure domain code (a parser, a check); its `ScrapeFailure` becomes a `ScrapeError`. */
 export const domain = <A>(step: ScrapeFailure["step"], run: () => A): Effect.Effect<A, ScrapeError> =>

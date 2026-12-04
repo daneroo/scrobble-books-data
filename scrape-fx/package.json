@@ -5,6 +5,7 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "hello": "bun src/hello.ts",
+    "reference": "bun src/reference.ts",
     "test": "bun test",
     "check": "effect-tsgo tsc -p tsconfig.json",
     "lint": "effect-tsgo oxlint -f unix && dprint check",

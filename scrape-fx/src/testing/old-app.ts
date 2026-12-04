@@ -3,7 +3,9 @@
  * loaded by path, never changed) offline on a fake Goodreads, as its
  * `run.test.ts` does: its `runScrape` on a virtual clock, its page source
  * over `fetch`, its writer and CUE. Its `goodreads.json` goes to
- * `publishPath`, its staged files to a temporary directory deleted after.
+ * `publishPath`, its staged files to a temporary directory deleted after;
+ * or, with `savePages`, to that directory, left as the old app's
+ * `--save-pages` leaves its data directory: the raw pages in `pages/`.
  *
  * Temporary: it goes once `scrape-fx` replaces `apps/scrape`. The old code is
  * loaded by a computed path, so neither `tsc` nor the linters here read it;
@@ -36,6 +38,7 @@ interface OldModules {
     ): unknown
   }
   clock: { VirtualClock: new() => { settle<T>(promise: Promise<T>): Promise<T> } }
+  outputs: { removeRunFiles(dataDir: string, options: { savePages: boolean }): Promise<void> }
   source: {
     signedInSource(options: {
       cookie: string
@@ -52,14 +55,23 @@ const load = async (): Promise<OldModules> => ({
   run: await import(join(OLD_APP, "run.ts")),
   flow: await import(join(OLD_APP, "flow/flow.ts")),
   clock: await import(join(OLD_APP, "flow/virtual-clock.ts")),
-  source: await import(join(OLD_APP, "pages/source.ts"))
+  source: await import(join(OLD_APP, "pages/source.ts")),
+  outputs: await import(join(OLD_APP, "outputs.ts"))
 })
 
 /**
  * Writes the old app's `goodreads.json` for `user` on `fetch` to
  * `publishPath`; throws if its run fails. Settings as in its `run.test.ts`.
+ * With `savePages`, its data directory is `savePages`, ended as its
+ * `scrape.ts` ends one with `--save-pages` (`removeRunFiles`): the pages
+ * stay, in `<savePages>/pages/`, under the old app's own file names.
  */
-export async function oldAppOutput(fetch: Fetch, user: string, publishPath: string): Promise<void> {
+export async function oldAppOutput(
+  fetch: Fetch,
+  user: string,
+  publishPath: string,
+  { savePages }: { savePages?: string } = {}
+): Promise<void> {
   const old = await load()
   const clock = new old.clock.VirtualClock()
   const flow = old.flow.createFlow(
@@ -75,7 +87,7 @@ export async function oldAppOutput(fetch: Fetch, user: string, publishPath: stri
       fetch,
       clock
     })
-  const dataDir = await mkdtemp(join(tmpdir(), "scrape-fx-old-app-"))
+  const dataDir = savePages ?? await mkdtemp(join(tmpdir(), "scrape-fx-old-app-"))
   try {
     const outcome = await clock.settle(
       old.run.runScrape({
@@ -93,6 +105,7 @@ export async function oldAppOutput(fetch: Fetch, user: string, publishPath: stri
     )
     if (!outcome.ok) throw new Error(`the old app's run failed: ${JSON.stringify(outcome.failure)}`)
   } finally {
-    await rm(dataDir, { recursive: true, force: true })
+    if (savePages === undefined) await rm(dataDir, { recursive: true, force: true })
+    else await old.outputs.removeRunFiles(dataDir, { savePages: true })
   }
 }

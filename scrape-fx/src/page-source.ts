@@ -1,6 +1,7 @@
-import { Clock, Context, Effect, Layer, Result } from "effect"
+import { Clock, Context, Effect, FileSystem, Layer, Path, Result } from "effect"
 import { Headers } from "effect/http"
 import { classifyPage } from "./domain/classify.ts"
+import { pageFileName } from "./domain/page-files.ts"
 import { ScrapeError } from "./errors.ts"
 
 /**
@@ -9,7 +10,8 @@ import { ScrapeError } from "./errors.ts"
  * (`request-policy.ts`), are `network-error`, `server-error` (a 5xx) and
  * `too-many-requests` (a 429), and `timeout`, which the policy names itself.
  * A `waf-challenge` (a 202, or a 200 that is the AWS WAF's challenge page)
- * makes the policy pause every request.
+ * makes the policy pause every request. Offline, a page that was not saved
+ * is `not-saved`, which fails at once.
  */
 export class PageSource extends Context.Service<PageSource, {
   get(url: string): Effect.Effect<string, ScrapeError>
@@ -61,6 +63,44 @@ export class PageSource extends Context.Service<PageSource, {
             }`,
             url,
             ...(retryAfter === undefined ? {} : { retryAfter })
+          })
+        })
+      })
+    )
+
+  /**
+   * Pages from a saved run: the directory the old app's `--save-pages`
+   * leaves (`data/scrape/pages/`), each URL read from the file the old app
+   * saved it under (its `pageFileName`, copied: `list-pNN.html`,
+   * `review-<id>.html`, `book-<bookId>.html`). A saved page is one the old
+   * app accepted, so its body is returned as it is. A URL with no such file,
+   * or with no saved-page name, fails as `not-saved`, which the request
+   * policy neither retries nor pauses for; any other read failure is an
+   * `error`. The old app's `rejected-*` files are never read.
+   */
+  static readonly saved = (dir: string) =>
+    Layer.effect(
+      PageSource,
+      Effect.gen(function*() {
+        const fs = yield* FileSystem.FileSystem
+        const paths = yield* Path.Path
+        const failed = (url: string, mode: string, detail: string) =>
+          new ScrapeError({ step: "pages", mode, detail, url })
+        return PageSource.of({
+          get: Effect.fn("PageSource.get")(function*(url: string) {
+            const name = yield* Effect.try({
+              try: () => pageFileName(url),
+              catch: (e) => failed(url, "not-saved", e instanceof Error ? e.message : String(e))
+            })
+            const file = paths.join(dir, name)
+            return yield* fs.readFileString(file).pipe(
+              Effect.catchTag("PlatformError", (e) =>
+                Effect.fail(
+                  e.reason._tag === "NotFound"
+                    ? failed(url, "not-saved", `no saved page ${name} in ${dir}`)
+                    : failed(url, "error", e.message)
+                ))
+            )
           })
         })
       })

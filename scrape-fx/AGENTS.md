@@ -15,3 +15,7 @@ The scraper rewritten in Effect v4, beside `apps/scrape`. Goal and criteria:
   advice does not apply here.
 - Relative imports end in `.ts`.
 - `bun run ci` here after every edit; `bun run fmt` fixes formatting.
+- `bun run reference <dir> <out>`: the new app offline on a saved old-app run
+  (`<dir>/pages/` as `--save-pages` leaves `data/scrape/pages/`, and that
+  run's `<dir>/goodreads.json`), writing `<out>`, then `cmp`; exits 1 unless
+  byte-identical. The reference run is `../data/scrape-fx/reference/`.
