@@ -6,18 +6,18 @@
     "bookURL": "https://www.goodreads.com/book/show/246522562-d",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1772278376l/246522562._SY75_.jpg",
     "isbn": "006283973X",
-    "userRating": 0,
+    "userRating": 4.5,
     "userAddedAt": "2026-11-14T08:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "4.3",
     "bookPublished": "2026-10-13",
     "numPages": "448",
     "workId": "269745418",
-    "userUpdatedAt": "2026-12-03T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
+    "userUpdatedAt": "2026-12-04T07:57:43.770Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-12-03T08:00:00.000Z",
+    "userLastReadAt": "2026-12-03T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "<b>From Neal Stephenson, the #1 <i>New York Times </i>bestselling author of <i>Polostan </i>and <i>Cryptonomicon, </i>comes the second installment in his monumental Bomb Light series—a gripping tale set on the eve of World War II, as nations race to find and control an elusive substance critical to building atomic weapons.</b><br /><br />Europe, 1934. British journalist Owen Crisp-Upjohn is dispatched to Moscow, where his assignments quickly escalate from cultural reporting to international espionage. Before long, Owen finds himself pulled into the orbit of the enigmatic Earl of Suffolk, a maverick aristocrat, and Aurora, a curiously compelling woman with a shadowy past rooted in Soviet intelligence.<br /><br />Their mission soon becomes secure the earth’s only supply of deuterium—“heavy water”—before it falls into Nazi hands. The high-stakes pursuit takes them from London’s plush drawing rooms to Barcelona, ravaged by the Spanish Civil War; from far-flung Soviet aerodromes to the perilous, icy landscapes of occupied Norway. Over time, Owen evolves from a detached observer into a man forced to confront profound questions of honor, love, and moral responsibility as loyalties are tested and allegiances shift in an ever-tightening web of science, intrigue, and deceit.<br /><br />Rich with historical insight, emotionally complex characters, and a relentless sense of urgency with a world on the edge of cataclysm, <i>D: Heavy Water</i> is a suspenseful and wildly entertaining tale of courage and consequence in which humankind’s future is shaped by decisions made in the shadows.",
     "authorName": "Neal Stephenson",
@@ -53,6 +53,14 @@
       {
         "dateText": "December 3, 2026",
         "event": "70.0%"
+      },
+      {
+        "dateText": "December 3, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 3, 2026",
+        "event": "Finished Reading"
       }
     ]
   },
@@ -5347,7 +5355,7 @@
     "userFirstReadAt": "2026-06-11T07:00:00.000Z",
     "userLastReadAt": "2026-06-11T07:00:00.000Z",
     "userReview": "",
-    "bookDescription": "<b>One of </b><b>\n  <i>Publishers Weekly</i>\n</b><b>'s Best Books of 2026<br /></b><b><br />“The most interesting book I’ve ever read about math.” ―Kevin Roose, </b><b><i>Hard Fork</i> podcast</b><br /><br /><b><i>The Proof in the Code</i> tells the inside story of Lean, a computer program that answers the age-old How do you know if something is true? <br /></b><br />It began as an obscure bug-checking program at Microsoft Research developed by a lone computer engineer named Leo de Moura. Then an unlikely crew of mathematical misfits caught wind of it and began to adopt it with messianic zeal. Their goal was to create a truth machine that could provide the rarest of all commodities in a complete, 100 percent guarantee that something is true. Its Lean. <br /><br />As the movement grew and strengthened the program’s capabilities, it drew in two of the world’s most prominent Peter Scholze and Terence Tao. Google DeepMind, Meta AI, and other tech firms started using the program to supercharge computer reasoning. Now it’s remaking the multi-thousand-year history of how mathematicians work, collaborate, and assess truth, while charting a new path in the march toward machine intelligence. <br /><br />In <i>The Proof in the Code</i>, Kevin Hartnett tells the definitive story of the birth and rise of Lean, and how a growing movement is transforming the enterprise of mathematics and ushering in a new era of human–computer collaboration. An engrossing, character driven narrative filled with insights about the future of math, computers, and AI, this brilliant work of journalism from one of the world’s leading math writers offers a profound answer to the Can computers reveal universal truths?",
+    "bookDescription": "<b>One of <i>The Wall Street Journal</i><i>'</i>s 10 Best Books of 2026<br /></b><b><br />“The most interesting book I’ve ever read about math.” ―Kevin Roose, </b><b><i>Hard Fork</i> podcast</b><br /><br /><b><i>The Proof in the Code</i> tells the inside story of Lean, a computer program that answers the age-old How do you know if something is true? <br /></b><br />It began as an obscure bug-checking program at Microsoft Research developed by a lone computer engineer named Leo de Moura. Then an unlikely crew of mathematical misfits caught wind of it and began to adopt it with messianic zeal. Their goal was to create a truth machine that could provide the rarest of all commodities in a complete, 100 percent guarantee that something is true. Its Lean. <br /><br />As the movement grew and strengthened the program’s capabilities, it drew in two of the world’s most prominent Peter Scholze and Terence Tao. Google DeepMind, Meta AI, and other tech firms started using the program to supercharge computer reasoning. Now it’s remaking the multi-thousand-year history of how mathematicians work, collaborate, and assess truth, while charting a new path in the march toward machine intelligence. <br /><br />In <i>The Proof in the Code</i>, Kevin Hartnett tells the definitive story of the birth and rise of Lean, and how a growing movement is transforming the enterprise of mathematics and ushering in a new era of human–computer collaboration. An engrossing, character driven narrative filled with insights about the future of math, computers, and AI, this brilliant work of journalism from one of the world’s leading math writers offers a profound answer to the Can computers reveal universal truths?",
     "authorName": "Kevin Hartnett",
     "timeline": [
       {
@@ -6786,7 +6794,7 @@
     "userFirstReadAt": "2026-04-02T07:00:00.000Z",
     "userLastReadAt": "2026-04-02T07:00:00.000Z",
     "userReview": "",
-    "bookDescription": "<b>An Instant <i>New York Times </i>Bestseller • Named a Best Book of the Year by NPR, <i>Bloomberg</i>, <i>The New Yorker</i>, and <i>The Financial Times</i> • Nominated for <i>The Financial Times </i>Business Book of the Year <br /><br />From one of our leading chroniclers of the intersection of innovation and capitalism, a landmark reckoning—based on unprecedented access—with one of the world’s most brilliant and driven tech visionaries, and his game-changing company</b><br /><br />Even by the standard of a tech industry stacked with so-called geniuses, Demis Hassabis is a special case. Born poor in North London to immigrant parents, a chess prodigy by age five and wizard coder in his teens, he turned down a seven figure offer before turning 18 to feed his insatiable scientific curiosity at Cambridge. Later, he added a neuroscience PhD to his computer science skills to pursue the dream of artificial general intelligence, the ultimate goal being to unravel the mysteries of biology and theoretical physics and to usher in super-abundance. Alongside a small group of fellow travelers, that is the path he is still on, leading the AI research at Google, winning a Nobel Prize along the way, and imagining machines that will compound, or possibly supplant, the human understanding of the universe.<br /><br />Hassabis has given Sebastian Mallaby a great deal of his time, sitting for over thirty hours of conversation. But Mallaby has also drawn from Hassabis's detractors, such as his estranged cofounder Mustafa Suleyman; from his rivals, such as OpenAI's leading scientist Ilya Sutskever; and from academic pioneers who now fear for human survival, such as Nobel laureate Geoffrey Hinton. The result is a revelatory account of a singular figure and his company and a profound reckoning with this protean field as it leaps from the periphery to the center of our consciousness.<br /><br />No one questions Hassabis’s brilliance. There are those who, like Elon Musk, have at times regarded him as an \"evil genius.\" He is in a game where the stakes are matched only by the exorbitant costs — for talent, and for compute. Celebrated scientists pursue the technology because they cannot resist the sweetness of discovery. Others pursue it for money or power. The inventors believe they control their technology, but often, the technology controls them.<br /><br />Despite Hassabis’s pivotal role inside Google’s engine room, this is not a Silicon Valley story. Hassabis deals with the Valley and takes its money, but remains outside and furiously critical of it, lambasting its leaders in conversation with Mallaby. The end of this race cannot be known, but as this great book shows us, Hassabis's quest to will a new form of cognition into the world is a defining story for our era.",
+    "bookDescription": "<b>Winner of the <i>The Financial Times </i>Business Book of the Year<br /><br />An Instant <i>New York Times </i>Bestseller • Named a Best Book of the Year by NPR, <i>Bloomberg</i>, <i>The New Yorker</i>, and <i>The Financial Times</i> <br /><br />From one of our leading chroniclers of the intersection of innovation and capitalism, a landmark reckoning—based on unprecedented access—with one of the world’s most brilliant and driven tech visionaries, and his game-changing company</b><br /><br />Even by the standard of a tech industry stacked with so-called geniuses, Demis Hassabis is a special case. Born poor in North London to immigrant parents, a chess prodigy by age five and wizard coder in his teens, he turned down a seven figure offer before turning 18 to feed his insatiable scientific curiosity at Cambridge. Later, he added a neuroscience PhD to his computer science skills to pursue the dream of artificial general intelligence, the ultimate goal being to unravel the mysteries of biology and theoretical physics and to usher in super-abundance. Alongside a small group of fellow travelers, that is the path he is still on, leading the AI research at Google, winning a Nobel Prize along the way, and imagining machines that will compound, or possibly supplant, the human understanding of the universe.<br /><br />Hassabis has given Sebastian Mallaby a great deal of his time, sitting for over thirty hours of conversation. But Mallaby has also drawn from Hassabis's detractors, such as his estranged cofounder Mustafa Suleyman; from his rivals, such as OpenAI's leading scientist Ilya Sutskever; and from academic pioneers who now fear for human survival, such as Nobel laureate Geoffrey Hinton. The result is a revelatory account of a singular figure and his company and a profound reckoning with this protean field as it leaps from the periphery to the center of our consciousness.<br /><br />No one questions Hassabis’s brilliance. There are those who, like Elon Musk, have at times regarded him as an \"evil genius.\" He is in a game where the stakes are matched only by the exorbitant costs — for talent, and for compute. Celebrated scientists pursue the technology because they cannot resist the sweetness of discovery. Others pursue it for money or power. The inventors believe they control their technology, but often, the technology controls them.<br /><br />Despite Hassabis’s pivotal role inside Google’s engine room, this is not a Silicon Valley story. Hassabis deals with the Valley and takes its money, but remains outside and furiously critical of it, lambasting its leaders in conversation with Mallaby. The end of this race cannot be known, but as this great book shows us, Hassabis's quest to will a new form of cognition into the world is a defining story for our era.",
     "authorName": "Sebastian Mallaby",
     "timeline": [
       {
@@ -8607,7 +8615,7 @@
     "userAddedAt": "2025-11-06T08:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.3",
+    "averageRating": "4.2",
     "bookPublished": "2025-11-04",
     "numPages": "602",
     "workId": "230990379",
@@ -54307,7 +54315,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "<b>An essential and practical guide to understanding and navigating cultural differences in the workplace.</b><br /><br /><b>“A brilliant guide to what all business leaders need to know right now.” —Marshall Goldsmith, author of the </b><i>\n  <b>New York Times</b>\n</i><b> bestseller </b><i>\n  <b>What Got You Here Won’t Get You There</b>\n</i><br /><br />When it comes to communication styles, Americans precede anything negative with three nice comments; French, Dutch, Israelis, and Germans get straight to the point; Latin Americans and Asians are steeped in hierarchy; Scandinavians think the best boss is just one of the crowd. It's no surprise that when they try and talk to each other, chaos breaks out.<br /><br />In <i>The Culture Map</i>, INSEAD professor Erin Meyer is your guide through this subtle, sometimes treacherous terrain in which people from starkly different backgrounds are expected to work harmoniously together. She provides a field-tested model for decoding how cultural differences impact international business, and combines a smart analytical framework with practical, actionable advice.",
+    "bookDescription": "<b>An international business expert offers indispensable advice for navigating cultural differences in the workplace.</b><br /><br /><b>“A brilliant guide to what all business leaders need to know right now.” —Marshall Goldsmith, author of the </b><i>\n  <b>New York Times</b>\n</i><b> bestseller </b><i>\n  <b>What Got You Here Won’t Get You There</b>\n</i><br /><br />When it comes to communication styles, Americans precede anything negative with three nice comments; the Dutch, Israelis, and Germans get straight to the point; Koreans and Nigerians are steeped in hierarchy; the Japanese value the ability to read between the lines. It’s no surprise that when they try and talk to each other, chaos breaks out.<br /><br />In <i>The Culture Map</i>, INSEAD professor Erin Meyer is your guide through this subtle, sometimes treacherous terrain in which people from starkly different backgrounds are expected to work harmoniously together. She provides a field-tested model for decoding how cultural differences impact international business, and offers practical, actionable advice for succeeding in a global world.",
     "authorName": "Erin Meyer",
     "timeline": [
       {
