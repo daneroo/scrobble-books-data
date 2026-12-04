@@ -20,6 +20,80 @@ simpler to understand, and producing the same output.
 - No urgency and no partial use: once it meets the criteria below, `scrape-fx/`
   becomes `apps/scrape`.
 - Work merges back to `main` as it goes; `bun run ci` must pass.
+- Four jobs, kept apart: **download** a page (Effect: requests, failures),
+  **parse** its HTML into data (plain functions), **assemble** the records into
+  `goodreads.json` (plain functions, checks, CUE), **cope with trouble**
+  (Effect: retries, waits, rate limit, restarts).
+- Order of work: download + parse + assemble, tested on saved pages until the
+  same `goodreads.json` comes out; then coping with trouble, on the test clock;
+  then the schedule and the upload; then both side by side.
+- The list-page download already in `scrape-fx/src` (written before the plan) is
+  kept as the start, once a stalled download is cancelled.
+- The reference is the real `goodreads.json` the live old scraper produces: the
+  new one matches its structure, and the two give the same output when run at
+  the same time. The old app's fake Goodreads is not the reference.
+- Intermediate tests may use synthetic data (the fake Goodreads) and the pages
+  of one old-app run with `--save-pages`, with that run's `goodreads.json`;
+  neither is the final criterion. The new app's local data goes in
+  `data/scrape-fx/` (gitignored).
+- The reference run: one run of the old app from this branch (same code as the
+  Docker container's `main`), `--save-pages`, never `--publish`, at a time clear
+  of the container's runs (minute 4 of every second hour, UTC); its pages and
+  `goodreads.json` copied to `data/scrape-fx/reference/`. Made once review and
+  book pages are built.
+- The parsers stay as copied (zod, throwing) through step 1, each call wrapped
+  once in `Effect.try`; moving them to `Schema` is a later change, checked by
+  the same comparison (research: `research/effect-migration.md` lines 264, 284).
+- Monitoring through Effect (its logger, spans, metrics), in any format: a run
+  must show, live (`docker logs`) and afterwards, its progress, timings,
+  retries, timeouts and failures. The old log text is not copied. The last 100
+  runs' logs stay on disk (`data/scrape-fx/logs/`), so a run can be looked at
+  afterwards; no extra service.
+- Same options and defaults as the old app: `--publish`, `--save-pages`, `-c`
+  (requests at once, 3), `--rate` (requests started per second, 6); the same
+  per-request numbers (15 s timeout, 6 attempts). The same session: the one
+  `bun run login` saved; the scraper never signs in.
+- Side by side: the two containers an hour apart; runs take at most 27 minutes
+  (92 runs), so they don't overlap.
+- Everywhere: what the old app hand-rolled is replaced by Effect's own mechanism
+  when Effect has one (looked up in the 4.2.0 source); only where it has none is
+  the old app's way ported.
+- The integrity checks stay, as plain code over the assembled data: a book
+  missing or listed twice, or a review page's shelf unlike its list row, fails
+  the run; works listed twice and "date added" unlike the "Shelved" day are
+  warnings.
+- Coping with trouble has two levels. Inner: a page that times out, gets a 5xx
+  or a 429 is retried alone (up to 6 attempts, longer waits). Outer: a WAF
+  challenge pauses every request; after the wait the run goes on with the pages
+  not yet done, the challenged page included, from memory; the session is
+  checked first, as a restart does today. No pass restart, no reading back from
+  disk.
+- The pause lasts what today's restart takes: the 60 s wait plus about 20 s from
+  the new pass's start to its first book page (5 runs on 2026-12-04, in
+  `infra/scrape/data/logs/`): 80 s. In 101 runs since 2026-11-26 no run had more
+  than 3 challenges, and each cleared.
+- Pauses are bounded by time, not by a count: a run keeps pausing while it can
+  still end before the next scheduled run. Runs take 9 to 27 minutes (median 22,
+  92 runs), the schedule is every 2 hours: about 70 pauses of 80 s. When the
+  next scheduled time comes during a run, a setting chooses: stop the running
+  job, or postpone the next run (today's cron skips that time and logs it). Both
+  are built; which is the default is decided later.
+- Throttling (today: over 100 retries in a pass, 10 failures in a row, or a
+  `Retry-After` over 60 s) pauses every request like a WAF challenge, under the
+  same time bound, and resumes from memory. After a 429, every request holds
+  back for its `Retry-After`, not only the one that got it.
+- Every number in one config, each named with the loop it governs and how it
+  composes with the others (per-request timeout and attempts, backoff, the
+  `Retry-After` hold-back and its ceiling, the throttle thresholds, the pause
+  length and its time bound, concurrency, rate): numbers and composition can
+  both change without touching the loops. The loops themselves are Effect's
+  (schedules, timeouts, concurrency); our part is documenting each parameter and
+  the Effect operator it is passed to. The file is named for what it is,
+  `config` (the old app's `limits.ts` is the starting list, not the name), read
+  through Effect's `Config`.
+- No upload to S3 until the new app is known good. Then it publishes
+  `goodreads-fx.json`; the bucket policy (`infra/s3/app-policy.json`, which
+  grants only `goodreads.json`) is changed only then.
 
 ## Criteria
 

@@ -11,6 +11,11 @@ Opinions are labelled **opinion**. Local paths: `node_modules/effect/…` means
 - No source, official or not, covers our case: a rewrite beside a live app, with
   a byte-identical output as the oracle. Effect's own docs only say how to
   bridge Effect into non-Effect code (`ManagedRuntime`); nothing on order.
+
+  > Review: **fetched**. Live old/new equality checks have precedents. The exact
+  > Effect and byte-level recipe remains **unverified**.
+  > [Stripe's production migration](https://stripe.com/blog/online-migrations)
+
 - The one detailed adoption guide (Effect 4 Handbook, third-party, audited
   against 4.2.0) is for **in-place** migration behind a Promise facade, and says
   "migrate leaf-first". Its reason, that callers must keep working, does not
@@ -154,6 +159,12 @@ Opinions are labelled **opinion**. Local paths: `node_modules/effect/…` means
     services and layers → scoped resources, bounded fan-out → shared state.
   - Why leaf-first: "The Promise method stays callable. Add an Effect-returning
     function beside it and make the Promise method delegate."
+
+    > Review: **fetched**. The facade preserves callers. Leaf-first also lets
+    > you prove adapter cancellation before deadlines and retries, a dependency
+    > this rewrite shares.
+    > [Handbook: cancellable adapters](https://eugene1g.github.io/effect-handbook/deep-dives/adopting-effect-in-an-existing-codebase.md#make-adapters-cancellable-before-adding-policy)
+
   - "Pin current behavior before changing it": characterization tests; "The diff
     of a characterization test is the documented behavior change."
   - "Do not start a wall-clock timer inside the adapter. Let `Effect.timeout`
@@ -166,6 +177,11 @@ Opinions are labelled **opinion**. Local paths: `node_modules/effect/…` means
   describes the target, not the path: "Define capabilities before
   implementations", four boundaries (domain, capabilities, implementations,
   edges), a section "A runnable vertical slice". **fetched**
+
+  > Review: **fetched**. The slice makes a full use case runnable with a
+  > replaceable memory layer.
+  > [Handbook: runnable vertical slice](https://eugene1g.github.io/effect-handbook/deep-dives/anatomy-of-a-real-effect-application.md#a-runnable-vertical-slice)
+
 - Its claim that the official site names the layer `layerWithoutDependencies`
   holds (8 hits in `layers.md`). **fetched**
 
@@ -184,6 +200,12 @@ Opinions are labelled **opinion**. Local paths: `node_modules/effect/…` means
 - Top-down vs bottom-up vs slices for a rewrite (not in place): none. The two
   explicit positions answer different situations: handbook leaf-first (in place,
   callers must keep working), effect.solutions service-driven (new code).
+
+  > Review: **fetched**. Parallel old/new verification is an established
+  > migration pattern. The sources leave an Effect-specific build order for this
+  > case **unverified**.
+  > [Parallel verification](https://stripe.com/blog/online-migrations)
+
 - Opinion: our constraints (domain copied, nothing imported, no partial use)
   remove the handbook's reason for leaf-first. Its other rules still apply: pin
   behaviour first, adapters cancellable before policy, timers owned by Effect,
@@ -213,12 +235,22 @@ results are from `/tmp/fx-mig-exp` (deleted).
 | `ManagedRuntime`, `runPromise`                                  | For a non-Effect host calling Effect. `scrape-fx` is all Effect with one edge (`BunRuntime.runMain`), so there is no seam to keep; `runPromise` only in `effectTest`. **fetched**                                                                                                                                                                                  |
 | `HttpClient.withRateLimiter`                                    | Retries 429 with no limit unless `times` is set ("Automatic HTTP `429` retries are unlimited unless `times` is specified"). Not a drop-in for the old budget (6 attempts, 100 retries a pass, 10 in a row). **fetched**: `node_modules/effect/src/http/HttpClient.ts` around line 1750 (this closes an open point of `effect-setup.md`)                            |
 
+> Review: **run**. Bounded `Effect.forEach` stops its own siblings. The old
+> controller also aborts other active batches and rejects later batches.
+> [Effect source](https://raw.githubusercontent.com/Effect-TS/effect/effect%404.2.0/packages/effect/src/Effect.ts)
+> · [Legacy flow contract](../../apps/scrape/src/flow/flow.ts)
+
 What a per-request schedule cannot express (**opinion**, from reading
 `flow/flow.ts`): the old policy has state shared across requests: a
 `Retry-After` holds back every request start, the rate cap spans batches, and
 the pass's retry budget (100) and failures-in-a-row (10) fail the pass as
 `throttled`. Those need one service with a `Ref` (or `Semaphore`) per pass, not
 only `Effect.retry`.
+
+> Review: **run**. With a 1/s cap, a request that already reserved its 1 s slot
+> still starts there after a 429 at 10 ms sets a 30 s hold. Test that race and
+> decide explicitly whether to preserve it.
+> [Old admission logic](../../apps/scrape/src/flow/flow.ts)
 
 ## 3. Proposal for this repo (for discussion)
 
@@ -254,6 +286,11 @@ Each step ends with `bun run ci` in `scrape-fx/` passing.
    completeness, review pages, shelf check, book pages, merge, serialize.
    Checked against: the oracle's `goodreads.json`, byte for byte, and CUE. This
    settles "same output" before any machinery exists.
+
+   > Review: **fetched**. That checks one capture through the replay driver.
+   > Compare the bytes emitted by the app's actual writer as well.
+   > [Legacy writer](../../apps/scrape/src/outputs.ts)
+
 2. **Walking skeleton.** Failures as tagged errors; `Context.Service` interfaces
    (`Session`, `PageSource`, `Pages`, `Outputs`, `Upload`); `pass` and `run` as
    `Effect.gen`; `main`. Live layers absent (R lists them); test layers: a
@@ -275,6 +312,13 @@ Each step ends with `bun run ci` in `scrape-fx/` passing.
    via `effect/process`), `Upload` (Bun `S3Client`), logs, progress, CLI, cron.
    Checked against: small fakes of each foreign call; `cron` on `TestClock` as
    in the existing `hello` test.
+
+   > Review: **run**. Cancellation must cover the fetch body as well as headers.
+   > Serial `Effect.schedule` omits a busy tick and emits no skip event. The
+   > current cron test covers idle ticks.
+   > [Current fetch seam](../../scrape-fx/src/page-source.ts) ·
+   > [Existing cron test](../../scrape-fx/src/hello.test.ts)
+
 6. **Side by side** in Docker, per the criteria.
 
 ### Trade-offs of the alternatives (opinion)
@@ -294,6 +338,11 @@ Each step ends with `bun run ci` in `scrape-fx/` passing.
   three page types, so the full check waits for slice 3 (a partial one, list
   fields only via `jq`, is possible). The checks also cross slices (the shelf
   check joins list and review).
+
+  > Review: **fetched**. The in-progress list slice already exercises a fake
+  > transport without the shared cache or full policy.
+  > [List slice tests](../../scrape-fx/src/list-pages.test.ts)
+
 - **Wrap copies of old code** (`tryPromise` around `flow.ts` or `runScrape`).
   Fastest to a running app, but it keeps the old machinery (against "less
   machinery") and its own timers, which `TestClock` cannot drive (run). Only for
@@ -368,3 +417,103 @@ Each step ends with `bun run ci` in `scrape-fx/` passing.
   (`effect-setup.md`).
 - How `Schedule.cron` handles a fire time during a run (open in
   `effect-setup.md`) is still open.
+
+  > Review: **run**. A three-hour tick started at 00:04 and 04:04, omitting
+  > 02:04.
+  > [Schedule implementation](https://raw.githubusercontent.com/Effect-TS/effect/effect%404.2.0/packages/effect/src/Schedule.ts)
+
+## Review (Codex gpt-6.2-sol, 2026-12-04)
+
+### Errors found
+
+- **fetched**. The absence claim is too broad. Stripe ran both subscription read
+  paths in production, flagged unequal results, and switched after they matched.
+  Scientist defaults to equality, allows a stricter comparator, and documents
+  false mismatches when data changes between reads. An Effect-specific precedent
+  for two standalone jobs and byte-identical files is **unverified**.
+  [Stripe](https://stripe.com/blog/online-migrations) ·
+  [Scientist](https://raw.githubusercontent.com/github/scientist/main/README.md)
+- **fetched**. Adoption uses the facade to keep existing callers working and
+  explicitly puts adapter cancellation before retry and timeout. Anatomy shows
+  an executable use case backed by memory. The current list tests show shared
+  request policy can follow a slice.
+  [Adoption](https://eugene1g.github.io/effect-handbook/deep-dives/adopting-effect-in-an-existing-codebase.md)
+  ·
+  [Anatomy](https://eugene1g.github.io/effect-handbook/deep-dives/anatomy-of-a-real-effect-application.md)
+  · [List tests](../../scrape-fx/src/list-pages.test.ts)
+- **run**. The old `Retry-After` gate misses starts already waiting on a
+  reserved slot. **fetched**. Cache hits bypass rate admission. Bounded
+  `Effect.forEach` scopes failure to one batch. The old `Flow` also aborts
+  concurrent batches and rejects later ones.
+  [Flow](../../apps/scrape/src/flow/flow.ts) ·
+  [Cache](../../apps/scrape/src/pages/cache.ts)
+- **run**. With a stalled fake body, the current split-thunk pattern timed out
+  with the transport signal still live. A single thunk through body consumption
+  aborted it. Serial cron scheduling skips a busy tick silently, while the
+  legacy cron reports it. [Fetch seam](../../scrape-fx/src/page-source.ts) ·
+  [Effect source](https://raw.githubusercontent.com/Effect-TS/effect/effect%404.2.0/packages/effect/src/Effect.ts)
+  · [Legacy cron](../../apps/scrape/src/cron.ts)
+
+### Confirmed
+
+- **fetched**. Handbook edition 4.2 audits `4.2.0` at `b16fde22dd9a`, matching
+  the clone. Upstream shows the runtime bridge and layer wiring. Kit sketches
+  tags first and still mentions the removed `Effect.Service`. The official
+  skills and v3 workshop lack ordering guidance for this specific rewrite.
+  [Edition](https://eugene1g.github.io/effect-handbook/llms.txt) ·
+  [Upstream](https://raw.githubusercontent.com/Effect-TS/effect/effect%404.2.0/LLMS.md)
+  ·
+  [Layer guide](https://effect.website/docs/v4/requirements-management/layers.md)
+  · [Kit](https://www.effect.solutions/services-and-layers) ·
+  [Skills](https://raw.githubusercontent.com/Effect-TS/skills/HEAD/README.md) ·
+  [Workshop](https://raw.githubusercontent.com/Effect-TS/effect-days-2025-workshop/HEAD/slides.md)
+- **fetched**, **run**. API names resolve against the pin. This includes root
+  `Pool` and `SynchronizedRef`, `PersistedQueue` from `effect/persistence`, and
+  `Workflow` from `effect/workflow`. Both six-attempt timelines reproduced.
+  Bounded `forEach` kept input order and interrupted its in-flight sibling on
+  failure. `withRateLimiter`'s 429 retry ceiling is optional and its scope
+  differs from the pass budget.
+  [Effect](https://raw.githubusercontent.com/Effect-TS/effect/effect%404.2.0/packages/effect/src/Effect.ts)
+  ·
+  [Schedule](https://raw.githubusercontent.com/Effect-TS/effect/effect%404.2.0/packages/effect/src/Schedule.ts)
+  ·
+  [HTTP client](https://raw.githubusercontent.com/Effect-TS/effect/effect%404.2.0/packages/effect/src/http/HttpClient.ts)
+
+### Missing options
+
+- **fetched** for the seam, **unverified** as a build plan. Use the old test's
+  fake transport and temporary-output seam to generate a small, scrubbed full
+  golden file before the live capture. Run the new full path over the same
+  responses, compare serialized bytes with `cmp`, and run CUE. Cheap and
+  repeatable, with less coverage of real markup. Keep the captured old pages and
+  matching JSON for the later replay.
+  [Old test harness](../../apps/scrape/src/run.test.ts) ·
+  [Legacy writer](../../apps/scrape/src/outputs.ts)
+- **unverified** design. Extend the existing list slice through one fake
+  list/review/book chain. Give a batch its source as a function or via
+  `Effect.provideService` first. Add layers where construction, substitution or
+  lifetime needs them. This tests joins and serialization early at the cost of a
+  fixture spanning all three stages.
+  [Current slice](../../scrape-fx/src/list-pages.ts) ·
+  [Handbook: first test seam](https://eugene1g.github.io/effect-handbook/deep-dives/adopting-effect-in-an-existing-codebase.md#take-the-first-testing-win-with-effectprovideservice)
+- **fetched** for limits and permissions, **unverified** for rollout. In the
+  Docker trial, retain the exact object pair and run timestamps. A one-hour
+  stagger can still overlap a two-hour pass, and inputs can change between runs.
+  Triage a mismatch with same-input replay. The checked-in writer policy grants
+  only `goodreads.json`. The shadow key needs a write grant and an authorized
+  reader. [Limits](../../apps/scrape/src/limits.ts) ·
+  [Writer policy](../../infra/s3/app-policy.json) ·
+  [Reader policy](../../infra/s3/bucket-policy.json)
+
+### Verdict on the proposed order
+
+- **unverified**, proposed order. Keep the hybrid and combine steps 1–2 into one
+  runnable offline path with the actual serializer. Develop the thin cancellable
+  transport alongside it before wiring retry and timeout. Test the stalled body
+  and reserved-slot race early. Keep the cache per run, retry state per pass,
+  and the pass deadline inside the restart loop. Add CUE/rename and
+  publish-on-success checks before Docker. Measure request machinery on both
+  sides with the same split, including cache admission and restart plumbing.
+  [Legacy pass](../../apps/scrape/src/scrape.ts) ·
+  [Criteria](../effect-rewrite-criteria.md) ·
+  [Handbook: one policy owner](https://eugene1g.github.io/effect-handbook/deep-dives/anatomy-of-a-real-effect-application.md#one-owner-per-policy)
