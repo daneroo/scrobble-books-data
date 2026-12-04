@@ -1,27 +1,14 @@
-import { Duration, Effect } from "effect"
+import { type Duration, Effect } from "effect"
 import * as config from "./config.ts"
 import { checkCompleteness, listPageUrl, MAX_PAGES, PER_PAGE, sum } from "./domain/list-check.ts"
 import { type ListPage, parseListPage } from "./domain/list-parse.ts"
 import { domain, ScrapeError } from "./errors.ts"
-import { PageSource } from "./page-source.ts"
+import { fetchPage } from "./page-source.ts"
 
 /** One list page, fetched within `timeout` (headers and body), and parsed. */
 const listPage = Effect.fn("listPage")(function*(user: string, page: number, timeout: Duration.Duration) {
   const url = listPageUrl(user, page)
-  const body = yield* (yield* PageSource).get(url).pipe(
-    Effect.timeoutOrElse({
-      duration: timeout,
-      orElse: () =>
-        Effect.fail(
-          new ScrapeError({
-            step: "pages",
-            mode: "timeout",
-            detail: `no full answer in ${Duration.format(timeout)}`,
-            url
-          })
-        )
-    })
-  )
+  const body = yield* fetchPage(url, timeout)
   return yield* domain("list-pages", () => parseListPage(body, page, url))
 })
 

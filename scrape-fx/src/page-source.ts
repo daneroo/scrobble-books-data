@@ -1,4 +1,4 @@
-import { Context, Effect, Layer } from "effect"
+import { Context, Duration, Effect, Layer } from "effect"
 import { ScrapeError } from "./errors.ts"
 
 /** The one way pages are read: a URL, its body. */
@@ -29,3 +29,25 @@ export class PageSource extends Context.Service<PageSource, {
       })
     )
 }
+
+/**
+ * One page through `PageSource`, headers and body within `timeout`
+ * (`config.requestTimeout`): past it, the request is interrupted (its
+ * transport aborted) and fails as a `ScrapeError` with mode `timeout`.
+ */
+export const fetchPage = Effect.fn("fetchPage")(function*(url: string, timeout: Duration.Duration) {
+  return yield* (yield* PageSource).get(url).pipe(
+    Effect.timeoutOrElse({
+      duration: timeout,
+      orElse: () =>
+        Effect.fail(
+          new ScrapeError({
+            step: "pages",
+            mode: "timeout",
+            detail: `no full answer in ${Duration.format(timeout)}`,
+            url
+          })
+        )
+    })
+  )
+})
