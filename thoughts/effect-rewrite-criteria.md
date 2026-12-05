@@ -149,18 +149,33 @@ infra/scrape/data/         docker
 
 ## Criteria
 
-- [ ] **Same output** — the new app produces a `goodreads.json` identical to the
+Judged 2026-12-05 (#92); local times EST.
+
+- [x] **Same output** — the new app produces a `goodreads.json` identical to the
       old app's. Comparing the raw pages each saves (`--save-pages`) is optional
       tracing, not a criterion.
-- [ ] **Better tested, faster tests** — what only full runs against the fake
+  - Met: byte-identical offline on the reference pages (#85), live back to back
+    (#88), and in Docker on 2026-12-05 (below).
+- [x] **Better tested, faster tests** — what only full runs against the fake
       Goodreads test today (429, WAF challenge, timeouts, restarts, throttling)
       is tested per component, on the test clock with a fake page source, not a
       real service. No fixed target: as fast as the design allows.
+  - Met: `scrape-fx` `bun test`, 96 tests in 12 s, against the old app's 140 s
+    `ci`.
 - [ ] **Less machinery** — fewer lines of request machinery than the old app,
       counted with the same split for both.
-- [ ] **Side by side** — both run in Docker for a few days, an hour apart, the
+  - Not met in spirit: 1,553 lines against 2,070 (25% fewer), by file name.
+    Every old behaviour was carried over (child-process cron, stop or postpone,
+    throttle thresholds), so the libraries changed but the requirements did not.
+- [x] **Side by side** — both run in Docker for a few days, an hour apart, the
       new one publishing `goodreads-fx.json` to the same bucket; each update is
       compared to the other's.
+  - Met, the owner's call after one day, compared on disk by the `compare`
+    container instead of in the bucket (#90): 2026-12-05 03:04–16:04, 7 runs
+    each. scrape-fx passed 7 of 7; the old app 5 of 7, both failures a WAF
+    challenge then an unknown home page, which scrape-fx survived once by
+    pausing again. Every difference was an upstream change between the two runs
+    (a book started, a progress update, a description).
 
 ## Baseline: `apps/scrape` (2026-12-04)
 
