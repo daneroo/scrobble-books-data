@@ -1,5 +1,5 @@
 /**
- * The run's log, in `data/logs/`: every line printed is also written to
+ * The run's log, in `data/scrape/logs/`: every line printed is also written to
  * `scrape.log`, which is renamed `scrape-until-<end>.log` when the run ends.
  * A `scrape.log` left by a run that did not end is renamed
  * `scrape-until-<its last write>-interrupted.log` when the next run starts.
@@ -16,7 +16,7 @@ import { readdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 /**
- * The logs kept in `data/logs/`, this run's included: about 8 days at a run
+ * The logs kept in `data/scrape/logs/`, this run's included: about 8 days at a run
  * every two hours (#59).
  */
 export const LOGS_KEPT = 100;
@@ -41,7 +41,7 @@ export interface RunLog {
 }
 
 export interface RunLogOptions {
-  /** `data/logs/`. */
+  /** `data/scrape/logs/`. */
   dir: string;
   /** Wall-clock time, for the log's name. */
   now?: () => Date;

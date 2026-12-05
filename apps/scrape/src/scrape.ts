@@ -39,24 +39,24 @@ const ROOT = join(import.meta.dir, "../../..");
 /** `bun run scrape`, for `--help`. */
 export const SCRAPE: Command = {
   name: "bun run scrape",
-  description: `Uses the Goodreads session saved by bun run login, fetches every list page (all shelves, 100 books a page), checks that every book is there exactly once, then fetches every book's review page and checks that its shelf equals the list page's, then every book's page (work, description, author and update time). Writes goodreads.json (repo root): every book, its list-page fields, its work, its last update (the book page's, or else its timeline's latest day), its review and reading timeline, its description and author.
+  description: `Uses the Goodreads session saved by bun run login, fetches every list page (all shelves, 100 books a page), checks that every book is there exactly once, then fetches every book's review page and checks that its shelf equals the list page's, then every book's page (work, description, author and update time). Writes data/scrape/goodreads.json: every book, its list-page fields, its work, its last update (the book page's, or else its timeline's latest day), its review and reading timeline, its description and author.
 
-CUE checks goodreads.json before it is written. Any failure is named, exits 1, and leaves goodreads.json as it was. A work on the list more than once (two editions) is kept as it is, and a passing run ends with a warning counting such works; likewise for books whose date added is not the day of their timeline's "Shelved" row.
+CUE checks goodreads.json before it is written. Any failure is named, exits 1, and leaves data/scrape/goodreads.json as it was. A work on the list more than once (two editions) is kept as it is, and a passing run ends with a warning counting such works; likewise for books whose date added is not the day of their timeline's "Shelved" row.
 
 Restarts: a pass that fails on a WAF challenge (a 202) or on too many retries is restarted after ${LIMITS.restartWaitMs / 1000} s, at most ${LIMITS.restartsPerRun} times; a restart reads the pages already fetched in this run instead of fetching them again. Any other failure ends the run at once.
 
-On disk: the raw pages go to data/scrape/pages/ during the run, and are deleted when it ends. The log goes to data/logs/, with every line; stdout shows each stage's progress at most every 10 s. The last ${LOGS_KEPT} logs are kept; a log left by a run that did not end is archived as interrupted.`,
+On disk: the raw pages go to data/scrape/pages/ during the run, and are deleted when it ends. The log goes to data/scrape/logs/, with every line; stdout shows each stage's progress at most every 10 s. The last ${LOGS_KEPT} logs are kept; a log left by a run that did not end is archived as interrupted.`,
   options: SCRAPE_OPTIONS,
   epilogue: `Sign-in: it never signs in. It uses the session that bun run login saved in secrets/browser-profile/ (gitignored); signed out, it fails as signed-out: run bun run login.
 
-Publish: with --publish, a passing run uploads goodreads.json to S3, with the key in secrets/S3.env; every passing run, changed or not. A failed run uploads nothing; a failed upload fails the run.
+Publish: with --publish, a passing run uploads data/scrape/goodreads.json to S3, with the key in secrets/S3.env; every passing run, changed or not. A failed run uploads nothing; a failed upload fails the run.
 
 GOODREADS_USER is read from secrets/GOODREADS.env.`,
 };
 
 /** What a run reads and writes; tests replace each one. */
 export interface MainDeps {
-  /** The repository root: `goodreads.json`, `data/`. */
+  /** The repository root: the run writes only to `data/scrape/`. */
   root: string;
   env: { GOODREADS_USER?: string } & S3Env;
   /** Reads the saved session, once per pass. */
@@ -106,7 +106,7 @@ export async function main(args: string[], deps: MainDeps): Promise<number> {
   const cookies: string[] = [];
   const redact = (line: string) => redactor(secrets, cookies.join("; "))(line);
   const runLog = openRunLog({
-    dir: join(root, "data/logs"),
+    dir: join(root, "data/scrape/logs"),
     now,
     print: deps.print,
   });
@@ -156,7 +156,7 @@ export async function main(args: string[], deps: MainDeps): Promise<number> {
   }
 
   const dataDir = join(root, "data/scrape");
-  const publishPath = join(root, "goodreads.json");
+  const publishPath = join(dataDir, "goodreads.json");
   const { outcome, passes } = await runWithRestarts({
     clock,
     log,

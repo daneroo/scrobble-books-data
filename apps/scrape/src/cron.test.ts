@@ -110,15 +110,17 @@ describe("bun run cron", () => {
     ]);
     expect(child!.cwd).toBe("/repo");
     child!.say("2026-11-16T16:10:00Z review  372/1457   5.8/s");
-    child!.say("log: /repo/data/logs/scrape-until-2026-11-16T16-25-30Z.log");
+    child!.say(
+      "log: /repo/data/scrape/logs/scrape-until-2026-11-16T16-25-30Z.log",
+    );
     cron.at("2026-11-16T16:25:34Z");
     child!.end(0);
     await settle();
     expect(cron.lines.slice(1)).toEqual([
       "2026-11-16T16:04:00Z cron: run started: bun run scrape --publish -c 2",
       "2026-11-16T16:10:00Z review  372/1457   5.8/s",
-      "log: /repo/data/logs/scrape-until-2026-11-16T16-25-30Z.log",
-      "2026-11-16T16:25:34Z cron: run ended: exit 0 after 21m 34s; log: /repo/data/logs/scrape-until-2026-11-16T16-25-30Z.log; next run 2026-11-16T18:04:00Z",
+      "log: /repo/data/scrape/logs/scrape-until-2026-11-16T16-25-30Z.log",
+      "2026-11-16T16:25:34Z cron: run ended: exit 0 after 21m 34s; log: /repo/data/scrape/logs/scrape-until-2026-11-16T16-25-30Z.log; next run 2026-11-16T18:04:00Z",
     ]);
 
     // the next fire time runs the next child

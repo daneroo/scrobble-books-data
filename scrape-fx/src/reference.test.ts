@@ -13,9 +13,8 @@ import { oldAppOutput } from "./testing/old-app.ts"
  * One run of the old app's own code on the fake Goodreads (the first 50
  * rows of the full list: one list page), its data directory `saved/`, ended
  * as with `--save-pages`: its pages stay in `saved/pages/`. Its
- * `goodreads.json`, published outside it (the old app's data directory
- * holds only its staged copy, deleted at the end), is then copied beside
- * them, as the reference run is laid out in `data/scrape-fx/reference/`.
+ * `goodreads.json`, published outside it here, is then copied beside them,
+ * as the reference run is laid out in `data/reference/`.
  */
 let dir: string
 const saved = () => join(dir, "saved")

@@ -39,8 +39,8 @@ simpler to understand, and producing the same output.
 - The reference run: one run of the old app from this branch (same code as the
   Docker container's `main`), `--save-pages`, never `--publish`, at a time clear
   of the container's runs (minute 4 of every second hour, UTC); its pages and
-  `goodreads.json` copied to `data/scrape-fx/reference/`. Made once review and
-  book pages are built.
+  `goodreads.json` copied to `data/reference/`. Made once review and book pages
+  are built.
 - The parsers stay as copied (zod, throwing) through step 1, each call wrapped
   once in `Effect.try`; moving them to `Schema` is a later change, checked by
   the same comparison (research: `research/effect-migration.md` lines 264, 284).
@@ -95,6 +95,57 @@ simpler to understand, and producing the same output.
 - No upload to S3 until the new app is known good. Then it publishes
   `goodreads-fx.json`; the bucket policy (`infra/s3/app-policy.json`, which
   grants only `goodreads.json`) is changed only then.
+
+### Outputs and comparison (#90)
+
+Each app writes only to `data/<app>/`: the repo's `data/` locally,
+`infra/scrape/data/` in Docker. No run writes the root `goodreads.json`; it is
+git's copy (the mirror's).
+
+```text
+data/                      local (repo)
+  scrape/                  old app
+    goodreads.json
+    logs/
+  scrape-fx/               new app
+    goodreads.json
+    logs/
+  reference/               test pages, saved once
+
+infra/scrape/data/         docker
+  scrape/                  old app
+    goodreads.json
+    logs/
+  scrape-fx/               new app
+    goodreads.json
+    logs/
+  compare/                 the compare container
+    compare.log
+```
+
+- The old app's raw pages stay in `data/scrape/pages/` during a run; its cleanup
+  deletes only those, never `goodreads.json` or `logs/`.
+- A third container, `compare`, temporary (deleted at the switch), mounts
+  `scrape/` and `scrape-fx/` read-only and `compare/` read-write. It checks both
+  `goodreads.json` every minute; when either one's write time changes, it
+  appends to `compare/compare.log`. Each app writes its file only after a
+  passing run, by a rename, so a change means a run passed: a compare every
+  hour.
+- One entry:
+
+  ```text
+  --- 2026-12-05 07:25:02Z ---
+  scrape     2026-12-05 06:28:51Z  1462 books  3492445 bytes  sha256 1a2b3c4
+  scrape-fx  2026-12-05 07:24:36Z  1461 books  3490947 bytes  sha256 5d6e7f8
+  (diff --side-by-side --suppress-common-lines: old on the left)
+  ```
+
+  with `same` in place of the diff when the bytes are identical.
+
+- Every difference is explained (a Goodreads change between the two runs, or a
+  bug).
+- `scrape-fx`'s own code is not touched for this; its `compare.ts` and
+  `bun run compare` are deleted.
 
 ## Criteria
 

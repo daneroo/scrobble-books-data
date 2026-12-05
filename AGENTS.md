@@ -2,10 +2,10 @@
 
 Canonical instructions for agents and humans. `CLAUDE.md` points here.
 
-scrobble-books-data scrapes Goodreads reading data into `goodreads.json`.
-`bun run publish` uploads it to one public S3 object; `mirror-scrape-s3.yml`
-commits that object to `main` when it changed, and fails when it is over 48
-hours old.
+scrobble-books-data scrapes Goodreads reading data into
+`data/scrape/goodreads.json`. `bun run publish` uploads it to one public S3
+object; `mirror-scrape-s3.yml` commits that object to `main` as the root
+`goodreads.json` when it changed, and fails when it is over 48 hours old.
 
 ## Git
 
@@ -37,7 +37,19 @@ hours old.
 ## Layout
 
 A bun workspace; the root holds only tooling, agent and docs files, and the
-published data.
+published data (`goodreads.json`, git's copy of the S3 object, which no run
+writes).
+
+Each app writes only to `data/<app>/`: the repo's `data/` locally,
+`infra/scrape/data/` in Docker.
+
+```text
+data/  (or infra/scrape/data/)
+  scrape/      goodreads.json, logs/, pages/ during a run
+  scrape-fx/   goodreads.json, logs/
+  compare/     compare.log (Docker only)
+  reference/   saved test pages (local only)
+```
 
 - `apps/scrape` — the scraper
 - `scrape-fx/` — the scraper rewritten in Effect, an independent project (its
@@ -63,42 +75,46 @@ published data.
   Playwright's Chromium (`--no-shell`), with `--with-deps` where `apt-get`
   exists (Docker, CI); never `bunx playwright`
 - `bun run publish` (`bun run scrape --publish`) — after every passing run,
-  changed or not, uploads `goodreads.json` to the S3 object
+  changed or not, uploads `data/scrape/goodreads.json` to the S3 object
   (`apps/scrape/src/upload.ts`, the key in `secrets/S3.env`); a failed run
   uploads nothing. The scraper never runs git. A run restarts itself after a WAF
   challenge or too many retries (60 s apart, at most 100), reusing the pages it
   fetched; raw pages are deleted at the end unless `--save-pages`; stdout shows
   each stage's progress at most every 10 s, the log has every line; logs in
-  `data/logs/`, the last 100 kept, a run that did not end archived as
+  `data/scrape/logs/`, the last 100 kept, a run that did not end archived as
   interrupted
 - `infra/s3/` — scripts the user runs (`im-dan` AWS profile) to set up, check,
   show and tear down the S3 bucket and its write-only app user; setup writes
   `secrets/S3.env`; `verify.sh` overwrites the public object with the repo's
   `goodreads.json`. Agents never run setup or teardown
 - `Justfile` — Docker only (the bun scripts are for local): `just docker-start`
-  (`scrape`), `docker-logs`, `docker-stop`, `docker-fx-start` (`scrape-fx`),
-  `docker-fx-logs`, `docker-fx-stop`, `docker-fx-profile` (copies the
-  container's profile for `scrape-fx`), `docker-login` (`login` until Enter),
-  `docker-pins` (both Dockerfiles' images are pinned as `tag@sha256:…`, the same
-  pins, the tag the intent; it checks each against its tag, says when the two
-  files differ, and how to update); the one way to operate
-  `infra/scrape/compose.yaml`; README.md's "Usage" points to it
-- `infra/scrape/` — `compose.yaml`: three services. `scrape`, always on,
+  (`scrape`), `docker-logs`, `docker-stop`, `docker-fx-start` (`scrape-fx` and
+  `compare`), `docker-fx-logs`, `docker-fx-stop` (both), `docker-fx-profile`
+  (copies the container's profile for `scrape-fx`), `docker-login` (`login`
+  until Enter), `docker-pins` (both Dockerfiles' images are pinned as
+  `tag@sha256:…`, the same pins, the tag the intent; it checks each against its
+  tag, says when the two files differ, and how to update); the one way to
+  operate `infra/scrape/compose.yaml`; README.md's "Usage" points to it
+- `infra/scrape/` — `compose.yaml`: four services. `scrape`, always on,
   `bun run cron --publish`; `login`, behind a profile, a desktop on port 5800
   for `bun run login`; both on one image (`apps/scrape/Dockerfile`, its build
   context an allowlist in `Dockerfile.dockerignore`). `scrape-fx` (#90), always
   on, the Effect rewrite side by side: its own image (`scrape-fx/Dockerfile`,
   allowlist `scrape-fx/Dockerfile.dockerignore`), `bun run cron` in `scrape-fx/`
   an hour later (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), no upload (no
-  `--publish`, no `S3.env`). The secrets come read-only from `secrets/`; the
-  containers' own profiles and data, apart from local ones, are
-  `infra/scrape/secrets/browser-profile/` and `infra/scrape/data/` (`scrape`),
+  `--publish`, no `S3.env`). `compare` (#90, temporary, deleted at the switch):
+  `compare/compare.ts` on `scrape-fx`'s image, no network; reads `data/scrape/`
+  and `data/scrape-fx/`, and appends to `data/compare/compare.log` a
+  side-by-side diff of their `goodreads.json` whenever either changes (tested by
+  the root `ci`). The secrets come read-only from `secrets/`; the containers'
+  own profiles and data, apart from local ones, are
+  `infra/scrape/secrets/browser-profile/` (`scrape`),
   `infra/scrape/secrets/browser-profile-fx/` (a copy, never shared) and
-  `infra/scrape/data-fx/` (`scrape-fx`'s `data/scrape-fx/`) (gitignored)
+  `infra/scrape/data/` (gitignored)
 - `docs/` — lasting reference (agents, ADRs)
 - `docs/goodreads-schema.html` — the `goodreads.json` schema, field by field
 - `thoughts/BACKLOG.md` — idea inbox; other `thoughts/` files are temporary
-- `data/` — gitignored, volatile (outputs, scratch)
+- `data/` — gitignored, volatile (outputs, logs, scratch)
 
 ## Agent skills
 

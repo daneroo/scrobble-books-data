@@ -13,7 +13,7 @@
     }
   },
   "scripts": {
-    "test": "bun test --pass-with-no-tests --timeout 60000 ./apps",
+    "test": "bun test --pass-with-no-tests --timeout 60000 ./apps ./infra/scrape/compare",
     "check": "tsc --noEmit",
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check .",

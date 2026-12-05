@@ -6,7 +6,6 @@
   "scripts": {
     "hello": "bun src/hello.ts",
     "reference": "bun src/reference.ts",
-    "compare": "bun src/compare.ts",
     "scrape": "bun --env-file=../secrets/GOODREADS.env src/main.ts",
     "cron": "bun src/cron.ts",
     "setup": "sh -c 'bun install \"$@\" && bun run browser:install' setup",

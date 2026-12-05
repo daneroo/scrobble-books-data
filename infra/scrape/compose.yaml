@@ -1,6 +1,8 @@
 # Run through the root Justfile: `just` lists the recipes.
 # scrape: always on, cron. scrape-fx: the Effect rewrite, always on, an hour
-# later, no upload. login: the sign-in desktop, only when asked.
+# later, no upload. compare: temporary, diffs the two apps' goodreads.json.
+# login: the sign-in desktop, only when asked. Each app writes only to
+# ./data/<app>/ (goodreads.json, logs/).
 
 x-common: &common
   build:
@@ -30,7 +32,7 @@ services:
       HOME: /tmp # the host user has no home in the image
 
   # The Effect rewrite (scrape-fx/), side by side with `scrape` (#90): its
-  # own image, an hour later, its own data, no upload (no S3.env, no
+  # own image, an hour later, its own data (./data/scrape-fx/), no upload (no S3.env, no
   # --publish). Its own copy of the container's browser profile (`just
   # docker-fx-profile`): the same signed-in session, but never the live
   # app's profile, which Chromium could not share safely (it opens profiles
@@ -49,13 +51,38 @@ services:
     volumes:
       - ../../secrets/GOODREADS.env:/app/secrets/GOODREADS.env:ro
       - ./secrets/browser-profile-fx:/app/secrets/browser-profile
-      - ./data-fx:/app/data/scrape-fx
+      - ./data/scrape-fx:/app/data/scrape-fx
     entrypoint: ["bun", "run", "cron"]
     init: true # reaps Chromium's orphans; SIGTERM reaches cron
     user: ${USER_ID:-1000}:${GROUP_ID:-1000}
     environment:
       HOME: /tmp # the host user has no home in the image
       SCRAPE_SCHEDULE: "4 1-23/2 * * *" # minute 4 of every odd hour, UTC: an hour after scrape
+
+  # Temporary, deleted at the switch to scrape-fx (#90): every 60 s, when
+  # either app's goodreads.json changed, appends their diff to
+  # ./data/compare/compare.log (compare/compare.ts). scrape-fx's image, for
+  # its bun; reads the apps' data, never writes it; no network.
+  compare:
+    image: scrobble-scrape-fx
+    pull_policy: never # built by scrape-fx, never on a registry
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+    network_mode: none
+    volumes:
+      - ./compare/compare.ts:/compare/compare.ts:ro
+      - ./data/scrape:/data/scrape:ro
+      - ./data/scrape-fx:/data/scrape-fx:ro
+      - ./data/compare:/data/compare
+    working_dir: /data
+    entrypoint: ["bun", "/compare/compare.ts", "/data"]
+    init: true
+    user: ${USER_ID:-1000}:${GROUP_ID:-1000}
+    environment:
+      HOME: /tmp # the host user has no home in the image
 
   login:
     <<: *common

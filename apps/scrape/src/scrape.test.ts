@@ -77,7 +77,7 @@ async function scrape(
       upload: options.upload,
     }),
   );
-  const logs = join(root, "data", "logs");
+  const logs = join(root, "data", "scrape", "logs");
   const logName = `scrape-until-${NOW.toISOString()
     .replace(/\.\d+Z$/, "Z")
     .replaceAll(":", "-")}.log`;
@@ -93,7 +93,9 @@ async function scrape(
 }
 
 const published = async (root: string) =>
-  (await Bun.file(join(root, "goodreads.json")).json()) as Goodreads;
+  (await Bun.file(
+    join(root, "data", "scrape", "goodreads.json"),
+  ).json()) as Goodreads;
 
 describe("bun run scrape", () => {
   test("--help prints generated help: every option, and what --rate means", async () => {
@@ -268,7 +270,9 @@ describe("restarts", () => {
     expect(run.elapsedMs).toBeLessThan(60_000);
     expect(run.text).toContain("FAIL: list-pages layout-change");
     expect(run.text).toContain("pass 1 failed, not restarted");
-    expect(await Bun.file(join(tmp, "goodreads.json")).exists()).toBe(false);
+    expect(
+      await Bun.file(join(tmp, "data", "scrape", "goodreads.json")).exists(),
+    ).toBe(false);
   });
 
   test("signed out fails at once", async () => {
@@ -299,29 +303,46 @@ describe("restarts", () => {
 });
 
 describe("on disk", () => {
-  test("after a run, data/ holds only logs/: the pages and staged file are deleted", async () => {
+  test("a run writes only to data/scrape/; after it, only goodreads.json and logs/: the pages and staged file are deleted", async () => {
     const run = await scrape(tmp, oneListPage(), []);
     expect(run.code).toBe(0);
-    expect(await readdir(join(tmp, "data"))).toEqual(["logs"]);
-    expect(await readdir(join(tmp, "data", "logs"))).toEqual([run.logName]);
+    expect(await readdir(tmp)).toEqual(["data"]);
+    expect(await readdir(join(tmp, "data"))).toEqual(["scrape"]);
+    expect((await readdir(join(tmp, "data", "scrape"))).sort()).toEqual([
+      "goodreads.json",
+      "logs",
+    ]);
+    expect(await readdir(join(tmp, "data", "scrape", "logs"))).toEqual([
+      run.logName,
+    ]);
   });
 
-  test("after a failed run too", async () => {
+  test("after a failed run too, and it leaves the previous goodreads.json as it was", async () => {
+    expect((await scrape(tmp, oneListPage(), [])).code).toBe(0);
+    const before = await Bun.file(
+      join(tmp, "data", "scrape", "goodreads.json"),
+    ).text();
     const fake = fakeGoodreads([...savedRows], {
       override: () => new Response("gone", { status: 404 }),
     });
     expect((await scrape(tmp, fake, [])).code).toBe(1);
-    expect(await readdir(join(tmp, "data"))).toEqual(["logs"]);
+    expect((await readdir(join(tmp, "data", "scrape"))).sort()).toEqual([
+      "goodreads.json",
+      "logs",
+    ]);
+    expect(
+      await Bun.file(join(tmp, "data", "scrape", "goodreads.json")).text(),
+    ).toBe(before);
   });
 
   test("--save-pages keeps the raw pages, and only them", async () => {
     const run = await scrape(tmp, oneListPage(), ["--save-pages"]);
     expect(run.code).toBe(0);
-    expect((await readdir(join(tmp, "data"))).sort()).toEqual([
+    expect((await readdir(join(tmp, "data", "scrape"))).sort()).toEqual([
+      "goodreads.json",
       "logs",
-      "scrape",
+      "pages",
     ]);
-    expect(await readdir(join(tmp, "data", "scrape"))).toEqual(["pages"]);
     // 1 list page, 100 review pages, 100 book pages
     expect(await readdir(join(tmp, "data", "scrape", "pages"))).toHaveLength(
       201,
@@ -329,7 +350,7 @@ describe("on disk", () => {
   });
 
   test("the log has every line printed, and only the last 100 logs are kept", async () => {
-    const logs = join(tmp, "data", "logs");
+    const logs = join(tmp, "data", "scrape", "logs");
     // 105 older logs, the oldest first
     const name = (i: number) => `old-${String(i).padStart(3, "0")}.log`;
     for (let i = 0; i < 105; i++) {
@@ -353,7 +374,7 @@ describe("on disk", () => {
   });
 
   test("a live log left by a run that did not end is archived as interrupted", async () => {
-    const logs = join(tmp, "data", "logs");
+    const logs = join(tmp, "data", "scrape", "logs");
     const live = join(logs, "scrape.log");
     await Bun.write(live, "pass 1: start\nreview pages: 12/100\n");
     const at = new Date("2026-11-14T10:30:00Z");
@@ -403,7 +424,7 @@ describe("--publish", () => {
     const run = await scrape(tmp, oneListPage(), ["--publish"], { upload });
     expect(run.code).toBe(0);
     expect(uploads).toEqual([
-      { path: join(tmp, "goodreads.json"), books: 100 },
+      { path: join(tmp, "data", "scrape", "goodreads.json"), books: 100 },
     ]);
     expect(run.text).toContain(
       "run end: passed after 1 pass; publish: uploaded to s3://bucket/goodreads.json",
@@ -439,7 +460,7 @@ describe("--publish", () => {
     expect(run.code).toBe(0);
     expect(run.sessions).toBe(2);
     expect(uploads).toEqual([
-      { path: join(tmp, "goodreads.json"), books: 100 },
+      { path: join(tmp, "data", "scrape", "goodreads.json"), books: 100 },
     ]);
     expect(run.text).toContain("run end: passed after 2 passes; publish:");
   });

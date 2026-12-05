@@ -1,9 +1,12 @@
 # The scraper in Docker (infra/scrape/compose.yaml). Needs only docker and
 # just on the host. Local, without Docker: the bun scripts in package.json.
 # The container keeps its own browser profile and data, apart from local ones:
-# infra/scrape/secrets/browser-profile/ and infra/scrape/data/. scrape-fx (the
-# Effect rewrite, side by side, no upload) has its own copy of that profile,
-# infra/scrape/secrets/browser-profile-fx/, and its data in infra/scrape/data-fx/.
+# infra/scrape/secrets/browser-profile/ and infra/scrape/data/, where each app
+# writes only to its own data/<app>/. scrape-fx (the Effect rewrite, side by
+# side, no upload) has its own copy of that profile,
+# infra/scrape/secrets/browser-profile-fx/, and its data in
+# infra/scrape/data/scrape-fx/; compare (temporary) diffs the two apps'
+# goodreads.json into infra/scrape/data/compare/compare.log.
 
 compose := "docker compose -f infra/scrape/compose.yaml"
 
@@ -20,7 +23,7 @@ default:
 docker-start: mounts
     {{ compose }} up -d --build scrape
 
-# Follow the scrape's output (each run's full log: infra/scrape/data/logs/)
+# Follow the scrape's output (each run's full log: infra/scrape/data/scrape/logs/)
 docker-logs:
     {{ compose }} logs -f scrape
 
@@ -28,12 +31,12 @@ docker-logs:
 docker-stop:
     {{ compose }} stop scrape
 
-# Build scrape-fx's image and start it beside the scrape, an hour later (bun run cron, no upload)
+# Build scrape-fx's image and start it beside the scrape, an hour later (bun run cron, no upload); and compare
 docker-fx-start: mounts
     #!/usr/bin/env bash
     set -euo pipefail
     [ -n "$(ls -A infra/scrape/secrets/browser-profile-fx 2>/dev/null)" ] || { echo "no profile copy: run just docker-fx-profile first" >&2; exit 1; }
-    {{ compose }} up -d --build scrape-fx
+    {{ compose }} up -d --build scrape-fx compare
 
 # Copy the scrape container's signed-in profile for scrape-fx (its own, never shared); only while scrape-fx is stopped and scrape is between runs
 docker-fx-profile: mounts
@@ -45,13 +48,13 @@ docker-fx-profile: mounts
     rsync -a --exclude 'Singleton*' infra/scrape/secrets/browser-profile/ infra/scrape/secrets/browser-profile-fx/
     echo "copied to infra/scrape/secrets/browser-profile-fx/"
 
-# Follow scrape-fx's output (each run's full log: infra/scrape/data-fx/logs/)
+# Follow scrape-fx's output (each run's full log: infra/scrape/data/scrape-fx/logs/)
 docker-fx-logs:
     {{ compose }} logs -f scrape-fx
 
-# Stop scrape-fx (a running scrape stops at once)
+# Stop scrape-fx (a running scrape stops at once) and compare
 docker-fx-stop:
-    {{ compose }} stop scrape-fx
+    {{ compose }} stop scrape-fx compare
 
 # Sign in, when runs fail as signed-out: a desktop at port 5800, until Enter
 docker-login: mounts
@@ -75,7 +78,7 @@ mounts:
     for f in secrets/GOODREADS.env secrets/S3.env; do
       [ -f "$f" ] || { echo "missing $f (see secrets/README.md)" >&2; exit 1; }
     done
-    mkdir -p infra/scrape/secrets/browser-profile infra/scrape/data infra/scrape/data-fx
+    mkdir -p infra/scrape/secrets/browser-profile infra/scrape/data/scrape infra/scrape/data/scrape-fx infra/scrape/data/compare
 
 # Check the image pins (tag@sha256) in both Dockerfiles, and how to update
 docker-pins:
