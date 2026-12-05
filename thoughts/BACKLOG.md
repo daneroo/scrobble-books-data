@@ -3,6 +3,14 @@
 Ideas that no ticket covers. Anything a ticket covers lives in the ticket, not
 here. Promote an idea to a GitHub issue, then delete the line.
 
+- [ ] auth-storage-state — move the Goodreads sign-in as a file, not a browser
+      profile (the owner's lead, Playwright 1.59; unverified): after signing in,
+      `context.storageState({ path, indexedDB: true })` writes `auth.json`; the
+      scraper loads it with `context.setStorageState(path)`. Platform-neutral:
+      sign in locally (macOS), deliver `auth.json` to Docker on any host. Ends
+      the profile copy for `scrape-fx` (`just docker-fx-profile`), which goes
+      stale after a new sign-in. Also make clear where the login code is, and
+      keep its transport symmetric with the `data/<app>/` layout.
 - [ ] canonical-data-split — research the eventual shape of the canonical data:
       one `goodreads.json`, vs. separate book, user and progress files, vs. one
       file per book; file format (e.g. CBOR); dropping unused fields.
