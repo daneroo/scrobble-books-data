@@ -1,6 +1,7 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterEach, beforeEach, expect, test } from "bun:test"
 import { ConfigProvider, Duration, Effect, Fiber, Layer, Metric } from "effect"
+import { Command } from "effect/cli"
 import { TestClock, TestConsole } from "effect/testing"
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -8,7 +9,7 @@ import { join } from "node:path"
 import { requestSettings } from "./config.ts"
 import { reviewPageUrl } from "./domain/review-check.ts"
 import { effectTest } from "./effect-test.ts"
-import { type Flags, run, withFlags } from "./main.ts"
+import { type Flags, flags, run, withFlags } from "./main.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
 import { RequestPolicy } from "./request-policy.ts"
@@ -193,3 +194,10 @@ effectTest("a bad --rate fails the run as bad-config, before any request", () =>
     expect(error).toMatchObject({ step: "setup", mode: "bad-config" })
     expect(requested).toEqual([])
   }))
+
+test("with no options, the command line gives the old app's defaults: no --publish, no --save-pages, -c 3, --rate 6", async () => {
+  const seen: Array<unknown> = []
+  const probe = Command.make("scrape", flags, (given) => Effect.sync(() => seen.push(given)))
+  await Command.runWith(probe, { version: "0" })([]).pipe(Effect.provide(BunServices.layer), Effect.runPromise)
+  expect(seen).toEqual([{ publish: false, savePages: false, concurrency: 3, rate: "6" }])
+})

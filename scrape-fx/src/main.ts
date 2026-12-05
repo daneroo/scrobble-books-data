@@ -32,12 +32,14 @@ export const flags = {
   publish: Flag.Boolean("publish").pipe(
     Flag.withDescription(
       "Upload goodreads.json to S3 after a passing run. Not available yet (#90, #91): a run with it fails at once, before any request."
-    )
+    ),
+    Flag.withDefault(false)
   ),
   savePages: Flag.Boolean("save-pages").pipe(
     Flag.withDescription(
       "Keep the raw pages in data/scrape-fx/pages/ (emptied first), under the old app's names, so bun run reference data/scrape-fx <out> reads them back."
-    )
+    ),
+    Flag.withDefault(false)
   ),
   concurrency: Flag.Int("concurrency").pipe(
     Flag.withAlias("c"),
