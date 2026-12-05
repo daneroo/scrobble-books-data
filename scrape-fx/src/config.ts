@@ -190,6 +190,30 @@ export const schedule = Config.schema(
   "SCRAPE_SCHEDULE"
 ).pipe(Config.withDefault("4 */2 * * *"), Config.map((text) => Cron.parseUnsafe(text, "UTC")))
 
+/**
+ * What `bun run cron` (`cron.ts`) does when a fire time of `schedule` comes
+ * while the run it started is still going: `postpone` (the default) or
+ * `stop`. Either way, the fire time is logged with what was done.
+ *
+ * - `postpone`: the running run goes on; the fire time is skipped, as the
+ *   old app's cron skips it, so the next run is at the first fire time
+ *   after the running one ends.
+ * - `stop`: the running run is interrupted (its child gets SIGTERM, and is
+ *   waited for), then the fire time's run starts.
+ *
+ * Read when the cron starts; it governs the cron's `FiberHandle`, the one
+ * running run: `postpone` leaves it as it is, `stop` clears it
+ * (`FiberHandle.clear`, which waits for the child to end) before
+ * `FiberHandle.run`. It composes with the pause bound: a run pauses only if
+ * the pause ends before the next fire time, so under either setting a run
+ * that pauses fails before that time; only a run slow without pausing
+ * reaches it.
+ */
+export const overrun = Config.Literals(["postpone", "stop"], "SCRAPE_OVERRUN").pipe(Config.withDefault("postpone"))
+
+/** What `bun run cron` reads when it starts (`cron.ts`). */
+export const cronSettings = Config.all({ schedule, overrun })
+
 /** All of the above, read at once (`RequestPolicy.layer`). */
 export const requestSettings = Config.all({
   concurrency,

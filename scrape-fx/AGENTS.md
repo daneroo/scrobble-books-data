@@ -26,3 +26,9 @@ The scraper rewritten in Effect v4, beside `apps/scrape`. Goal and criteria:
   `--save-pages` in `../data/scrape-fx/pages/`, one log per run in
   `../data/scrape-fx/logs/` (last 100 kept). `--publish` fails at once until
   the upload is built (#90, #91).
+- `bun run cron` (`src/cron.ts`, `--help`): runs `bun run scrape`, the same
+  options, as a child process at each fire time of `SCRAPE_SCHEDULE` (default
+  minute 4 of every second hour, UTC), no run at start; a fire time during a
+  run is logged and, by `SCRAPE_OVERRUN`, skipped (`postpone`, the default) or
+  stops the run for a new one (`stop`); SIGTERM stops the child (SIGTERM to its
+  process group, waited for), then the cron (exit 130).
