@@ -1,5 +1,79 @@
 [
   {
+    "id": "6181772025",
+    "title": "The Soul of a New Machine",
+    "bookId": "7090",
+    "bookURL": "https://www.goodreads.com/book/show/7090.The_Soul_of_a_New_Machine",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1627012239l/7090._SY75_.jpg",
+    "isbn": "0316491977",
+    "userRating": 0,
+    "userAddedAt": "2024-01-18T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "1981",
+    "numPages": "293",
+    "workId": "882196",
+    "userUpdatedAt": "2026-12-05T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "The computer revolution brought with it new methods of getting work done—just look at today's news for reports of hard-driven, highly-motivated young software and online commerce developers who sacrifice evenings and weekends to meet impossible deadlines. Tracy Kidder got a preview of this world in the late 1970s when he observed the engineers of Data General design and build a new 32-bit minicomputer in just one year. His thoughtful, prescient book, <i>The Soul of a New Machine</i>, tells stories of 35-year-old \"veteran\" engineers hiring recent college graduates and encouraging them to work harder and faster on complex and difficult projects, exploiting the youngsters' ignorance of normal scheduling processes while engendering a new kind of work ethic.<br /><br />These days, we are used to the \"total commitment\" philosophy of managing technical creation, but Kidder was surprised and even a little alarmed at the obsessions and compulsions he found. From in-house political struggles to workers being permitted to tease management to marathon 24-hour work sessions, <i>The Soul of a New Machine</i> explores concepts that already seem familiar, even old-hat, less than 20 years later. Kidder plainly admires his subjects; while he admits to hopeless confusion about their work, he finds their dedication heroic. The reader wonders, though, what will become of it all, now and in the future. <i>—Rob Lightner</i>",
+    "authorName": "Tracy Kidder",
+    "timeline": [
+      {
+        "dateText": "January 18, 2024",
+        "event": "Shelved as: on-deck"
+      },
+      {
+        "dateText": "January 18, 2024",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 5, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 5, 2026",
+        "event": "61.0%"
+      }
+    ]
+  },
+  {
+    "id": "9156036722",
+    "title": "Sweet Silver Blues (Garrett P.I., #1)",
+    "bookId": "400878",
+    "bookURL": "https://www.goodreads.com/book/show/400878.Sweet_Silver_Blues",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1297624038l/400878._SY75_.jpg",
+    "isbn": "0451450701",
+    "userRating": 0,
+    "userAddedAt": "2026-12-04T08:00:00.000Z",
+    "userShelf": "on-deck",
+    "userTags": [],
+    "averageRating": "3.9",
+    "bookPublished": "1987",
+    "numPages": "320",
+    "workId": "1394270",
+    "userUpdatedAt": "2026-12-04T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "<b>In a world where magic is real and danger lurks around every corner, Garrett finds himself in a race against time.</b><br /><br />It should have been a simple job. But for Garrett, a human detective in a world of gnomes, tracking down the woman to whom his dead pal Danny left a fortune in silver is no slight task. Even with the aid of Morley, the toughest half-elf around, Garrett isn't sure he'll make it out alive from a land where magic can be murder, the dead still talk, and vampires are always hungry for human blood.",
+    "authorName": "Glen Cook",
+    "timeline": [
+      {
+        "dateText": "December 4, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 4, 2026",
+        "event": "Shelved as: on-deck"
+      }
+    ]
+  },
+  {
     "id": "9104213403",
     "title": "D: Heavy Water (Bomb Light #2)",
     "bookId": "246522562",
@@ -31517,39 +31591,6 @@
       {
         "dateText": "January 18, 2024",
         "event": "Finished Reading"
-      }
-    ]
-  },
-  {
-    "id": "6181772025",
-    "title": "The Soul of a New Machine",
-    "bookId": "7090",
-    "bookURL": "https://www.goodreads.com/book/show/7090.The_Soul_of_a_New_Machine",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1627012239l/7090._SY75_.jpg",
-    "isbn": "0316491977",
-    "userRating": 0,
-    "userAddedAt": "2024-01-18T08:00:00.000Z",
-    "userShelf": "on-deck",
-    "userTags": [],
-    "averageRating": "4.1",
-    "bookPublished": "1981",
-    "numPages": "293",
-    "workId": "882196",
-    "userUpdatedAt": "2024-01-18T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "The computer revolution brought with it new methods of getting work done—just look at today's news for reports of hard-driven, highly-motivated young software and online commerce developers who sacrifice evenings and weekends to meet impossible deadlines. Tracy Kidder got a preview of this world in the late 1970s when he observed the engineers of Data General design and build a new 32-bit minicomputer in just one year. His thoughtful, prescient book, <i>The Soul of a New Machine</i>, tells stories of 35-year-old \"veteran\" engineers hiring recent college graduates and encouraging them to work harder and faster on complex and difficult projects, exploiting the youngsters' ignorance of normal scheduling processes while engendering a new kind of work ethic.<br /><br />These days, we are used to the \"total commitment\" philosophy of managing technical creation, but Kidder was surprised and even a little alarmed at the obsessions and compulsions he found. From in-house political struggles to workers being permitted to tease management to marathon 24-hour work sessions, <i>The Soul of a New Machine</i> explores concepts that already seem familiar, even old-hat, less than 20 years later. Kidder plainly admires his subjects; while he admits to hopeless confusion about their work, he finds their dedication heroic. The reader wonders, though, what will become of it all, now and in the future. <i>—Rob Lightner</i>",
-    "authorName": "Tracy Kidder",
-    "timeline": [
-      {
-        "dateText": "January 18, 2024",
-        "event": "Shelved as: on-deck"
-      },
-      {
-        "dateText": "January 18, 2024",
-        "event": "Shelved"
       }
     ]
   },
