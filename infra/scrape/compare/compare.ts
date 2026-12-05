@@ -1,12 +1,13 @@
 /**
+ * Diffs the old app's goodreads.json against scrape-fx's, appending the
+ * result to compare/compare.log at start and whenever either file changes.
+ *
  * The `compare` service of infra/scrape/compose.yaml (#90), temporary: gone
  * at the switch to scrape-fx. `bun compare.ts <dir>`, where `<dir>` holds
- * `scrape/`, `scrape-fx/` and `compare/`. At start it appends one entry to
- * `compare/compare.log`; then, every 60 s, it checks the write time (mtime)
- * of both apps' `goodreads.json`, and appends one entry when either changed.
- * Each app writes its file only after a passing run, by a rename, so no
- * half-written file is read. Plain Bun, no dependencies; `diff` is the
- * system's.
+ * `scrape/`, `scrape-fx/` and `compare/`; every 60 s it checks the write
+ * time (mtime) of both files. Each app writes its file only after a passing
+ * run, by a rename, so no half-written file is read. Plain Bun, no
+ * dependencies; `diff` is the system's.
  */
 import { appendFile, mkdir, stat } from "node:fs/promises";
 import { join } from "node:path";
