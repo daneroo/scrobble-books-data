@@ -1,4 +1,5 @@
-import { Context, Effect, Layer, Ref } from "effect"
+import { Clock, Context, Cron, Duration, Effect, Layer, Ref, Schedule } from "effect"
+import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
 import { savedSession, type SessionResult } from "./saved-session.ts"
 
@@ -49,7 +50,27 @@ export class Session extends Context.Service<Session, {
           ),
           Effect.withSpan("Session.read")
         )
-        const current = yield* Ref.make(yield* reading)
+        // the first read: a failure other than signed out (a home page that
+        // timed out, was challenged or unknown; the old app failed 16 runs in
+        // 126 this way) is tried again after a pause, as long as the run can
+        // still end before the next scheduled run; signed out fails at once
+        const pauseLength = yield* config.pauseLength
+        const nextRun = Cron.next(yield* config.schedule, yield* Clock.currentTimeMillis).getTime()
+        const again = (error: ScrapeError) =>
+          error.mode === "signed-out"
+            ? Effect.succeed(false)
+            : Clock.currentTimeMillis.pipe(
+              Effect.map((now) => now + Duration.toMillis(pauseLength) <= nextRun),
+              Effect.tap((fits) =>
+                fits
+                  ? Effect.logWarning(
+                    `session: ${error.mode}: ${error.detail}; reading it again in ${Duration.format(pauseLength)}`
+                  )
+                  : Effect.void
+              )
+            )
+        const first = yield* reading.pipe(Effect.retry({ schedule: Schedule.spaced(pauseLength), while: again }))
+        const current = yield* Ref.make(first)
         yield* Effect.logInfo("session: reusing the saved session")
         return Session.of({
           check: reading.pipe(

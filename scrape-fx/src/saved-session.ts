@@ -60,7 +60,10 @@ export async function savedSession({
   })
   try {
     const page = await firstPage(context)
-    await page.goto(`${origin}/`, { waitUntil: "load" })
+    // the HTML, not every ad and image ("load"): `settle` then waits for
+    // the signed-in or signed-out marker (the old app's "load" timed out at
+    // 20 s in 11 of its 126 runs)
+    await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" })
     const state = await settle(page)
     if (state === "signed-out") {
       return failure(page, "signed-out", "run bun run login")
