@@ -211,7 +211,7 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
        * the session is checked; or, if it would end after the next scheduled
        * run, the run fails with `trouble`.
        */
-      const paused = (trouble: ScrapeError) =>
+      const paused = (trouble: ScrapeError): Effect.Effect<void, ScrapeError> =>
         Effect.gen(function*() {
           const now = yield* Clock.currentTimeMillis
           const end = now + Duration.toMillis(settings.pauseLength)
@@ -230,7 +230,21 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
             }`
           )
           yield* Effect.sleep(settings.pauseLength)
-          yield* session.check
+          // a check that fails other than signed out (a challenged or unknown
+          // home page, a load that timed out) is more trouble: another pause,
+          // under the same bound; signed out fails the run at once
+          const checked = yield* session.check.pipe(
+            Effect.as(true),
+            Effect.catch((error) =>
+              error.mode === "signed-out"
+                ? Effect.fail(error)
+                : Effect.logWarning(`session check failed: ${error.mode}: ${error.detail}`).pipe(
+                  Effect.andThen(paused(error)),
+                  Effect.as(false)
+                )
+            )
+          )
+          if (!checked) return yield* Effect.void
           yield* Ref.set(failures, NO_FAILURES)
           yield* Ref.set(pause, undefined)
           return yield* Effect.logInfo("pause over: the session is checked, requests go on")

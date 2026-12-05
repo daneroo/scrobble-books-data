@@ -409,7 +409,36 @@ effectTest("after a pause, a request starts again with fresh attempts: 4 failure
 })
 
 effectTest(
-  "a session that fails its check after a pause fails the run with that failure; nothing more is asked",
+  "a session check that fails other than signed out (an unknown home page) is more trouble: another 80 s pause, then a new check",
+  () => {
+    let checks = 0
+    const goodreads = scripted(
+      (url, attempt) => url === URL_B && attempt === 1 ? failure("waf-challenge", { ms: 100 }) : page(1_000),
+      {},
+      Effect.suspend(() =>
+        checks++ === 0
+          ? Effect.fail(
+            new ScrapeError({ step: "login", mode: "layout-change", detail: "the home page is unknown, not signed in" })
+          )
+          : Effect.void
+      )
+    )
+    return onPolicy(
+      goodreads,
+      Effect.gen(function*() {
+        const results = yield* getAll([URL_A, URL_B, URL_C, URL_D])
+        expect(results.map((result) => result._tag)).toEqual(Array(4).fill("Success"))
+        // the first check fails at the end of the first pause; the second, after another, passes
+        expect(goodreads.sessionChecks()).toEqual([80_100, 160_100])
+        expect(startsBetween(goodreads, 100, 160_100)).toEqual([])
+        expect(goodreads.startsOf(URL_B)).toEqual([0, 160_100])
+      })
+    )
+  }
+)
+
+effectTest(
+  "a session signed out at its check after a pause fails the run with that failure; nothing more is asked",
   () => {
     const goodreads = scripted(
       (url, attempt) => url === URL_B && attempt === 1 ? failure("waf-challenge", { ms: 100 }) : page(1_000),
