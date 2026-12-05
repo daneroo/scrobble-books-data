@@ -1,5 +1,6 @@
 # Run through the root Justfile: `just` lists the recipes.
-# scrape: always on, cron. login: the sign-in desktop, only when asked.
+# scrape: always on, cron. scrape-fx: the Effect rewrite, always on, an hour
+# later, no upload. login: the sign-in desktop, only when asked.
 
 x-common: &common
   build:
@@ -27,6 +28,34 @@ services:
     user: ${USER_ID:-1000}:${GROUP_ID:-1000}
     environment:
       HOME: /tmp # the host user has no home in the image
+
+  # The Effect rewrite (scrape-fx/), side by side with `scrape` (#90): its
+  # own image, an hour later, its own data, no upload (no S3.env, no
+  # --publish). Its own copy of the container's browser profile (`just
+  # docker-fx-profile`): the same signed-in session, but never the live
+  # app's profile, which Chromium could not share safely (it opens profiles
+  # read-write and locks them).
+  scrape-fx:
+    build:
+      context: ../..
+      dockerfile: scrape-fx/Dockerfile
+    image: scrobble-scrape-fx
+    restart: unless-stopped
+    shm_size: 1gb
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+    volumes:
+      - ../../secrets/GOODREADS.env:/app/secrets/GOODREADS.env:ro
+      - ./secrets/browser-profile-fx:/app/secrets/browser-profile
+      - ./data-fx:/app/data/scrape-fx
+    entrypoint: ["bun", "run", "cron"]
+    init: true # reaps Chromium's orphans; SIGTERM reaches cron
+    user: ${USER_ID:-1000}:${GROUP_ID:-1000}
+    environment:
+      HOME: /tmp # the host user has no home in the image
+      SCRAPE_SCHEDULE: "4 1-23/2 * * *" # minute 4 of every odd hour, UTC: an hour after scrape
 
   login:
     <<: *common

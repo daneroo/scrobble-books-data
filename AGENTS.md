@@ -76,17 +76,25 @@ published data.
   `secrets/S3.env`; `verify.sh` overwrites the public object with the repo's
   `goodreads.json`. Agents never run setup or teardown
 - `Justfile` — Docker only (the bun scripts are for local): `just docker-start`
-  (`scrape`), `docker-logs`, `docker-stop`, `docker-login` (`login` until
-  Enter), `docker-pins` (the Dockerfile's images are pinned as `tag@sha256:…`,
-  the tag the intent; it checks each against its tag and says how to update);
-  the one way to operate `infra/scrape/compose.yaml`; README.md's "Usage" points
-  to it
-- `infra/scrape/` — `compose.yaml`: one image (`apps/scrape/Dockerfile`, its
-  build context an allowlist in `Dockerfile.dockerignore`), two services:
-  `scrape`, always on, `bun run cron --publish`; `login`, behind a profile, a
-  desktop on port 5800 for `bun run login`. The secrets come read-only from
-  `secrets/`; the container's own profile and data, apart from local ones, are
-  `infra/scrape/secrets/browser-profile/` and `infra/scrape/data/` (gitignored)
+  (`scrape`), `docker-logs`, `docker-stop`, `docker-fx-start` (`scrape-fx`),
+  `docker-fx-logs`, `docker-fx-stop`, `docker-fx-profile` (copies the
+  container's profile for `scrape-fx`), `docker-login` (`login` until Enter),
+  `docker-pins` (both Dockerfiles' images are pinned as `tag@sha256:…`, the same
+  pins, the tag the intent; it checks each against its tag, says when the two
+  files differ, and how to update); the one way to operate
+  `infra/scrape/compose.yaml`; README.md's "Usage" points to it
+- `infra/scrape/` — `compose.yaml`: three services. `scrape`, always on,
+  `bun run cron --publish`; `login`, behind a profile, a desktop on port 5800
+  for `bun run login`; both on one image (`apps/scrape/Dockerfile`, its build
+  context an allowlist in `Dockerfile.dockerignore`). `scrape-fx` (#90), always
+  on, the Effect rewrite side by side: its own image (`scrape-fx/Dockerfile`,
+  allowlist `scrape-fx/Dockerfile.dockerignore`), `bun run cron` in `scrape-fx/`
+  an hour later (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), no upload (no
+  `--publish`, no `S3.env`). The secrets come read-only from `secrets/`; the
+  containers' own profiles and data, apart from local ones, are
+  `infra/scrape/secrets/browser-profile/` and `infra/scrape/data/` (`scrape`),
+  `infra/scrape/secrets/browser-profile-fx/` (a copy, never shared) and
+  `infra/scrape/data-fx/` (`scrape-fx`'s `data/scrape-fx/`) (gitignored)
 - `docs/` — lasting reference (agents, ADRs)
 - `docs/goodreads-schema.html` — the `goodreads.json` schema, field by field
 - `thoughts/BACKLOG.md` — idea inbox; other `thoughts/` files are temporary

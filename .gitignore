@@ -9,5 +9,6 @@ data/
 node_modules/
 
 # infra/scrape/compose.yaml: the container's own browser profile (its data/ is
-# matched above)
+# matched above), and scrape-fx's data
 infra/scrape/secrets/
+infra/scrape/data-fx/
