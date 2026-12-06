@@ -15,7 +15,7 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-const OLD_APP = join(import.meta.dir, "../../../apps/scrape/src")
+const OLD_APP = join(import.meta.dir, "../../../scrape/src")
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>
 

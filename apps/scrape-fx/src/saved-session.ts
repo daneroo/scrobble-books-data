@@ -33,7 +33,7 @@ const BROWSER = { channel: "chromium" } as const
  * The saved browser profile (gitignored, under `secrets/`), written by
  * `bun run login`: the old app's, the same directory.
  */
-export const PROFILE_DIR = `${import.meta.dir}/../../secrets/browser-profile`
+export const PROFILE_DIR = `${import.meta.dir}/../../../secrets/browser-profile`
 
 /** Where the profile is, and which Goodreads to ask. */
 export interface ProfileOptions {

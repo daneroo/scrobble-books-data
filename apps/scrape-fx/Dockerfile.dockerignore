@@ -1,0 +1,9 @@
+# An allowlist: only what apps/scrape-fx/Dockerfile copies goes to the build
+# (never secrets/, data/ or .git). Docker does not read .gitignore.
+*
+!apps/scrape-fx/package.json
+!apps/scrape-fx/bun.lock
+!apps/scrape-fx/src
+apps/scrape-fx/src/**/*.test.ts
+apps/scrape-fx/src/testing
+!cue/check-goodreads.cue

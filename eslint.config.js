@@ -7,13 +7,13 @@ export default tseslint.config(
   {
     // data/ is gitignored scratch; prettier and markdownlint already skip
     // gitignored paths, ESLint does not. Vendored skills aren't ours to lint.
-    // scrape-fx/ is an independent project with its own lint (oxlint).
+    // apps/scrape-fx/ is an independent project with its own lint (oxlint).
     ignores: [
       "node_modules/",
       "data/",
       ".agents/",
       ".claude/skills/",
-      "scrape-fx/",
+      "apps/scrape-fx/",
     ],
   },
 );

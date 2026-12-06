@@ -51,10 +51,15 @@ data/  (or infra/scrape/data/)
   reference/   saved test pages (local only)
 ```
 
-- `apps/scrape` — the scraper
-- `scrape-fx/` — the scraper rewritten in Effect, an independent project (its
-  own lockfile, tooling, `ci` and workflow `unit-fx.yml`; the root tools ignore
-  it): see `scrape-fx/AGENTS.md`
+- `apps/scrape` — the scraper (frozen: the reference for `scrape-fx`)
+- `apps/scrape-fx` — the scraper rewritten in Effect, an independent project
+  (its own lockfile, tooling, `ci` and workflow `unit-fx.yml`; the root tools
+  and the root `workspaces` glob, `apps/scrape`, leave it out): see
+  `apps/scrape-fx/AGENTS.md`. Its own toolchain (TypeScript 7, oxlint, dprint)
+  because ESLint (typescript-eslint) cannot run on TypeScript 7, the root's
+  linter
+- `apps/compare` — diffs the two apps' `goodreads.json` (the `compare` service
+  below), on the root toolchain and `ci`
 - `cue/` — the schema check for the output, with an example:
   `check-goodreads.cue` (`goodreads.json`)
 - `.github/workflows/` — `mirror-scrape-s3.yml` (at minute 40 of every second
@@ -88,27 +93,28 @@ data/  (or infra/scrape/data/)
   `secrets/S3.env`; `verify.sh` overwrites the public object with the repo's
   `goodreads.json`. Agents never run setup or teardown
 - `Justfile` — Docker only (the bun scripts are for local): `just docker-start`
-  (`scrape`), `docker-logs`, `docker-stop`, `docker-fx-start` (`scrape-fx` and
-  `compare`), `docker-fx-logs`, `docker-fx-stop` (both), `docker-fx-profile`
-  (copies the container's profile for `scrape-fx`), `docker-login` (`login`
-  until Enter), `docker-pins` (both Dockerfiles' images are pinned as
-  `tag@sha256:…`, the same pins, the tag the intent; it checks each against its
-  tag, says when the two files differ, and how to update); the one way to
-  operate `infra/scrape/compose.yaml`; README.md's "Usage" points to it
+  (builds and starts every service), `docker-logs`, `docker-stop` (every
+  service; one service: `docker compose -f infra/scrape/compose.yaml …`),
+  `docker-fx-profile` (copies the container's profile for `scrape-fx`),
+  `docker-login` (`login` until Enter), `docker-pins` (both Dockerfiles' images
+  are pinned as `tag@sha256:…`, the same pins, the tag the intent; it checks
+  each against its tag, says when the two files differ, and how to update); the
+  one way to operate `infra/scrape/compose.yaml`; README.md's "Usage" points to
+  it
 - `infra/scrape/` — `compose.yaml`: four services. `scrape`, always on,
   `bun run cron --publish`; `login`, behind a profile, a desktop on port 5800
   for `bun run login`; both on one image (`apps/scrape/Dockerfile`, its build
   context an allowlist in `Dockerfile.dockerignore`). `scrape-fx` (#90), always
-  on, the Effect rewrite side by side: its own image (`scrape-fx/Dockerfile`,
-  allowlist `scrape-fx/Dockerfile.dockerignore`), `bun run cron` in `scrape-fx/`
+  on, the Effect rewrite side by side: its own image
+  (`apps/scrape-fx/Dockerfile`, allowlist
+  `apps/scrape-fx/Dockerfile.dockerignore`), `bun run cron` in `apps/scrape-fx/`
   an hour later (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), no upload (no
-  `--publish`, no `S3.env`). `compare` (#90, temporary, deleted at the switch):
-  `compare/compare.ts` on `scrape-fx`'s image, no network; reads `data/scrape/`
-  and `data/scrape-fx/`, and appends to `data/compare/compare.log` a
-  side-by-side diff of their `goodreads.json` whenever either changes (tested by
-  the root `ci`). The secrets come read-only from `secrets/`; the containers'
-  own profiles and data, apart from local ones, are
-  `infra/scrape/secrets/browser-profile/` (`scrape`),
+  `--publish`, no `S3.env`). `compare` (#90): `apps/compare/compare.ts` on
+  `scrape-fx`'s image, no network; reads `data/scrape/` and `data/scrape-fx/`,
+  and appends to `data/compare/compare.log` a side-by-side diff of their
+  `goodreads.json` whenever either changes (tested by the root `ci`). The
+  secrets come read-only from `secrets/`; the containers' own profiles and data,
+  apart from local ones, are `infra/scrape/secrets/browser-profile/` (`scrape`),
   `infra/scrape/secrets/browser-profile-fx/` (a copy, never shared) and
   `infra/scrape/data/` (gitignored)
 - `docs/` — lasting reference (agents, ADRs)

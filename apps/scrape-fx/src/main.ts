@@ -12,7 +12,7 @@ import { scrape } from "./scrape.ts"
 import { Session } from "./session.ts"
 
 /** The repository root: the new app's data goes in its `data/scrape-fx/` (gitignored). */
-const ROOT = `${import.meta.dir}/../..`
+const ROOT = `${import.meta.dir}/../../..`
 
 /**
  * Where a real run reads and writes, all in `data/scrape-fx/`: never the

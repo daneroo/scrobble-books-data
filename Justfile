@@ -1,12 +1,8 @@
-# The scraper in Docker (infra/scrape/compose.yaml). Needs only docker and
-# just on the host. Local, without Docker: the bun scripts in package.json.
-# The container keeps its own browser profile and data, apart from local ones:
-# infra/scrape/secrets/browser-profile/ and infra/scrape/data/, where each app
-# writes only to its own data/<app>/. scrape-fx (the Effect rewrite, side by
-# side, no upload) has its own copy of that profile,
-# infra/scrape/secrets/browser-profile-fx/, and its data in
-# infra/scrape/data/scrape-fx/; compare (temporary) diffs the two apps'
-# goodreads.json into infra/scrape/data/compare/compare.log.
+# The scrapers in Docker (infra/scrape/compose.yaml): scrape, scrape-fx and
+# compare. Needs only docker and just on the host; local, without Docker: the
+# bun scripts in package.json. The containers' own profiles and data, apart
+# from local ones: infra/scrape/secrets/ and infra/scrape/data/<app>/. One
+# service: docker compose -f infra/scrape/compose.yaml <command> <service>.
 
 compose := "docker compose -f infra/scrape/compose.yaml"
 
@@ -19,42 +15,30 @@ default:
     @just --list --unsorted
     @echo "Local, without Docker: bun run login, bun run publish (bun run scrape --help)"
 
-# Build the image and start the scrape on its schedule (bun run cron --publish)
+# Build the images and start every service: scrape, scrape-fx, compare
 docker-start: mounts
-    {{ compose }} up -d --build scrape
-
-# Follow the scrape's output (each run's full log: infra/scrape/data/scrape/logs/)
-docker-logs:
-    {{ compose }} logs -f scrape
-
-# Stop the scrape (a running scrape stops at once)
-docker-stop:
-    {{ compose }} stop scrape
-
-# Build scrape-fx's image and start it beside the scrape, an hour later (bun run cron, no upload); and compare
-docker-fx-start: mounts
     #!/usr/bin/env bash
     set -euo pipefail
-    [ -n "$(ls -A infra/scrape/secrets/browser-profile-fx 2>/dev/null)" ] || { echo "no profile copy: run just docker-fx-profile first" >&2; exit 1; }
-    {{ compose }} up -d --build scrape-fx compare
+    [ -n "$(ls -A infra/scrape/secrets/browser-profile-fx 2>/dev/null)" ] || { echo "no profile copy for scrape-fx: run just docker-fx-profile first" >&2; exit 1; }
+    {{ compose }} up -d --build
 
-# Copy the scrape container's signed-in profile for scrape-fx (its own, never shared); only while scrape-fx is stopped and scrape is between runs
+# Follow every service's output (each run's full log: infra/scrape/data/<app>/logs/)
+docker-logs:
+    {{ compose }} logs -f
+
+# Stop every service (a running scrape stops at once)
+docker-stop:
+    {{ compose }} stop
+
+# Copy scrape's signed-in profile for scrape-fx (its own, never shared); only while scrape-fx is stopped and scrape is between runs
 docker-fx-profile: mounts
     #!/usr/bin/env bash
     set -euo pipefail
-    if [ -n "$({{ compose }} ps -q --status running scrape-fx)" ]; then echo "scrape-fx is running: just docker-fx-stop first" >&2; exit 1; fi
+    if [ -n "$({{ compose }} ps -q --status running scrape-fx)" ]; then echo "scrape-fx is running: just docker-stop first" >&2; exit 1; fi
     rm -rf infra/scrape/secrets/browser-profile-fx
     # Chromium's lock files name the container that holds them: not copied
     rsync -a --exclude 'Singleton*' infra/scrape/secrets/browser-profile/ infra/scrape/secrets/browser-profile-fx/
     echo "copied to infra/scrape/secrets/browser-profile-fx/"
-
-# Follow scrape-fx's output (each run's full log: infra/scrape/data/scrape-fx/logs/)
-docker-fx-logs:
-    {{ compose }} logs -f scrape-fx
-
-# Stop scrape-fx (a running scrape stops at once) and compare
-docker-fx-stop:
-    {{ compose }} stop scrape-fx compare
 
 # Sign in, when runs fail as signed-out: a desktop at port 5800, until Enter
 docker-login: mounts
@@ -86,7 +70,7 @@ docker-pins:
     set -euo pipefail
     # Docker pulls by the sha256 and ignores the tag; the tag is the intent.
     # Each pin is checked against the sha256 its tag points to now.
-    files=(apps/scrape/Dockerfile scrape-fx/Dockerfile)
+    files=(apps/scrape/Dockerfile apps/scrape-fx/Dockerfile)
     pins() { grep -oE '[a-z0-9./_-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}' "$1"; }
     # the two images share their pins
     if [ "$(pins "${files[0]}")" != "$(pins "${files[1]}")" ]; then

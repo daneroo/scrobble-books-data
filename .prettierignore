@@ -20,4 +20,4 @@ cue/*-example.json
 apps/scrape/fixtures/
 
 # An independent project with its own format check (dprint).
-scrape-fx/
+apps/scrape-fx/

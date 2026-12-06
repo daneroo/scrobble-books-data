@@ -5,7 +5,7 @@ import { cueFailureDetail, serialize } from "./domain/outputs.ts"
 import { domain, ScrapeError } from "./errors.ts"
 
 /** The CUE schema for `goodreads.json`, the repo's (`cue/check-goodreads.cue`). */
-export const GOODREADS_CUE = `${import.meta.dir}/../../cue/check-goodreads.cue`
+export const GOODREADS_CUE = `${import.meta.dir}/../../../cue/check-goodreads.cue`
 
 /** Where a run's output goes. */
 export class Outputs extends Context.Service<Outputs, {
