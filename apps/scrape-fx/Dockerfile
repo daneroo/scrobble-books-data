@@ -1,5 +1,5 @@
-# The image of infra/scrape/compose.yaml's scrape-fx service: `bun run cron`
-# in apps/scrape-fx/, never --publish (no S3 secrets are mounted either).
+# The image of infra/scrape/compose.yaml's scrape-fx service: `bun run cron
+# --publish` in apps/scrape-fx/ (secrets/S3.env mounted read-only).
 # Build context: the repo root; only what Dockerfile.dockerignore (beside this
 # file) allows is sent. Secrets, the browser profile and data/scrape-fx/ are
 # mounted at run time, never copied in. The layout is the repo's, so the paths
