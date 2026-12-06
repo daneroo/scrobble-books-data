@@ -1,23 +1,109 @@
 [
   {
+    "id": "9120484427",
+    "title": "Tree",
+    "bookId": "240339287",
+    "bookURL": "https://www.goodreads.com/book/show/240339287-tree",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1760078567l/240339287._SY75_.jpg",
+    "isbn": "1802068376",
+    "userRating": 0,
+    "userAddedAt": "2026-11-20T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "4.0",
+    "bookPublished": "1992",
+    "numPages": "190",
+    "workId": "5921894",
+    "userUpdatedAt": "2026-12-05T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "<i>‘Trees are not just living things, but feeling beings, like us. Better keep a watchful eye over them…’</i><br /><br />Cherry blossom, hinoki, ezo spruce. Persimmon, maple, cypress. The trees of Japan cast a spell on those who visit its unique landscape. But as a child, Aya Koda realized they were more than mere objects of beauty. Gifted a sapling by her father, she learned that we depend on trees as much as they do on us. They mark time passing, clear the air and regenerate our earth – while we must care for their future.<br /><br />As Aya Koda travels around Japan, witnessing landslides, lumber and forests of falling ash, encountering fresh saplings and ancient, ungovernable roots, she discovers how each tree contains its own unique story. In this timeless modern classic, translated into English for the first time, Koda’s voice echoes down the generations, reminding us that trees hold a mirror to who we are, and what we choose to leave behind.",
+    "authorName": "Aya Kōda",
+    "timeline": [
+      {
+        "dateText": "April 14, 2024",
+        "event": "Shelved (Paperback Edition)"
+      },
+      {
+        "dateText": "April 14, 2024",
+        "event": "Shelved as: to-read (Paperback Edition)"
+      },
+      {
+        "dateText": "November 20, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "November 20, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "November 20, 2026",
+        "event": "7.0%"
+      },
+      {
+        "dateText": "November 23, 2026",
+        "event": "16.0%"
+      },
+      {
+        "dateText": "December 5, 2026",
+        "event": "48.0%"
+      }
+    ]
+  },
+  {
+    "id": "9158747653",
+    "title": "Eleven",
+    "bookId": "385077",
+    "bookURL": "https://www.goodreads.com/book/show/385077.Eleven",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1336450695l/385077._SX50_.jpg",
+    "isbn": "087113327X",
+    "userRating": 0,
+    "userAddedAt": "2026-12-05T08:00:00.000Z",
+    "userShelf": "to-read",
+    "userTags": [],
+    "averageRating": "3.9",
+    "bookPublished": "1970",
+    "numPages": "169",
+    "workId": "579747",
+    "userUpdatedAt": "2026-12-05T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "From the eerily outlandish to the dark and brutal, Eleven presents a gallery of bizarre characters, each driven by strange unspoken urges, whose cumulative effect is at least as unsettling as any of Highsmith's previous novels.<br />Contains:<br />-The Snail-Watcher<br />-The Birds Poised to Fly<br />-The Terrapin<br />-When the Fleet was in at Mobile<br />-The Quest for \"Blank Claveringi\"<br />-The Cries of Love<br />-Mrs. Afton, Among Thy Green Braes<br />-The Heroine<br />-Another Bridge to Cross<br />-The Barbarians<br />-The Empty Birdcage",
+    "authorName": "Patricia Highsmith",
+    "timeline": [
+      {
+        "dateText": "December 5, 2026",
+        "event": "Shelved as: to-read"
+      },
+      {
+        "dateText": "December 5, 2026",
+        "event": "Shelved"
+      }
+    ]
+  },
+  {
     "id": "6181772025",
     "title": "The Soul of a New Machine",
     "bookId": "7090",
     "bookURL": "https://www.goodreads.com/book/show/7090.The_Soul_of_a_New_Machine",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1627012239l/7090._SY75_.jpg",
     "isbn": "0316491977",
-    "userRating": 0,
+    "userRating": 4,
     "userAddedAt": "2024-01-18T08:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "4.1",
     "bookPublished": "1981",
     "numPages": "293",
     "workId": "882196",
-    "userUpdatedAt": "2026-12-05T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
+    "userUpdatedAt": "2026-12-06T05:21:43.442Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-12-05T08:00:00.000Z",
+    "userLastReadAt": "2026-12-05T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "The computer revolution brought with it new methods of getting work done—just look at today's news for reports of hard-driven, highly-motivated young software and online commerce developers who sacrifice evenings and weekends to meet impossible deadlines. Tracy Kidder got a preview of this world in the late 1970s when he observed the engineers of Data General design and build a new 32-bit minicomputer in just one year. His thoughtful, prescient book, <i>The Soul of a New Machine</i>, tells stories of 35-year-old \"veteran\" engineers hiring recent college graduates and encouraging them to work harder and faster on complex and difficult projects, exploiting the youngsters' ignorance of normal scheduling processes while engendering a new kind of work ethic.<br /><br />These days, we are used to the \"total commitment\" philosophy of managing technical creation, but Kidder was surprised and even a little alarmed at the obsessions and compulsions he found. From in-house political struggles to workers being permitted to tease management to marathon 24-hour work sessions, <i>The Soul of a New Machine</i> explores concepts that already seem familiar, even old-hat, less than 20 years later. Kidder plainly admires his subjects; while he admits to hopeless confusion about their work, he finds their dedication heroic. The reader wonders, though, what will become of it all, now and in the future. <i>—Rob Lightner</i>",
     "authorName": "Tracy Kidder",
@@ -37,6 +123,14 @@
       {
         "dateText": "December 5, 2026",
         "event": "61.0%"
+      },
+      {
+        "dateText": "December 5, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 5, 2026",
+        "event": "Finished Reading"
       }
     ]
   },
@@ -380,55 +474,6 @@
       {
         "dateText": "November 23, 2026",
         "event": "Shelved"
-      }
-    ]
-  },
-  {
-    "id": "9120484427",
-    "title": "Tree",
-    "bookId": "240339287",
-    "bookURL": "https://www.goodreads.com/book/show/240339287-tree",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1760078567l/240339287._SY75_.jpg",
-    "isbn": "1802068376",
-    "userRating": 0,
-    "userAddedAt": "2026-11-20T08:00:00.000Z",
-    "userShelf": "currently-reading",
-    "userTags": [],
-    "averageRating": "4.0",
-    "bookPublished": "1992",
-    "numPages": "190",
-    "workId": "5921894",
-    "userUpdatedAt": "2026-11-23T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "<i>‘Trees are not just living things, but feeling beings, like us. Better keep a watchful eye over them…’</i><br /><br />Cherry blossom, hinoki, ezo spruce. Persimmon, maple, cypress. The trees of Japan cast a spell on those who visit its unique landscape. But as a child, Aya Koda realized they were more than mere objects of beauty. Gifted a sapling by her father, she learned that we depend on trees as much as they do on us. They mark time passing, clear the air and regenerate our earth – while we must care for their future.<br /><br />As Aya Koda travels around Japan, witnessing landslides, lumber and forests of falling ash, encountering fresh saplings and ancient, ungovernable roots, she discovers how each tree contains its own unique story. In this timeless modern classic, translated into English for the first time, Koda’s voice echoes down the generations, reminding us that trees hold a mirror to who we are, and what we choose to leave behind.",
-    "authorName": "Aya Kōda",
-    "timeline": [
-      {
-        "dateText": "April 14, 2024",
-        "event": "Shelved (Paperback Edition)"
-      },
-      {
-        "dateText": "April 14, 2024",
-        "event": "Shelved as: to-read (Paperback Edition)"
-      },
-      {
-        "dateText": "November 20, 2026",
-        "event": "Started Reading"
-      },
-      {
-        "dateText": "November 20, 2026",
-        "event": "Shelved"
-      },
-      {
-        "dateText": "November 20, 2026",
-        "event": "7.0%"
-      },
-      {
-        "dateText": "November 23, 2026",
-        "event": "16.0%"
       }
     ]
   },
@@ -2091,7 +2136,7 @@
     "userAddedAt": "2026-10-04T07:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "4.3",
+    "averageRating": "4.2",
     "bookPublished": "",
     "numPages": "261",
     "workId": "275758140",
@@ -7534,7 +7579,7 @@
     "userFirstReadAt": "2026-03-05T08:00:00.000Z",
     "userLastReadAt": "2026-03-05T08:00:00.000Z",
     "userReview": "",
-    "bookDescription": "<b>MP3 CD Format</b><br /><br /><b>Based on decades of research, this book offers a panoramic rethink of quantum physics, with potentially revolutionary implications for cosmology, quantum gravity, and quantum technology. </b><br /><br /><br /><br />Properly understood, '<b>pilot-wave theory</b>' provides a deeper foundation for quantum mechanics, while also going beyond it. First proposed in the 1920s by French aristocrat and physicist Louis de Broglie, and revived in the 1950s by American physicist David Bohm, the theory posits hidden particle motions we cannot currently see or control. The theory is usually regarded as merely an alternative account of the same physics we already know.<br /><br /><br /><br />In fact, pilot-wave theory implies a wealth of new and radical physics beyond the reach of quantum mechanics. Pilot-wave theory tells us that quantum physics is a special case of something broader and deeper.<br /><br /><br /><br />In more general '<b>nonequilibrium</b>' conditions, Einstein's relativity and Heisenberg's uncertainty break down. Superluminal signaling becomes possible, and quantum particles can be clearly seen and controlled. This new physics could have left traces in the early universe, and it might be visible today in radiation from exploding primordial black holes. Harnessing this new physics would have transformative technological implications, in particular for communication, cryptography, and computing.<br /><br /><br /><br />Drawing intriguing parallels between the present era of quantum physics and past episodes of scientific confusion, <i>\n  <b>Beyond the Quantum</b>\n</i> tells the story of <b>how pilot-wave theory was discovered and abandoned, revived and reconstructed</b>, and <b>how today it can pave the way to a new and radical physics</b> beyond the quantum.",
+    "bookDescription": "Based on decades of research, this book offers a panoramic rethink of quantum physics, with potentially revolutionary implications for cosmology, quantum gravity, and quantum technology.<br /><br />Properly understood, 'pilot-wave theory' provides a deeper foundation for quantum mechanics, while also going beyond it. First proposed in the 1920s by French aristocrat and physicist Louis de Broglie, and revived in the 1950s by American physicist David Bohm, the theory posits hidden particle motions we cannot currently see or control. The theory is usually regarded as merely an alternative account of the same physics we already know. In fact, pilot-wave theory implies a wealth of new and radical physics beyond the reach of quantum mechanics.<br /><br />Pilot-wave theory tells us that quantum physics is a special case of something broader and deeper. In more general 'nonequilibrium' conditions, Einstein's relativity and Heisenberg's uncertainty break down. Superluminal signalling becomes possible, and quantum particles can be clearly seen and controlled. This new physics could have left traces in the early universe, and it might be visible today in radiation from exploding primordial black holes. Harnessing this new physics would have transformative technological implications, in particular for communication, cryptography, and computing.<br /><br />Drawing intriguing parallels between the present era of quantum physics and past episodes of scientific confusion, this book tells the story of how pilot-wave theory was discovered and abandoned, revived and reconstructed, and how today it can pave the way to a new and radical physics beyond the quantum.",
     "authorName": "Antony Valentini",
     "timeline": [
       {
@@ -63678,7 +63723,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "Awaken to a richer spiritual life with The Inner Art of Meditation, a comprehensive study course on vipassana meditation from Jack Kornfield. Of the two major schools of meditation, this is the one that teaches you the art of creating a foundation of awareness in your daily life. Zen monks draw from these same principles in their practice.",
+    "bookDescription": "Meditation is not a means of self-improvement. It is a way of discovering the truth and relating to it with compassion and honesty. Awaken to a richer spiritual life with The Inner Art of Meditation, a comprehensive six-tape study course on vipassana (or \"insight\") meditation. Of the two major schools of meditation, this is the one that teaches you the art of creating a \"foundation of awareness\" in your daily life. Zen monks draw from these same principles in their practice. This is how to become fully \"mindful\" in your life – aware of your inseparability with all things and fully conscious that your actions in the moment create the patterns in your life. For six years, author and teacher Jack Kornfield lived and studied as a Buddhist monk in Thailand, Burma, and India. The Inner Art of Meditation shares with you his direct experience in awareness training. Distilled from a five-week workshop, this audio learning set presents over eight hours of intensive, personal instruction from this respected meditation teacher and clinical psychologist. Session highlights The four foundations of mindfulness • Teaching stories • The Noble Eightfold Path • The law of karma • Developing right attitude • Taking right action • Listening to yourself • Being in the present • Establishing a daily practice • Three kinds of pain • Proper sitting postures • Long and enduring mind • Unifying the mind and heart • Meditation as healing • Working with your emotions • Experience and truth • Exploring awareness • Finding freedom in truth • Counting your thoughts • Integrating meditation into your life • Cultivating the four divine qualities • Many exercises and Q &amp; A sessions • Much more. LEARN more <br /> • The first step for seeing your life with total clarity<br /> • Exercises to transform driving, shopping, or waiting in line into calming experiences of mindfulness<br /> • Breathing practices to accelerate your progress<br /> • Bad habits and getting off \"automatic pilot\"<br /> • Three essential ingredients for keeping your meditation practice alive<br /> • How meditation can enhance every waking moment of your life – at work, in relationships, and at play<br /> • Your deepest desire, and how meditation can help you realize it<br /> • The Buddha’s eight keys to freedom from illusion, impermanence, and the roots of all suffering<br /> • \"Wandering mind\" – how to enlist restlessness and boredom as your greatest allies<br /> • Releasing the past and healing emotional wounds through meditation<br /> • The Five Difficult Energies – and how to turn them to your advantage<br /> • Over eight hours of intensive exercises and teachings with the beginner in mind",
     "authorName": "Jack Kornfield",
     "timeline": [
       {
