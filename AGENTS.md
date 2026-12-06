@@ -108,13 +108,14 @@ data/  (or infra/scrape/data/)
   on, the Effect rewrite side by side: its own image
   (`apps/scrape-fx/Dockerfile`, allowlist
   `apps/scrape-fx/Dockerfile.dockerignore`), `bun run cron` in `apps/scrape-fx/`
-  an hour later (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), no upload (no
-  `--publish`, no `S3.env`). `compare` (#90): `apps/compare/compare.ts` on
-  `scrape-fx`'s image, no network; reads `data/scrape/` and `data/scrape-fx/`,
-  and appends to `data/compare/compare.log` a side-by-side diff of their
-  `goodreads.json` whenever either changes (tested by the root `ci`). The
-  secrets come read-only from `secrets/`; the containers' own profiles and data,
-  apart from local ones, are `infra/scrape/secrets/browser-profile/` (`scrape`),
+  an hour later (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), with `--publish`
+  (#95) to the same S3 object as `scrape`. `compare` (#90):
+  `apps/compare/compare.ts` on `scrape-fx`'s image, no network; reads
+  `data/scrape/` and `data/scrape-fx/`, and appends to
+  `data/compare/compare.log` a side-by-side diff of their `goodreads.json`
+  whenever either changes (tested by the root `ci`). The secrets come read-only
+  from `secrets/`; the containers' own profiles and data, apart from local ones,
+  are `infra/scrape/secrets/browser-profile/` (`scrape`),
   `infra/scrape/secrets/browser-profile-fx/` (a copy, never shared) and
   `infra/scrape/data/` (gitignored)
 - `docs/` — lasting reference (agents, ADRs)

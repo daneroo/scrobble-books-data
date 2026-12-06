@@ -22,11 +22,14 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   `bun run reference ../data/reference ../data/reference/offline/goodreads.json`.
 - `bun run scrape` (`src/main.ts`, `--help`): a real run, the old app's options
   and defaults; the session `bun run login` saved (`secrets/browser-profile/`),
-  `GOODREADS_USER` from `secrets/GOODREADS.env`; writes
+  `GOODREADS_USER` from `secrets/GOODREADS.env`, the S3 key from
+  `secrets/S3.env`; writes
   `../../data/scrape-fx/goodreads.json` (never the repo's), pages with
   `--save-pages` in `../../data/scrape-fx/pages/`, one log per run in
-  `../../data/scrape-fx/logs/` (last 100 kept). `--publish` fails at once until
-  the upload is built (#91).
+  `../../data/scrape-fx/logs/` (last 100 kept). `--publish` (#95): after every
+  passing run, changed or not, uploads that file to the old app's S3 object
+  (`src/publisher.ts`); a failed run uploads nothing, a failed upload fails
+  the run.
 - `bun run cron` (`src/cron.ts`, `--help`): runs `bun run scrape`, the same
   options, as a child process at each fire time of `SCRAPE_SCHEDULE` (default
   minute 4 of every second hour, UTC), no run at start; a fire time during a
@@ -35,8 +38,8 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   process group, waited for), then the cron (exit 130).
 - Docker (#90): `Dockerfile` (build context the repo root, allowlist
   `Dockerfile.dockerignore`; the old image's pins and Chromium), the service
-  `scrape-fx` in `../../infra/scrape/compose.yaml`: `bun run cron`, never
-  `--publish`, an hour after the old app (`SCRAPE_SCHEDULE`
+  `scrape-fx` in `../../infra/scrape/compose.yaml`: `bun run cron --publish`
+  (`S3.env` read-only), an hour after the old app (`SCRAPE_SCHEDULE`
   `4 1-23/2 * * *`); `/app` is the repo root, so `data/scrape-fx/` is
   `../../infra/scrape/data/scrape-fx/` on the host, and the session is a copy of
   the old container's profile, `../../infra/scrape/secrets/browser-profile-fx/`

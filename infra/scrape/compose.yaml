@@ -1,6 +1,7 @@
 # Run through the root Justfile (`just`). Each app writes only to ./data/<app>/.
 #   scrape     the old app (apps/scrape): cron, publishes goodreads.json to S3
-#   scrape-fx  the Effect rewrite (apps/scrape-fx): cron an hour later, no upload
+#   scrape-fx  the Effect rewrite (apps/scrape-fx): cron an hour later, publishes
+#              goodreads.json to the same S3 object
 #   compare    apps/compare: diffs the two apps' goodreads.json into
 #              ./data/compare/compare.log whenever either changes
 #   login      the sign-in desktop (port 5800), only with --profile login
@@ -44,11 +45,12 @@ services:
     shm_size: 1gb
     volumes:
       - ../../secrets/GOODREADS.env:/app/secrets/GOODREADS.env:ro
+      - ../../secrets/S3.env:/app/secrets/S3.env:ro
       # a copy of scrape's profile (just docker-fx-profile): Chromium locks a
       # profile it opens, so two containers cannot share one
       - ./secrets/browser-profile-fx:/app/secrets/browser-profile
       - ./data/scrape-fx:/app/data/scrape-fx
-    entrypoint: ["bun", "run", "cron"]
+    entrypoint: ["bun", "run", "cron", "--publish"]
     environment:
       HOME: /tmp
       SCRAPE_SCHEDULE: "4 1-23/2 * * *" # minute 4 of every odd hour, UTC

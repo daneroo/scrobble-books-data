@@ -9,9 +9,11 @@ import { join } from "node:path"
 import { requestSettings } from "./config.ts"
 import { reviewPageUrl } from "./domain/review-check.ts"
 import { effectTest } from "./effect-test.ts"
-import { type Flags, flags, run, withFlags } from "./main.ts"
+import { ScrapeError } from "./errors.ts"
+import { type Flags, flags, run, withFlags, withPublisher } from "./main.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
+import { Publisher } from "./publisher.ts"
 import { RequestPolicy } from "./request-policy.ts"
 import * as RunLog from "./run-log.ts"
 import { Session } from "./session.ts"
@@ -43,13 +45,14 @@ const slowPages: Script = (url, attempt) => Effect.sleep("1 second").pipe(Effect
  * lines, and the scripted Goodreads. The run log is set up (real files)
  * before the clock moves.
  */
-const logged = (script: Script, flags: Partial<Flags> = {}) =>
+const logged = (script: Script, flags: Partial<Flags> = {}, publisher = recording().layer) =>
   Effect.gen(function*() {
     const goodreads = scripted(script)
     const output = join(dir, "goodreads.json")
     const layer = Layer.mergeAll(
       goodreads.layer,
-      Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer))
+      Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer)),
+      publisher
     )
     const result = yield* Effect.gen(function*() {
       const fiber = yield* run({ ...DEFAULTS, ...flags }, FIXTURE_USER, layer, output).pipe(
@@ -71,6 +74,29 @@ const logged = (script: Script, flags: Partial<Flags> = {}) =>
     const written = yield* Effect.promise(() => Bun.file(output).exists())
     return { result, stdout, file: file.trimEnd().split("\n"), goodreads, written }
   }).pipe(Effect.provide(TestConsole.layer))
+
+/**
+ * A fake upload: records each file it is given, with its books as they
+ * were then; or fails with `error`.
+ */
+const recording = (error?: string) => {
+  const uploads: Array<{ path: string; books: number }> = []
+  const layer = Layer.succeed(
+    Publisher,
+    Publisher.of({
+      publish: (path) =>
+        error === undefined
+          ? Effect.promise(() => Bun.file(path).json()).pipe(
+            Effect.map((books: ReadonlyArray<unknown>) => {
+              uploads.push({ path, books: books.length })
+              return "s3://bucket/goodreads.json"
+            })
+          )
+          : Effect.fail(new ScrapeError({ step: "publish", mode: "upload-failed", detail: error }))
+    })
+  )
+  return { uploads, layer }
+}
 
 /** The lines with `text` in them. */
 const having = (lines: ReadonlyArray<string>, text: string) => lines.filter((line) => line.includes(text))
@@ -134,16 +160,97 @@ effectTest(
 )
 
 effectTest(
-  "--publish is not available yet: the run fails at once, before any request, and writes nothing",
+  "--publish: a passing run uploads its goodreads.json, as written, and says where; every passing run, changed or not",
   () =>
     Effect.gen(function*() {
-      const { result, stdout, goodreads, written } = yield* logged(slowPages, { publish: true })
-      expect(result._tag).toBe("Failure")
-      expect(goodreads.urls()).toEqual([])
-      expect(written).toBe(false)
-      expect(having(stdout, "level=ERROR")[0]).toContain(
-        "setup not-available: --publish: the S3 upload is not built yet"
+      const publisher = recording()
+      const first = yield* logged(fakePages(list), { publish: true }, publisher.layer)
+      expect(first.result._tag).toBe("Success")
+      expect(having(first.stdout, "--publish yes")).toHaveLength(1)
+      expect(having(first.stdout, "message=\"published to s3://bucket/goodreads.json\"")).toHaveLength(1)
+      // the same goodreads.json again: uploaded again (each run its own log)
+      yield* Effect.promise(() => rm(join(dir, "logs"), { recursive: true }))
+      yield* logged(fakePages(list), { publish: true }, publisher.layer)
+      const output = join(dir, "goodreads.json")
+      expect(publisher.uploads).toEqual([{ path: output, books: 50 }, { path: output, books: 50 }])
+    })
+)
+
+effectTest("--publish: a failed run uploads nothing", () =>
+  Effect.gen(function*() {
+    const BROKEN = reviewPageUrl(list[30]!.id)
+    const publisher = recording()
+    const { result } = yield* logged(
+      (url, attempt) => url === BROKEN ? failure("http-error") : fakePages(list)(url, attempt),
+      { publish: true },
+      publisher.layer
+    )
+    expect(result._tag).toBe("Failure")
+    expect(publisher.uploads).toEqual([])
+  }))
+
+effectTest(
+  "--publish: a failed upload fails the run, named in its FAIL; goodreads.json stays written",
+  () =>
+    Effect.gen(function*() {
+      const { result, stdout, written } = yield* logged(
+        fakePages(list),
+        { publish: true },
+        recording("Access Denied").layer
       )
+      expect(result._tag).toBe("Failure")
+      expect(written).toBe(true)
+      const fail = having(stdout, "level=ERROR")
+      expect(fail).toHaveLength(1)
+      expect(fail[0]).toContain("FAIL after ")
+      expect(fail[0]).toContain("publish upload-failed: Access Denied")
+      expect(having(stdout, "PASS in ")).toEqual([])
+    })
+)
+
+effectTest("without --publish, nothing is uploaded", () =>
+  Effect.gen(function*() {
+    const publisher = recording()
+    const { result, stdout } = yield* logged(fakePages(list), {}, publisher.layer)
+    expect(result._tag).toBe("Success")
+    expect(publisher.uploads).toEqual([])
+    expect(having(stdout, "published")).toEqual([])
+  }))
+
+effectTest(
+  "--publish with S3 variables unset or empty fails the run, naming each, before the session is read or any request",
+  () =>
+    Effect.gen(function*() {
+      const reads: Array<string> = []
+      const requested: Array<string> = []
+      const source = Layer.succeed(
+        PageSource,
+        PageSource.of({ get: (url) => Effect.sync(() => requested.push(url)).pipe(Effect.as("")) })
+      )
+      const session = Session.fromReader(async () => {
+        reads.push("read")
+        return { ok: true, cookie: "", userAgent: "" }
+      })
+      const output = join(dir, "goodreads.json")
+      const layer = withPublisher(
+        true,
+        Layer.mergeAll(
+          RequestPolicy.layer.pipe(Layer.provide(source), Layer.provide(session)),
+          Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer))
+        )
+      ).pipe(
+        Layer.provide(
+          ConfigProvider.layer(ConfigProvider.fromUnknown({ S3_ACCESS_KEY_ID: "AKIATESTKEY", S3_BUCKET: "" }))
+        )
+      )
+      const error = yield* Effect.flip(run({ ...DEFAULTS, publish: true }, FIXTURE_USER, layer, output))
+      expect(error).toMatchObject({
+        step: "setup",
+        mode: "missing-credentials",
+        detail: "unset: S3_SECRET_ACCESS_KEY, S3_BUCKET, S3_REGION (secrets/S3.env)"
+      })
+      expect(reads).toEqual([])
+      expect(requested).toEqual([])
     })
 )
 
@@ -188,7 +295,8 @@ effectTest("a bad --rate fails the run as bad-config, before any request", () =>
     const output = join(dir, "goodreads.json")
     const layer = Layer.mergeAll(
       RequestPolicy.layer.pipe(Layer.provide(source), Layer.provide(Session.none)),
-      Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer))
+      Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer)),
+      recording().layer
     ).pipe(Layer.provide(withFlags({ concurrency: 3, rate: "fast" })))
     const error = yield* Effect.flip(run({ ...DEFAULTS, rate: "fast" }, FIXTURE_USER, layer, output))
     expect(error).toMatchObject({ step: "setup", mode: "bad-config" })

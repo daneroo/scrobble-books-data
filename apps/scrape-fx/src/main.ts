@@ -6,6 +6,7 @@ import { ScrapeError } from "./errors.ts"
 import { summary } from "./monitoring.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
+import { Publisher } from "./publisher.ts"
 import { RequestPolicy } from "./request-policy.ts"
 import * as RunLog from "./run-log.ts"
 import { scrape } from "./scrape.ts"
@@ -31,7 +32,7 @@ export const PATHS = {
 export const flags = {
   publish: Flag.Boolean("publish").pipe(
     Flag.withDescription(
-      "Upload goodreads.json to S3 after a passing run. Not available yet (#90, #91): a run with it fails at once, before any request."
+      "After a passing run, upload data/scrape-fx/goodreads.json to S3 (the key in secrets/S3.env), changed or not. A failed run uploads nothing; a failed upload fails the run."
     ),
     Flag.withDefault(false)
   ),
@@ -68,17 +69,29 @@ export type Flags = {
  * (read when built: signed out, the run fails before any request), its
  * pages also saved with `--save-pages`; the request policy with `-c` and
  * `--rate` over the other settings (`config.ts`, from the environment);
- * `goodreads.json` at `output`.
+ * `goodreads.json` at `output`; with `--publish`, the S3 upload.
  */
 export const live = (flags: Flags, output = PATHS.output) => {
   const pages = flags.savePages
     ? PageSource.saving(PATHS.pages).pipe(Layer.provide(PageSource.live))
     : PageSource.live
-  return Layer.mergeAll(
-    RequestPolicy.layer.pipe(Layer.provide(pages), Layer.provide(Session.saved)),
-    Outputs.layer({ path: output })
+  return withPublisher(
+    flags.publish,
+    Layer.mergeAll(
+      RequestPolicy.layer.pipe(Layer.provide(pages), Layer.provide(Session.saved)),
+      Outputs.layer({ path: output })
+    )
   ).pipe(Layer.provide(withFlags(flags)))
 }
+
+/**
+ * `layer` and the upload: with `--publish`, the S3 upload, built before
+ * `layer` (`provideMerge`; `mergeAll` builds side by side), so a missing S3
+ * variable fails the run before the session is read or any request, as in
+ * the old app; without, none.
+ */
+export const withPublisher = <A, E, R>(publish: boolean, layer: Layer.Layer<A, E, R>) =>
+  publish ? layer.pipe(Layer.provideMerge(Publisher.s3())) : Layer.merge(layer, Publisher.none)
 
 /**
  * The config, `-c` and `--rate` over `SCRAPE_CONCURRENCY` and `SCRAPE_RATE`;
@@ -95,13 +108,14 @@ export const withFlags = (flags: Pick<Flags, "concurrency" | "rate">) =>
 /**
  * One run, logged: the settings, then `scrape` for `user` on `layer`; its
  * result (`PASS` or `FAIL`, named) and the run's metrics (`summary`). It
- * fails, so the process exits 1, on any failure: `--publish` (not
- * available yet), no `GOODREADS_USER`, the session, or the scrape.
+ * fails, so the process exits 1, on any failure: no `GOODREADS_USER`, the
+ * session, the scrape, or, with `--publish`, the upload (after the passing
+ * scrape: `goodreads.json` stays written).
  */
 export const run = Effect.fn("run")(function*<R>(
   flags: Flags,
   user: string,
-  layer: Layer.Layer<RequestPolicy | Outputs, ScrapeError | Config.ConfigError, R>,
+  layer: Layer.Layer<RequestPolicy | Outputs | Publisher, ScrapeError | Config.ConfigError, R>,
   output = PATHS.output
 ) {
   const start = yield* Clock.currentTimeMillis
@@ -112,13 +126,6 @@ export const run = Effect.fn("run")(function*<R>(
     }; goodreads.json: ${output}`
   )
   const outcome = yield* Effect.gen(function*() {
-    if (flags.publish) {
-      return yield* new ScrapeError({
-        step: "setup",
-        mode: "not-available",
-        detail: "--publish: the S3 upload is not built yet (#90, #91); nothing was fetched or uploaded"
-      })
-    }
     if (user === "") {
       return yield* new ScrapeError({
         step: "setup",
@@ -126,7 +133,15 @@ export const run = Effect.fn("run")(function*<R>(
         detail: "unset: GOODREADS_USER (secrets/GOODREADS.env)"
       })
     }
-    return yield* scrape(user).pipe(
+    return yield* Effect.gen(function*() {
+      const result = yield* scrape(user)
+      if (flags.publish) {
+        const publisher = yield* Publisher
+        const where = yield* publisher.publish(output)
+        yield* Effect.logInfo(`published to ${where}`)
+      }
+      return result
+    }).pipe(
       // the run's entry point: its layers are built here, inside the run,
       // so a failure to build them (the session, the config) is the run's,
       // logged as its FAIL
