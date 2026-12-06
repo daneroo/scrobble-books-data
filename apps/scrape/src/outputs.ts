@@ -18,8 +18,11 @@ export function runFiles(dataDir: string) {
      * them back. Deleted at the end of the run, unless `--save-pages`.
      */
     pages: join(dataDir, "pages"),
-    /** `goodreads.json`, before CUE passes and it is published. */
-    staged: join(dataDir, "goodreads.json"),
+    /**
+     * `goodreads.json`, before CUE passes and it is published (renamed to
+     * `goodreads.json`, beside it): its own name, so the two never collide.
+     */
+    staged: join(dataDir, "goodreads.staged.json"),
   };
 }
 
@@ -39,18 +42,17 @@ export async function resetRunFiles(
 }
 
 /**
- * At the end of a run: deletes the data directory, so `data/` holds only
- * the logs; with `savePages` (`--save-pages`), the raw pages stay.
+ * At the end of a run: deletes the raw pages and the staged file, never
+ * `goodreads.json` or the logs; with `savePages` (`--save-pages`), the raw
+ * pages stay.
  */
 export async function removeRunFiles(
   dataDir: string,
   { savePages = false } = {},
 ): Promise<void> {
-  if (!savePages) {
-    await rm(dataDir, { recursive: true, force: true });
-    return;
-  }
-  await rm(runFiles(dataDir).staged, { force: true });
+  const files = runFiles(dataDir);
+  if (!savePages) await rm(files.pages, { recursive: true, force: true });
+  await rm(files.staged, { force: true });
 }
 
 /** Deterministic (S8): 2-space JSON, as the published files have always been. */

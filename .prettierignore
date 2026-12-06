@@ -18,3 +18,6 @@ cue/*-example.json
 
 # Saved Goodreads pages (scrubbed): kept byte for byte as Goodreads sent them.
 apps/scrape/fixtures/
+
+# An independent project with its own format check (dprint).
+apps/scrape-fx/

@@ -57,7 +57,7 @@ The scraper never signs in: when runs fail as signed-out, run the login again.
 bun run setup     # bun install, then the pinned Chromium
 
 bun run login     # local: sign in by hand
-bun run publish   # local: scrape, then upload goodreads.json to S3
+bun run publish   # local: scrape to data/scrape/, then upload goodreads.json to S3
 
 just              # Docker: list the recipes (docker-start, docker-login, ...)
 ```

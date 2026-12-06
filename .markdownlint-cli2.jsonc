@@ -9,7 +9,8 @@
   // Vendored agent skills — installed by `npx skills`, hash-pinned in
   // skills-lock.json; not ours to lint. .claude/skills/* are symlinks into
   // .agents/skills/, which globbing follows, so ignore both paths.
-  "ignores": [".agents/**", ".claude/skills/**"],
+  // apps/scrape-fx/ is an independent project with its own format check (dprint).
+  "ignores": [".agents/**", ".claude/skills/**", "apps/scrape-fx/**"],
   "config": {
     // The preset ships in the `markdownlint` package, so it is a direct root
     // devDependency: Bun's isolated install doesn't hoist transitive deps.

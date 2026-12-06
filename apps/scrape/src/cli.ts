@@ -12,7 +12,7 @@ export const SCRAPE_OPTIONS = {
   publish: {
     type: "boolean",
     describe:
-      "After a passing run, upload goodreads.json to S3 (the key in secrets/S3.env), changed or not. No git.",
+      "After a passing run, upload data/scrape/goodreads.json to S3 (the key in secrets/S3.env), changed or not. No git.",
   },
   "save-pages": {
     type: "boolean",

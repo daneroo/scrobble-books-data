@@ -16,3 +16,9 @@
 - **Restart**: one more pass of the whole run, after a pass fails on a WAF
   challenge or on too many retries; it reads back the pages this run already
   fetched. At most 100, 60 s apart.
+- **Pause** (`scrape-fx`): after a WAF challenge or throttling, every request is
+  held for a set time, then the run goes on with the pages not yet done, the
+  challenged one included. It replaces the restart; pauses are bounded by the
+  time left before the next scheduled run.
+- **Reference run**: one run of the old scraper with `--save-pages`, whose pages
+  and `goodreads.json` the new scraper must reproduce offline.

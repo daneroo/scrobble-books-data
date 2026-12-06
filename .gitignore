@@ -8,6 +8,6 @@ data/
 # dependencies (bun install)
 node_modules/
 
-# infra/scrape/compose.yaml: the container's own browser profile (its data/ is
-# matched above)
+# infra/scrape/compose.yaml: the containers' own browser profiles (their data/
+# is matched above)
 infra/scrape/secrets/

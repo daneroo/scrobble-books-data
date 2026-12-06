@@ -6,14 +6,14 @@
   "workspaces": {
     "packages": [
       "packages/*",
-      "apps/*"
+      "apps/scrape"
     ],
     "catalog": {
       "playwright": "1.65.1"
     }
   },
   "scripts": {
-    "test": "bun test --pass-with-no-tests --timeout 60000",
+    "test": "bun test --pass-with-no-tests --timeout 60000 ./apps/scrape ./apps/compare",
     "check": "tsc --noEmit",
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check .",

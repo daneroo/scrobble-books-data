@@ -1,0 +1,105 @@
+import { Clock, Effect, FileSystem, Layer, Logger, LogLevel, Option, Path, References } from "effect"
+
+/**
+ * The run's logs: the last 100 are kept, about 8 days at a run every two
+ * hours, as the old app's (`apps/scrape/src/logs.ts`).
+ */
+export const LOGS_KEPT = 100
+
+/** The log of the run under way, in the logs directory. */
+export const LIVE_LOG = "scrape.log"
+
+/** `2026-11-14T23-42-13Z`: an ISO time to the second, safe in a file name. */
+const fileTime = (millis: number) => new Date(millis).toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-")
+
+/**
+ * Replaces each of `secrets` (and its URL-encoded form) with `[redacted]`,
+ * as the old app does with the Goodreads user (`report.ts`'s `redactor`).
+ */
+export const redactor = (secrets: ReadonlyArray<string>) => {
+  const values = secrets
+    .flatMap((value) => [value, encodeURIComponent(value)])
+    .filter((value) => value !== "")
+    .sort((a, b) => b.length - a.length)
+  return (line: string) => values.reduce((text, value) => text.replaceAll(value, "[redacted]"), line)
+}
+
+/**
+ * Deletes every file in `dir` but the last `LOGS_KEPT`, newest by
+ * modification time (then by name).
+ */
+export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string) {
+  const fs = yield* FileSystem.FileSystem
+  const paths = yield* Path.Path
+  const names = yield* fs.readDirectory(dir)
+  const files = yield* Effect.forEach(names, (name) =>
+    fs.stat(paths.join(dir, name)).pipe(
+      Effect.map((info) => ({ name, mtime: Option.match(info.mtime, { onNone: () => 0, onSome: (d) => d.getTime() }) }))
+    ))
+  const newestFirst = [...files].sort((a, b) => b.mtime - a.mtime || b.name.localeCompare(a.name))
+  yield* Effect.forEach(
+    newestFirst.slice(LOGS_KEPT),
+    (file) => fs.remove(paths.join(dir, file.name), { recursive: true, force: true }),
+    { discard: true }
+  )
+})
+
+/**
+ * The run's loggers, for as long as the layer lives: every line, in logfmt
+ * (time, level, message, its log spans' times, its annotations), with
+ * `secrets` redacted,
+ * - to stdout from `Info` up: the run's progress, retries, timeouts,
+ *   pauses, timings and failures, live (`docker logs`);
+ * - to `dir/scrape.log`, every level, the per-attempt `Debug` lines
+ *   included (`Logger.toFile`). When the layer ends, the file is flushed,
+ *   renamed `scrape-until-<end>.log`, and all but the last 100 files in
+ *   `dir` are deleted. A `scrape.log` a run left without ending is renamed
+ *   `scrape-until-<its last write>-interrupted.log` first, and said.
+ *
+ * With `References.MinimumLogLevel` at `Debug` (`layer` sets it), so the
+ * `Debug` lines reach the file.
+ */
+export const layer = ({ dir, secrets = [] }: { dir: string; secrets?: ReadonlyArray<string> }) =>
+  Layer.effect(
+    Logger.CurrentLoggers,
+    Effect.gen(function*() {
+      const fs = yield* FileSystem.FileSystem
+      const paths = yield* Path.Path
+      const redact = redactor(secrets)
+      const text = Logger.map(Logger.formatLogFmt, redact)
+      const stdout = Logger.withConsoleLog(text)
+      const fromInfo = Logger.make<unknown, void>((options) => {
+        if (LogLevel.isGreaterThanOrEqualTo(options.logLevel, "Info")) stdout.log(options)
+      })
+
+      yield* fs.makeDirectory(dir, { recursive: true })
+      const live = paths.join(dir, LIVE_LOG)
+      let interrupted: string | undefined
+      if (yield* fs.exists(live)) {
+        const info = yield* fs.stat(live)
+        const lastWrite = Option.match(info.mtime, { onNone: () => 0, onSome: (d) => d.getTime() })
+        interrupted = paths.join(dir, `scrape-until-${fileTime(lastWrite)}-interrupted.log`)
+        yield* fs.rename(live, interrupted)
+      }
+      // registered before the file logger, so it runs after the logger's
+      // last flush (finalizers run last in, first out)
+      yield* Effect.addFinalizer(() =>
+        Effect.gen(function*() {
+          const archived = paths.join(dir, `scrape-until-${fileTime(yield* Clock.currentTimeMillis)}.log`)
+          yield* fs.rename(live, archived)
+          yield* pruneLogs(dir)
+          yield* Effect.logInfo(`log: ${archived}`).pipe(
+            Effect.provideService(Logger.CurrentLoggers, new Set([fromInfo]))
+          )
+        }).pipe(Effect.ignore)
+      )
+      const file = yield* Logger.toFile(text, live)
+      const loggers = new Set([fromInfo, file])
+      if (interrupted !== undefined) {
+        yield* Effect.logWarning(`log: archived a run that did not end: ${interrupted}`).pipe(
+          Effect.provideService(Logger.CurrentLoggers, loggers)
+        )
+      }
+      return loggers
+    })
+  ).pipe(Layer.provideMerge(Layer.succeed(References.MinimumLogLevel, "Debug")))

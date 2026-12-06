@@ -27,5 +27,5 @@
     "noPropertyAccessFromIndexSignature": false
   },
   // (node_modules must be restated: "exclude" replaces the default list.)
-  "exclude": ["node_modules", "data"]
+  "exclude": ["node_modules", "data", "apps/scrape-fx"]
 }
