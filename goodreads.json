@@ -1,5 +1,46 @@
 [
   {
+    "id": "9156036722",
+    "title": "Sweet Silver Blues (Garrett P.I., #1)",
+    "bookId": "400878",
+    "bookURL": "https://www.goodreads.com/book/show/400878.Sweet_Silver_Blues",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1297624038l/400878._SY75_.jpg",
+    "isbn": "0451450701",
+    "userRating": 0,
+    "userAddedAt": "2026-12-04T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "3.9",
+    "bookPublished": "1987",
+    "numPages": "320",
+    "workId": "1394270",
+    "userUpdatedAt": "2026-12-07T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "<b>In a world where magic is real and danger lurks around every corner, Garrett finds himself in a race against time.</b><br /><br />It should have been a simple job. But for Garrett, a human detective in a world of gnomes, tracking down the woman to whom his dead pal Danny left a fortune in silver is no slight task. Even with the aid of Morley, the toughest half-elf around, Garrett isn't sure he'll make it out alive from a land where magic can be murder, the dead still talk, and vampires are always hungry for human blood.",
+    "authorName": "Glen Cook",
+    "timeline": [
+      {
+        "dateText": "December 4, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 4, 2026",
+        "event": "Shelved as: on-deck"
+      },
+      {
+        "dateText": "December 6, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 7, 2026",
+        "event": "41.0%"
+      }
+    ]
+  },
+  {
     "id": "9120484427",
     "title": "Tree",
     "bookId": "240339287",
@@ -14,7 +55,7 @@
     "bookPublished": "1992",
     "numPages": "190",
     "workId": "5921894",
-    "userUpdatedAt": "2026-12-05T08:00:00.000Z",
+    "userUpdatedAt": "2026-12-06T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -49,6 +90,10 @@
       {
         "dateText": "December 5, 2026",
         "event": "48.0%"
+      },
+      {
+        "dateText": "December 6, 2026",
+        "event": "80.0%"
       }
     ]
   },
@@ -131,39 +176,6 @@
       {
         "dateText": "December 5, 2026",
         "event": "Finished Reading"
-      }
-    ]
-  },
-  {
-    "id": "9156036722",
-    "title": "Sweet Silver Blues (Garrett P.I., #1)",
-    "bookId": "400878",
-    "bookURL": "https://www.goodreads.com/book/show/400878.Sweet_Silver_Blues",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1297624038l/400878._SY75_.jpg",
-    "isbn": "0451450701",
-    "userRating": 0,
-    "userAddedAt": "2026-12-04T08:00:00.000Z",
-    "userShelf": "on-deck",
-    "userTags": [],
-    "averageRating": "3.9",
-    "bookPublished": "1987",
-    "numPages": "320",
-    "workId": "1394270",
-    "userUpdatedAt": "2026-12-04T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "<b>In a world where magic is real and danger lurks around every corner, Garrett finds himself in a race against time.</b><br /><br />It should have been a simple job. But for Garrett, a human detective in a world of gnomes, tracking down the woman to whom his dead pal Danny left a fortune in silver is no slight task. Even with the aid of Morley, the toughest half-elf around, Garrett isn't sure he'll make it out alive from a land where magic can be murder, the dead still talk, and vampires are always hungry for human blood.",
-    "authorName": "Glen Cook",
-    "timeline": [
-      {
-        "dateText": "December 4, 2026",
-        "event": "Shelved"
-      },
-      {
-        "dateText": "December 4, 2026",
-        "event": "Shelved as: on-deck"
       }
     ]
   },
