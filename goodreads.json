@@ -14,7 +14,7 @@
     "bookPublished": "1987",
     "numPages": "320",
     "workId": "1394270",
-    "userUpdatedAt": "2026-12-07T08:00:00.000Z",
+    "userUpdatedAt": "2026-12-08T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -37,6 +37,10 @@
       {
         "dateText": "December 7, 2026",
         "event": "41.0%"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "60.0%"
       }
     ]
   },
@@ -467,7 +471,7 @@
     "userAddedAt": "2026-11-23T08:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "3.4",
+    "averageRating": "3.5",
     "bookPublished": "",
     "numPages": "320",
     "workId": "282470484",
@@ -4562,7 +4566,7 @@
     "userAddedAt": "2026-07-17T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.5",
+    "averageRating": "4.6",
     "bookPublished": "",
     "numPages": "320",
     "workId": "251516193",
@@ -8746,7 +8750,7 @@
     "userAddedAt": "2025-11-06T08:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.2",
+    "averageRating": "4.3",
     "bookPublished": "2025-11-04",
     "numPages": "602",
     "workId": "230990379",
@@ -41228,7 +41232,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "La mattina del 4 dicembre 1926, un ex militare britannico decorato nella Grande Guerra riceve una chiamata dalla polizia. L’auto di sua moglie, danneggiata in un apparente incidente stradale, è stata trovata vicino all’ingresso di una cava. Nel bagagliaio, i documenti, una pelliccia e la valigia della donna. Di lei, però, nessuna svanita nel nulla. Sembrerebbe la prima scena di un poliziesco, se non fosse che la donna scomparsa esiste davvero ed è la più grande giallista di Agatha Christie. Centinaia di poliziotti e di giornalisti la cercheranno ovunque, chi temendo il suicidio o una vendetta contro il marito, chi sospettando una trovata pubblicitaria. La rintracceranno diversi giorni dopo in un centro termale, vittima di una brutta amnesia alla quale, secondo i più, è un po’ difficile credere. Ma davanti a una geniale tessitrice di storie criminali, chi può stabilire dove finisce la realtà e comincia la finzione? Non soltanto su questo celebre episodio cerca di gettare nuova luce l’appassionato ritratto che Lucy Worsley fa della regina del mistero, restituendoci tutte le sfaccettature di una donna che ha avuto un’esistenza straordinaria – scrittrice di successo, giramondo, crocerossina in guerra, surfista alle Hawaii, archeologa – ma che in pubblico ha sempre recitato la parte della tranquilla signora inglese. Del resto, come scrisse in uno dei suoi romanzi, ‘pochissimi di noi sono ciò che sembrano’.",
+    "bookDescription": "The bestselling biography of Britain's 'Queen of Crime' by acclaimed historian Lucy Worsley OBE<br /><br />'Every Christie fan should read this' - THE TIMES<br /><br />To Lucy Worsley, Agatha Christie was 'thrillingly, scintillatingly modern'. She went surfing in Hawaii, she loved fast cars, and she was intrigued by the new science of psychology, which helped her through devastating mental illness. Born in 1890, Christie defied societal expectations the whole of her life.<br /><br />With access to personal letters and papers that have rarely been seen, Lucy Worsley's bestselling biography is both authoritative and entertaining and makes us realise what an extraordinary pioneer Agatha Christie was - truly a woman who wrote the twentieth century.",
     "authorName": "Lucy Worsley",
     "timeline": [
       {
