@@ -514,6 +514,5 @@ Each step ends with `bun run ci` in `scrape-fx/` passing.
   and the pass deadline inside the restart loop. Add CUE/rename and
   publish-on-success checks before Docker. Measure request machinery on both
   sides with the same split, including cache admission and restart plumbing.
-  [Legacy pass](../../apps/scrape/src/scrape.ts) ·
-  [Criteria](../effect-rewrite-criteria.md) ·
+  [Legacy pass](../../apps/scrape/src/scrape.ts) · [Roadmap](../ROADMAP.html) ·
   [Handbook: one policy owner](https://eugene1g.github.io/effect-handbook/deep-dives/anatomy-of-a-real-effect-application.md#one-owner-per-policy)

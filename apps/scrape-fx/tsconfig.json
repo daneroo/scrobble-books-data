@@ -1,6 +1,6 @@
 {
   // Independent of the root tsconfig while scrape-fx is developed beside
-  // apps/scrape (see thoughts/effect-rewrite-criteria.md).
+  // apps/scrape (see thoughts/ROADMAP.html, P3).
   "compilerOptions": {
     "lib": ["ESNext"],
     "target": "ESNext",

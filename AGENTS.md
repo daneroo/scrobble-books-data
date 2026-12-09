@@ -120,6 +120,8 @@ data/  (or infra/scrape/data/)
   `infra/scrape/data/` (gitignored)
 - `docs/` — lasting reference (agents, ADRs)
 - `docs/goodreads-schema.html` — the `goodreads.json` schema, field by field
+- `thoughts/ROADMAP.html` — the plan of record, phases P0–P4 to one Effect
+  scraper: read the phase named before grilling, speccing or ticketing it
 - `thoughts/BACKLOG.md` — idea inbox; other `thoughts/` files are temporary
 - `data/` — gitignored, volatile (outputs, logs, scratch)
 

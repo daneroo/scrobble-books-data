@@ -70,6 +70,18 @@
         padding: 1px 4px;
         border-radius: 3px;
       }
+      pre {
+        background: var(--grey-bg);
+        border-radius: 6px;
+        padding: 8px 10px;
+        overflow-x: auto;
+        margin: 8px 0;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        font-size: 12px;
+      }
       .sub {
         color: var(--muted);
         margin: 0 0 16px;
@@ -367,12 +379,13 @@
           <b class="n">P2</b>
           <h4>See every failure on one scraper</h4>
           <div class="body">
-            A record per run, separate outcomes for validate, write and publish,
-            drift checks, a health view, and a stale-data alarm.
+            Two human-readable logs: <code>runs.log</code> (how each run went:
+            retries, pauses, session, publish) and <code>changes.log</code>
+            (what changed in the data). Plus a stale-data alarm.
           </div>
           <div class="ready">
-            <b>Ready when</b>with Compare off, the latest run's state and its
-            freshness are clear.
+            <b>Ready when</b>the two logs alone explain every run and every
+            <code>compare.log</code> entry.
           </div>
         </div>
         <div class="step s3">
@@ -465,13 +478,12 @@
           <text x="312" y="42" font-weight="700" font-size="13">
             P2 · See every failure
           </text>
-          <text x="312" y="64">2.1 run record per run</text>
-          <text x="312" y="82">2.2 validate / write / publish</text>
-          <text x="324" y="98">each its own outcome</text>
-          <text x="312" y="116">2.3 drift vs previous output</text>
-          <text x="312" y="134">2.4 health view (one command)</text>
-          <text x="312" y="152">2.5 stale-data alarm</text>
-          <text x="312" y="196" fill="#6b3fa0">records explain every</text>
+          <text x="312" y="64">2.1 metrics for every retry level</text>
+          <text x="312" y="82">2.2 runs.log: a block per run</text>
+          <text x="312" y="100">2.3 monitor → changes.log</text>
+          <text x="324" y="116">(per entry, by id, after each run)</text>
+          <text x="312" y="134">2.4 stale-data alarm</text>
+          <text x="312" y="196" fill="#6b3fa0">the two logs explain every</text>
           <text x="312" y="212" fill="#6b3fa0">compare.log entry</text>
           <line
             x1="540"
@@ -567,7 +579,7 @@
           <text x="957" y="136">4.5 cron design (decision)</text>
           <text x="957" y="154">4.6 small cleanups</text>
           <text x="957" y="196" fill="#1f8a4c">checked by frozen replay,</text>
-          <text x="957" y="212" fill="#1f8a4c">TestClock and run records</text>
+          <text x="957" y="212" fill="#1f8a4c">TestClock and runs.log</text>
 
           <rect
             x="20"
@@ -630,8 +642,9 @@
           parser bug both apps share (same code), but it <i>can</i> catch a
           regression added only to scrape-fx, and P4 makes exactly those
           changes. Frozen replay covers output-preserving changes; TestClock
-          tests and run records have to cover recovery behaviour. If a P4 change
-          goes wrong live, the run records and the stale alarm are what show it.
+          tests and <code>runs.log</code> have to cover recovery behaviour. If a
+          P4 change goes wrong live, <code>runs.log</code>,
+          <code>changes.log</code> and the stale alarm are what show it.
         </li>
       </ul>
 
@@ -797,50 +810,101 @@
       <div class="phase p2">
         <h3>P2 · See every failure on one scraper</h3>
         <p class="lead">
-          The condition for retiring early: from what scrape-fx records, you can
-          tell at a glance whether the latest run worked and whether the
-          published data is fresh.
+          The condition for retiring early. What <code>compare.log</code> gives
+          today, two human-readable files give for one scraper:
+          <b>how the run went</b> and <b>what changed in the data</b>. Both go
+          in <code>data/scrape-fx/</code> (later <code>data/scrape/</code>),
+          read with <code>tail</code>. Parsing is stable; fetching is the flaky
+          part, so that is where the detail goes. Kept deliberately simple: two
+          log files, no dashboards.
         </p>
         <div class="grid">
           <div>
             <h5>Work</h5>
             <ol>
               <li>
-                <b>A run record per run</b> (backlog <code>run-report</code>):
-                JSON next to the logs, last 100 kept, built from what Effect
-                already collects:
+                <b>Metrics for every retry level</b> (all in
+                <code>monitoring.ts</code>). Today only attempts by outcome,
+                latency per stage and a bare pause count are metrics. Add, each
+                with its cause or outcome as an attribute:
                 <ul>
                   <li>
-                    run id, trigger (cron or manual), start and end, settings;
+                    requests: first try, retried then succeeded, out of
+                    attempts;
                   </li>
                   <li>
-                    per stage: counts, timings and latencies; attempts by
-                    outcome; pauses and their causes;
+                    pauses by cause (WAF, throttled, out of attempts, a long
+                    Retry-After), and total time paused;
                   </li>
                   <li>
-                    the typed failure, if any, with its rejected page (P0.3);
+                    Retry-After hold-backs: how many, how long (not even logged
+                    today);
                   </li>
-                  <li>warnings.</li>
+                  <li>
+                    session: first read on the first try or retried; each check
+                    after a pause, ok or failed;
+                  </li>
+                  <li>
+                    outcomes: validated, written, published (or skipped or
+                    failed), so a failed upload after a good write is visible.
+                  </li>
                 </ul>
               </li>
               <li>
-                <b>Separate outcomes</b> for <i>validated</i> (checks + CUE),
-                <i>written locally</i> and <i>published</i> (or skipped or
-                failed). The published file is linked to its run by sha256, so a
-                failed upload after a good local write is visible. An
-                interrupted run is recorded as such; a run killed outright is
-                found at the next start, as the logs already do.
+                <b><code>runs.log</code></b
+                >: at the end of each run, scrape-fx appends one block. It
+                extends the summary it already logs, built from the metrics
+                above; failed and interrupted runs get a block too, with the
+                failure and its rejected page (P0.3).
+                <pre><code>--- 2026-12-09 21:03Z → 21:26Z  PASS 23m 4s  1464 books  published
+attempts  2140: ok 2101 · timeout 36 · 5xx 1 · waf 2
+requests  2940: first try 2905 · retried ok 33 · out of attempts 2
+pauses    2 (waf 2) · paused 2m 46s · Retry-After holds 0
+session   read first try · checks 2 ok, 0 failed
+latency   list p50 4.4s p95 15s · review p50 587ms p95 1.2s · book p50 1.2s p95 1.6s</code></pre>
               </li>
               <li>
-                <b>Drift against the previous output:</b> book-count delta,
-                entries and fields changed, and a warning on unusual churn.
-                Thresholds come from the 107 compare entries already logged.
-              </li>
-              <li>
-                <b>Health view:</b> one command (e.g.
-                <code>just docker-status</code>) that prints the last runs one
-                line each (outcome, books, published, age). An unchanged but
-                successful publish counts as healthy.
+                <b><code>monitor</code> → <code>changes.log</code></b
+                >, which replaces <code>compare</code> (<code
+                  >apps/compare</code
+                >
+                renamed).
+                <ul>
+                  <li>
+                    <b>When:</b> the cron runs
+                    <code>bun run monitor</code> after each
+                    <code>bun run scrape</code> ends, with the scrape's exit
+                    code. No watcher container.
+                  </li>
+                  <li>
+                    <b>Against what:</b> the monitor keeps its own copy of the
+                    last <code>goodreads.json</code> it saw. Nothing is copied
+                    at the start of the run, and a failed run (file unchanged)
+                    still gets a block saying why.
+                  </li>
+                  <li>
+                    <b>What:</b> one block per run, entry by entry keyed by
+                    <code>id</code>. It lists added and removed entries, and the
+                    changed fields of each changed entry; long fields show only
+                    their length change. Order moves are listed separately.
+                  </li>
+                  <li>
+                    <b>Isolated:</b> its own directory and entry point
+                    (<code>src/monitor/</code>). It imports nothing from the
+                    scraper and diffs plain JSON generically, so it doesn't
+                    depend on the schema either. Removing it is one directory
+                    and one line in the cron.
+                  </li>
+                  <li>
+                    <b>Never blocks a publish</b> (checks and CUE are the gate).
+                    It warns when a block looks wrong: many books added or
+                    removed, or one field changed on many entries.
+                  </li>
+                </ul>
+                <pre><code>--- 2026-12-09 21:26Z vs 19:23Z · 1464 → 1464 books
+~ 9156036722 "Title": userReadingProgress 44% → 52%, userUpdatedAt …
+~ 9120484427 "Title": averageRating 3.3 → 3.2
+order: 1 moved (9156036722 4 → 1)</code></pre>
               </li>
               <li>
                 <b>Stale-data alarm</b> on the schedule's timescale. The
@@ -853,29 +917,32 @@
             <h5>Notes</h5>
             <ul>
               <li>
-                Effect-native: Metrics, spans and the Logger are already in
-                place. The record is one more consumer at the end of a run, with
-                no extra service (as the rewrite criteria said).
+                The old <code>compare</code> container keeps running until P3.1,
+                so the two new logs can be checked against it for a few days.
               </li>
               <li>
-                <code>compare</code> keeps running as corroboration. Read its
-                entries alongside run times and outcomes: if both apps fail
-                before writing, it records nothing new.
+                <b>OTEL: not now.</b> Effect 4.2 has OTLP exporters (traces,
+                metrics, logs) and a Prometheus exporter (checked), so wiring
+                would be one layer. But it needs a collector and a UI, and gives
+                dashboards rather than something to <code>tail</code>. Maybe
+                later, as a temporary experiment.
               </li>
               <li>
-                Option, not planned: also publish the latest run record to S3
-                for viewing from anywhere. That needs a bucket-policy change,
-                since the write-only user may write only
-                <code>goodreads.json</code>.
+                <code>monitor</code> as its own process follows today's cron
+                design. Whether scrape and monitor should be child processes at
+                all is open (D5, P4).
+              </li>
+              <li>
+                Dropped from revision 2: the JSON run record and the separate
+                health-view command. The two logs are the view; add structure
+                only if needed.
               </li>
             </ul>
             <div class="ready">
-              <b>Ready when</b>with Compare ignored, the records and the health
-              view alone show whether the latest run completed, what it
-              validated, wrote and published, and whether the publication is
-              fresh. Failure, interruption and failed-upload-after-write are
-              each visible. For a few days, they explain every
-              <code>compare.log</code> entry and every failure.
+              <b>Ready when</b>for a few days, <code>runs.log</code> and
+              <code>changes.log</code> alone explain every run (pass, fail,
+              interrupted, failed upload) and every <code>compare.log</code>
+              entry; the stale alarm is set.
             </div>
           </div>
         </div>
@@ -929,8 +996,7 @@
                 <b>Docs and skills:</b> the Effect skill moves to the root
                 <code>.agents/skills/</code>; merge the two AGENTS.md files;
                 write ADRs for “one implementation” and “auth as storage state”;
-                retire <code>effect-rewrite-criteria.md</code> and
-                <code>hill-climb-draft.md</code>.
+                retire this roadmap once its phases are done.
               </li>
               <li>
                 <b>Clean-checkout check:</b> clone fresh, run
@@ -959,7 +1025,7 @@
             <div class="ready">
               <b>Ready when</b>one deployment signs in, scrapes, validates and
               publishes on schedule; one root CI checks code and data contracts;
-              a failed or stale run can be diagnosed from the records; there is
+              a failed or stale run can be diagnosed from the two logs; there is
               no <code>scrape-fx</code> left outside history.
             </div>
           </div>
@@ -970,7 +1036,7 @@
         <h3>P4 · Idiomatic Effect, one small change at a time</h3>
         <p class="lead">
           On the single app, in its final layout. Each diff small enough to read
-          in about 10 minutes (the hill-climb rule).
+          in about 10 minutes (the rule of the earlier hill-climb draft).
         </p>
         <div class="grid">
           <div>
@@ -1007,9 +1073,11 @@
                 acceptance.
               </li>
               <li>
-                <b>Cron</b> (D5): run in-process as a scoped fiber, or keep the
-                child process for isolation; simplify the overrun setting. Keep
-                isolation until the run records show a reason to trade it away.
+                <b>Cron and processes</b> (D5): scrape and monitor as child
+                processes (today: a whole Bun process per run, mainly to contain
+                leaks), or as scoped fibers in one long-lived process; simplify
+                the overrun setting. To be revisited with evidence from
+                <code>runs.log</code>; not decided.
               </li>
               <li>
                 <b>Small:</b> <code>Effect.timed</code> /
@@ -1027,11 +1095,12 @@
               </li>
               <li>
                 Steps that change behaviour (4.2, 4.5): TestClock tests first,
-                then a few days of run records.
+                then a few days of <code>runs.log</code>.
               </li>
               <li>
                 This is where the live second scraper would have helped. Its
-                replacement is the run records plus the stale alarm (P2).
+                replacement is <code>runs.log</code>,
+                <code>changes.log</code> and the stale alarm (P2).
               </li>
             </ul>
             <div class="ready">
@@ -1164,10 +1233,10 @@
             fill="#f1eafa"
             stroke="#6b3fa0"
           />
-          <text x="330" y="260" font-weight="700">run record + logs</text>
-          <text x="330" y="278">validated · written · published</text>
-          <text x="330" y="294">metrics, typed failure, drift</text>
-          <text x="330" y="310">→ health view, rejected pages</text>
+          <text x="330" y="260" font-weight="700">runs.log · changes.log</text>
+          <text x="330" y="278">retries, pauses, session, publish</text>
+          <text x="330" y="294">monitor: diff by id vs last run</text>
+          <text x="330" y="310">+ rejected pages</text>
           <line
             x1="415"
             y1="212"
@@ -1640,15 +1709,22 @@
         </tr>
         <tr>
           <td>D5</td>
-          <td>Cron</td>
-          <td>Child process (isolation) · in-process fiber</td>
-          <td>Keep isolation until the records argue otherwise.</td>
+          <td>Cron and processes (scrape, monitor)</td>
+          <td>
+            Child processes (isolation, heavier) · scoped fibers in one process
+          </td>
+          <td>
+            Open. You doubt the per-run process strategy; revisit in P4 with
+            <code>runs.log</code> evidence.
+          </td>
           <td>P4</td>
         </tr>
         <tr>
           <td>D6</td>
           <td>Stale-data alarm</td>
-          <td>Mirror's 48 h · a few missed runs · a run-record check</td>
+          <td>
+            Mirror's 48 h · a few missed runs · a check on <code>runs.log</code>
+          </td>
           <td>A few missed runs, once there is one writer.</td>
           <td>P2</td>
         </tr>
@@ -1674,7 +1750,7 @@
           <td>D9</td>
           <td>Rollback window</td>
           <td>Days to weeks before old paths are deleted</td>
-          <td>A few days of clean records.</td>
+          <td>A few days of clean logs.</td>
           <td>P3</td>
         </tr>
       </table>
@@ -1688,14 +1764,13 @@
         </li>
         <li>
           <b>One publisher.</b> A bad run reaches the Scrobblecast site until
-          the next good one (accepted in <code>hill-climb-draft.md</code>).
-          Contained by fail-closed checks, CUE, drift warnings, the stale alarm
-          and the rollback window.
+          the next good one (accepted on 2026-12-05). Contained by fail-closed
+          checks, CUE, drift warnings, the stale alarm and the rollback window.
         </li>
         <li>
           <b>A regression added only to scrape-fx during P4,</b> which a live
           comparison would have caught. Contained by frozen replay (1,461 books,
-          2,937 pages), TestClock tests and run records.
+          2,937 pages), TestClock tests and runs.log.
         </li>
         <li>
           <b>Toolchain churn</b> (TS 7 and oxlint at the root). Contained by
@@ -1703,7 +1778,35 @@
         </li>
       </ul>
 
-      <h2 id="changes">Changes in revision 2</h2>
+      <h2 id="changes">Changes</h2>
+      <h3>Revision 3 (P2 refined in discussion)</h3>
+      <ul>
+        <li>
+          P2 is two human-readable logs: <code>runs.log</code> (fetch stability,
+          from new metrics for every retry level) and
+          <code>changes.log</code> (per-entry diff by <code>id</code> plus order
+          moves).
+        </li>
+        <li>
+          <code>compare</code> becomes <code>monitor</code>, run by the cron
+          after each scrape, isolated in its own directory; the old
+          <code>compare</code> container runs until P3.1.
+        </li>
+        <li>
+          Dropped: the JSON run record and the health-view command. Not now:
+          OTEL.
+        </li>
+        <li>
+          D5 widened to scrape and monitor processes; your doubt about the
+          per-run process strategy noted, not decided.
+        </li>
+        <li>
+          This roadmap supersedes <code>thoughts/hill-climb-draft.md</code> and
+          <code>thoughts/effect-rewrite-criteria.md</code>, now deleted (in git
+          at <code>e3fe981</code>); AGENTS.md points here.
+        </li>
+      </ul>
+      <h3>Revision 2</h3>
       <ul>
         <li>
           <b>Sol's corrections:</b> the two unknown-page failures were on
@@ -1736,8 +1839,9 @@
         <code>ROADMAP-Sol-6.2.html</code> (in git at <code>dba6308</code>) and
         Sol's comparison of the two roadmaps;
         <code>thoughts/BACKLOG.md</code> (<code>auth-storage-state</code>,
-        <code>run-report</code>); <code>thoughts/hill-climb-draft.md</code>;
-        <code>thoughts/effect-rewrite-criteria.md</code>; Docker logs and
+        <code>run-report</code>); <code>thoughts/hill-climb-draft.md</code> and
+        <code>thoughts/effect-rewrite-criteria.md</code> (deleted after
+        <code>e3fe981</code>, superseded by this roadmap); Docker logs and
         <code>compare.log</code> in <code>infra/scrape/data/</code> (read
         2026-12-09); <code>data/reference/pages/</code>;
         <code>playwright-core@1.65.1</code> types; Effect 4.2.0 source in

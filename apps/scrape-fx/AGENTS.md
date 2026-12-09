@@ -1,7 +1,7 @@
 # AGENTS.md — scrape-fx
 
-The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. Goal and criteria:
-`../../thoughts/effect-rewrite-criteria.md`.
+The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. Goal and plan:
+`../../thoughts/ROADMAP.html`.
 
 - Independent project: its own `package.json`, `bun.lock`, tsconfig, lint and
   `ci`, following Effect's own tooling (TypeScript 7, `@effect/tsgo`, oxlint,
