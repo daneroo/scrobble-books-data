@@ -1,23 +1,60 @@
 [
   {
+    "id": "9166991238",
+    "title": "Bitter Gold Hearts (Garrett P.I., #2)",
+    "bookId": "1037242",
+    "bookURL": "https://www.goodreads.com/book/show/1037242.Bitter_Gold_Hearts",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388274715l/1037242._SY75_.jpg",
+    "isbn": "0451450728",
+    "userRating": 0,
+    "userAddedAt": "2026-12-08T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "1988",
+    "numPages": "288",
+    "workId": "286163",
+    "userUpdatedAt": "2026-12-08T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "The Stormwarden's children have been kidnapped and Garrett, P.I. is on the case. But caught between the bewitching beauty of a half-elf and the fearsome power of a horde of ogres, Garrett has to think twice before sacrificing all for a fortune in gold-after all, even in this enchanted land, he's only human.",
+    "authorName": "Glen Cook",
+    "timeline": [
+      {
+        "dateText": "December 8, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "21.0%"
+      }
+    ]
+  },
+  {
     "id": "9156036722",
     "title": "Sweet Silver Blues (Garrett P.I., #1)",
     "bookId": "400878",
     "bookURL": "https://www.goodreads.com/book/show/400878.Sweet_Silver_Blues",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1297624038l/400878._SY75_.jpg",
     "isbn": "0451450701",
-    "userRating": 0,
+    "userRating": 4,
     "userAddedAt": "2026-12-04T08:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "3.9",
     "bookPublished": "1987",
     "numPages": "320",
     "workId": "1394270",
-    "userUpdatedAt": "2026-12-08T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
+    "userUpdatedAt": "2026-12-09T06:07:22.582Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-12-08T08:00:00.000Z",
+    "userLastReadAt": "2026-12-08T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "<b>In a world where magic is real and danger lurks around every corner, Garrett finds himself in a race against time.</b><br /><br />It should have been a simple job. But for Garrett, a human detective in a world of gnomes, tracking down the woman to whom his dead pal Danny left a fortune in silver is no slight task. Even with the aid of Morley, the toughest half-elf around, Garrett isn't sure he'll make it out alive from a land where magic can be murder, the dead still talk, and vampires are always hungry for human blood.",
     "authorName": "Glen Cook",
@@ -41,6 +78,14 @@
       {
         "dateText": "December 8, 2026",
         "event": "60.0%"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "Finished Reading"
       }
     ]
   },
@@ -51,18 +96,18 @@
     "bookURL": "https://www.goodreads.com/book/show/240339287-tree",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1760078567l/240339287._SY75_.jpg",
     "isbn": "1802068376",
-    "userRating": 0,
+    "userRating": 4,
     "userAddedAt": "2026-11-20T08:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "4.0",
     "bookPublished": "1992",
     "numPages": "190",
     "workId": "5921894",
-    "userUpdatedAt": "2026-12-06T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
+    "userUpdatedAt": "2026-12-09T04:24:22.189Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-12-08T08:00:00.000Z",
+    "userLastReadAt": "2026-12-08T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "<i>‘Trees are not just living things, but feeling beings, like us. Better keep a watchful eye over them…’</i><br /><br />Cherry blossom, hinoki, ezo spruce. Persimmon, maple, cypress. The trees of Japan cast a spell on those who visit its unique landscape. But as a child, Aya Koda realized they were more than mere objects of beauty. Gifted a sapling by her father, she learned that we depend on trees as much as they do on us. They mark time passing, clear the air and regenerate our earth – while we must care for their future.<br /><br />As Aya Koda travels around Japan, witnessing landslides, lumber and forests of falling ash, encountering fresh saplings and ancient, ungovernable roots, she discovers how each tree contains its own unique story. In this timeless modern classic, translated into English for the first time, Koda’s voice echoes down the generations, reminding us that trees hold a mirror to who we are, and what we choose to leave behind.",
     "authorName": "Aya Kōda",
@@ -98,6 +143,14 @@
       {
         "dateText": "December 6, 2026",
         "event": "80.0%"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "Finished Reading"
       }
     ]
   },
@@ -592,6 +645,10 @@
       {
         "dateText": "November 20, 2026",
         "event": "Shelved (Kindle Edition)"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "Finished Reading (Kindle Edition)"
       }
     ]
   },
@@ -791,7 +848,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "<b>“Stephen Witt’s deep reporting shines through every page of <i>The Thinking Machine</i>. The result is a page-turning biography of perhaps the most consequential CEO and company in the world.” —David Epstein, <i>New York Times</i> bestselling author of <i>Range</i><br /><br />Nvidia is as valuable as Apple and Microsoft. It has shaped the world as we know it. But its story is little known. This is the definitive story of the greatest technology company of our times.</b><br /><br />In June of 2024, thirty-one years after its founding in a Denny’s restaurant, Nvidia became the most valuable corporation on Earth. <i>The Thinking Machine</i> is the astonishing story of how a designer of video game equipment conquered the market for AI hardware, and in the process re-invented the computer.<br /><br />Essential to Nvidia’s meteoric success is its visionary CEO Jensen Huang, who more than a decade ago, on the basis of a few promising scientific results, bet his entire company on AI. Through unprecedented access to Huang, his friends, his investors, and his employees, Witt documents for the first time the company’s epic rise and its single-minded and ferocious leader, now one of Silicon Valley’s most influential figures.<br /><br /><i>The Thinking Machine</i> is the story of how Nvidia evolved to supplying hundred-million-dollar supercomputers. It is the story of a determined entrepreneur who defied Wall Street to push his radical vision for computing, becoming one of the wealthiest men alive. It is the story of a revolution in computer architecture, and the small group of renegade engineers who made it happen. And it’s the story of our awesome and terrifying AI future, which Huang has billed as the ‘next industrial revolution,’ as a new kind of microchip unlocks hyper-realistic avatars, autonomous robots, self-driving cars, and new movies, art, and books, generated on command.<br /><br />This is the story of the company that is inventing the future.",
+    "bookDescription": "THE DEFINITIVE STORY OF JENSEN HUANG'S RISE AT NVIDIA, WITH EXCLUSIVE ACCESS<br /><br />Winner of the FT and Schroders Business Book of the Year Award<br /><br />Named a Best Book of 2025 by The Economist<br /><br />“Framed as a biography of Jensen Huang, the only CEO Nvidia has ever had, the book is also something more interesting and revealing: a window onto the intellectual, cultural, and economic ecosystem that has led to the emergence of superpowerful AI.” —James Surowiecki, The Atlantic<br /><br />“A lively biography . . . The story of how Nvidia became the hottest investment on Wall Street and a household name is fascinating.” —Katie Notopoulos, The New York Times Book Review<br /><br />Nvidia is as valuable as Apple and Microsoft. It has shaped the world as we know it. But its story is little known. This is the definitive story of the greatest technology company of our times.<br /><br />In June of 2024, thirty-one years after its founding in a Denny’s restaurant, Nvidia became the most valuable corporation on Earth. The Thinking Machine is the astonishing story of how a designer of video game equipment conquered the market for AI hardware, and in the process re-invented the computer.<br /><br />Essential to Nvidia’s meteoric success is its visionary CEO Jensen Huang, who more than a decade ago, on the basis of a few promising scientific results, bet his entire company on AI. Through unprecedented access to Huang, his friends, his investors, and his employees, Witt documents for the first time the company’s epic rise and its single-minded and ferocious leader, now one of Silicon Valley’s most influential figures.<br /><br />The Thinking Machine is the story of how Nvidia evolved to supplying hundred-million-dollar supercomputers. It is the story of a determined entrepreneur who defied Wall Street to push his radical vision for computing, becoming one of the wealthiest men alive. It is the story of a revolution in computer architecture, and the small group of renegade engineers who made it happen. And it’s the story of our awesome and terrifying AI future, which Huang has billed as the ‘next industrial revolution,’ as a new kind of microchip unlocks hyper-realistic avatars, autonomous robots, self-driving cars, and new movies, art, and books, generated on command.<br /><br />This is the story of the company that is inventing the future.",
     "authorName": "Stephen   Witt",
     "timeline": [
       {
@@ -7096,7 +7153,7 @@
     "userAddedAt": "2026-03-27T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.3",
+    "averageRating": "4.2",
     "bookPublished": "2016-01-11",
     "numPages": "299",
     "workId": "48683561",
@@ -19420,7 +19477,7 @@
     "userAddedAt": "2025-02-18T08:00:00.000Z",
     "userShelf": "to-read",
     "userTags": [],
-    "averageRating": "3.6",
+    "averageRating": "3.7",
     "bookPublished": "1832-01-01",
     "numPages": "304",
     "workId": "21921961",
@@ -22247,7 +22304,7 @@
     "userAddedAt": "2024-09-07T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.1",
+    "averageRating": "4.0",
     "bookPublished": "2024-09-17",
     "numPages": "352",
     "workId": "144519909",
@@ -26166,7 +26223,7 @@
     "userAddedAt": "2024-07-15T07:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "4.3",
+    "averageRating": "4.4",
     "bookPublished": "2024-07-16",
     "numPages": "494",
     "workId": "197870335",
@@ -26565,7 +26622,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "The heir to the magnificent English trading company, the Noble House…the direct descendant of the first Toranaga Shogun battling to usher his country into the modern age…a beautiful young French woman forever torn between ambition and desire … Their lives intertwine in an exotic land newly open to foreigners , gai-jin, torn apart by greed, idealism, and terrorism. Their passions mingle with monarchs and diplomats, assassins, courtesans and spies. Their fates collide in James Clavell’s latest masterpiece set in nineteenth-century Japan–an unforgettable epic seething with betrayal and secrets, brutality and heroism, love and forbidden passions.…",
+    "bookDescription": "<i>\n  <br />\n</i>The heir to the magnificent English trading company, the Noble House…the direct<i> </i>descendant of the first Toranaga Shogun battling to usher his country into the modern<i> </i>age…a beautiful young French woman forever torn between ambition and desire<i>…</i>Their lives intertwine in an exotic land newly open to foreigners<i>, gai-jin,</i> torn apart by greed, idealism, and terrorism. Their passions mingle with monarchs and diplomats, assassins, courtesans and spies. Their fates collide in James Clavell’s latest masterpiece set in nineteenth-century Japan–an unforgettable epic seething with betrayal and secrets, brutality and heroism, love and forbidden passions.…<br /><i>\n  <br />\n</i>",
     "authorName": "James Clavell",
     "timeline": [
       {
@@ -31068,7 +31125,7 @@
     "userAddedAt": "2024-01-28T08:00:00.000Z",
     "userShelf": "to-read",
     "userTags": [],
-    "averageRating": "3.8",
+    "averageRating": "3.9",
     "bookPublished": "2006",
     "numPages": "356",
     "workId": "161112",
@@ -37762,7 +37819,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "All organizations are becoming service organizations. But most weren’t built to deliver services successfully end-to-end, and the human, operational and financial impacts are abundantly clear. In the digital era the stakes are even higher, given how rapidly services change. Yet default working practices (governance, planning, funding, leadership, reporting, programme and team structures) inside large organizations haven't changed. Rather than modernize just one service at a time, it's the underlying organizational conditions that need to be transformed — anything less is futile. \"The Service Organization\" is the result of years of research and consulting, as well as dozens of interviews with executives. It explores significant challenges that leaders will recognize, and turns them into solvable puzzles by providing practical advice and tools that reimagine what the organization does from the perspective of its customers — and it organizes the activity needed to deliver the best outcomes. This book is for everyone involved, from designers to technologists and from operational staff to policymakers and leaders. It includes surprisingly simple and doable, but non-obvious, steps that don’t depend on seniority or pay band and that are typically overlooked by even the most progressive professions, teams and companies. Kate Tarling sets a bold, ambitious and practical agenda for all service organizations. Her book is full of behind-the-scenes examples from the global companies, public sector bodies and non-profits that are now delivering and leading successful services. It shows how to reinvent organizations so they rely not just on ‘transforming technology’ but on putting the success of their services at the heart of how they operate.",
+    "bookDescription": "All organizations are becoming service organizations. But most weren’t built to deliver services successfully end-to-end, and the human, operational and financial impacts are abundantly clear. In the digital era the stakes are even higher, given how rapidly services change. Yet default working practices (governance, planning, funding, leadership, reporting, programme and team structures) inside large organizations haven't changed. Rather than modernize just one service at a time, it's the underlying organizational conditions that need to be transformed — anything less is futile.<br /><br />The Service Organization is the result of years of research and consulting, as well as dozens of interviews with executives. It explores significant challenges that leaders will recognize, and turns them into solvable puzzles by providing practical advice and tools that reimagine what the organization does from the perspective of its customers — and it organizes the activity needed to deliver the best outcomes. This book is for everyone involved, from designers to technologists and from operational staff to policymakers and leaders. It includes surprisingly simple and doable, but non-obvious, steps that don’t depend on seniority or pay band and that are typically overlooked by even the most progressive professions, teams and companies.<br /><br />Kate Tarling sets a bold, ambitious and practical agenda for all service organizations. Her book is full of behind-the-scenes examples from the global companies, public sector bodies and non-profits that are now delivering and leading successful services. It shows how to reinvent organizations so they rely not just on ‘transforming technology’ but on putting the success of their services at the heart of how they operate.",
     "authorName": "Kate Tarling",
     "timeline": [
       {
@@ -38029,7 +38086,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "The cultural and medical history of dementia and Alzheimer's disease by a leading psychiatrist and bioethicist who urges us to turn our focus from cure to care .<br /><br />Despite being a physician and a bioethicist, Tia Powell wasn't prepared to address the challenges she faced when her grandmother, and then her mother, were diagnosed with dementia--not to mention confronting the hard truth that her own odds aren't great. In the U.S., 10,000 baby boomers turn 65 every day; by the time a person reaches 85, their chances of having dementia approach 50 percent. And the truth is, there is no cure, and none coming soon, despite the perpetual promises by pharmaceutical companies that they are just one more expensive study away from a pill. Dr. Powell's goal is to move the conversation away from an exclusive focus on cure to a genuine appreciation of care --what we can do for those who have dementia, and how to keep life meaningful and even joyful.<br /><br />Reimagining Dementia is a moving combination of medicine and memoir, peeling back the untold history of dementia, from the story of Solomon Fuller, a black doctor whose research at the turn of the twentieth century anticipated important aspects of what we know about dementia today, to what has been gained and lost with the recent bonanza of funding for Alzheimer's at the expense of other forms of the disease. In demystifying dementia, Dr. Powell helps us understand it with clearer eyes, from the point of view of both physician and caregiver. Ultimately, she wants us all to know that dementia is not only about loss--it's also about the preservation of dignity and hope.",
+    "bookDescription": "<b>\n  <b>The cultural and medical history of dementia and Alzheimer's disease by a leading psychiatrist and bioethicist who urges us to turn our focus from </b>\n  <b>\n    <i>cure</i>\n  </b>\n  <b> to </b>\n  <b>\n    <i>care</i>\n  </b>\n  <b>.</b>\n</b><br /><br />Despite being a physician and a bioethicist, Tia Powell wasn't prepared to address the challenges she faced when her grandmother, and then her mother, were diagnosed with dementia--not to mention confronting the hard truth that her own odds aren't great. In the U.S., 10,000 baby boomers turn 65 every day; by the time a person reaches 85, their chances of having dementia approach 50 percent. And the truth is, there is no cure, and none coming soon, despite the perpetual promises by pharmaceutical companies that they are just one more expensive study away from a pill. Dr. Powell's goal is to move the conversation away from an exclusive focus on <i>cure</i> to a genuine appreciation of <i>care</i>--what we can do for those who have dementia, and how to keep life meaningful and even joyful.<br /> <br /><i>Reimagining Dementia</i> is a moving combination of medicine and memoir, peeling back the untold history of dementia, from the story of Solomon Fuller, a black doctor whose research at the turn of the twentieth century anticipated important aspects of what we know about dementia today, to what has been gained and lost with the recent bonanza of funding for Alzheimer's at the expense of other forms of the disease. In demystifying dementia, Dr. Powell helps us understand it with clearer eyes, from the point of view of both physician and caregiver. Ultimately, she wants us all to know that dementia is not only about loss--it's also about the preservation of dignity and hope.",
     "authorName": "Tia Powell",
     "timeline": [
       {
@@ -44191,7 +44248,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "The magnificent, unrivaled history of codes and ciphers—how they're made, how they're broken, and the many and fascinating roles they've played since the dawn of civilization in war, business, diplomacy, and espionage—updated with a new chapter on computer cryptography and the Ultra secret.<br /><br />Man has created codes to keep secrets and has broken codes to learn those secrets since the time of the Pharaohs. For 4,000 years, fierce battles have been waged between codemakers and codebreakers, and the story of these battles is civilization's secret history, the hidden account of how wars were won and lost, diplomatic intrigues foiled, business secrets stolen, governments ruined, computers hacked. From the XYZ Affair to the Dreyfus Affair, from the Gallic War to the Persian Gulf, from Druidic runes and the kaballah to outer space, from the Zimmermann telegram to Enigma to the Manhattan Project, codebreaking has shaped the course of human events to an extent beyond any easy reckoning. Once a government monopoly, cryptology today touches everybody. It secures the Internet, keeps e-mail private, maintains the integrity of cash machine transactions, and scrambles TV signals on unpaid-for channels. David Kahn's The Codebreakers takes the measure of what codes and codebreaking have meant in human history in a single comprehensive account, astonishing in its scope and enthralling in its execution. Hailed upon first publication as a book likely to become the definitive work of its kind, The Codebreakers has more than lived up to that it remains unsurpassed. With a brilliant new chapter that makes use of previously classified documents to bring the book thoroughly up to date, and to explore the myriad ways computer codes and their hackers are changing all of our lives, The Codebreakers is the skeleton key to a thousand thrilling true stories of intrigue, mystery, and adventure. It is a masterpiece of the historian's art.",
+    "bookDescription": "<b>The magnificent, unrivaled history of codes and ciphers—how they're made, how they're broken, and the many and fascinating roles they've played since the dawn of civilization in war, business, diplomacy, and espionage—updated with a new chapter on computer cryptography and the Ultra secret.</b><br /><br />Man has created codes to keep secrets and has broken codes to learn those secrets since the time of the Pharaohs. For 4,000 years, fierce battles have been waged between codemakers and codebreakers, and the story of these battles is civilization's secret history, the hidden account of how wars were won and lost, diplomatic intrigues foiled, business secrets stolen, governments ruined, computers hacked. From the XYZ Affair to the Dreyfus Affair, from the Gallic War to the Persian Gulf, from Druidic runes and the kaballah to outer space, from the Zimmermann telegram to Enigma to the Manhattan Project, codebreaking has shaped the course of human events to an extent beyond any easy reckoning. Once a government monopoly, cryptology today touches everybody. It secures the Internet, keeps e-mail private, maintains the integrity of cash machine transactions, and scrambles TV signals on unpaid-for channels. David Kahn's <i>The Codebreakers</i> takes the measure of what codes and codebreaking have meant in human history in a single comprehensive account, astonishing in its scope and enthralling in its execution. Hailed upon first publication as a book likely to become the definitive work of its kind, <i>The Codebreakers</i> has more than lived up to that it remains unsurpassed. With a brilliant new chapter that makes use of previously classified documents to bring the book thoroughly up to date, and to explore the myriad ways computer codes and their hackers are changing all of our lives, <i>The Codebreakers</i> is the skeleton key to a thousand thrilling true stories of intrigue, mystery, and adventure. It is a masterpiece of the historian's art.",
     "authorName": "David Kahn",
     "timeline": [
       {
@@ -45468,7 +45525,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "Few countries can boast as compelling a history as Ireland. This volume captures all the varied legacies of the Emerald Isle, from the earliest prehistoric communities and the first Christian settlements, through centuries of turbulent change and creativity, right up to the present day. Written by a team of scholars--all of whom are native to Ireland--this book offers the most authoritative account of Irish history yet published for the general reader. Emphasizing the paradoxes and ambiguities of Irish history, this book presents a more realistic picture than other histories. It explores, for example, the reasons behind the intense regional variations in agriculture, prosperity, and political affiliation in so small a land, and shows why Victorian norms prevail in certain areas of twentieth-century life. It also examines more familiar themes--such as the recurrent religious strife and the shaping of new political entities--and offers a special section on the interaction between Irish history and its rich literary tradition. Wide-ranging and highly readable, this vivid view of Ireland will entertain and inform anyone interested in this fascinating and colorful island nation.",
+    "bookDescription": "Few countries can boast as compelling a history as Ireland. This volume captures all the varied legacies of the Emerald Isle, from the earliest prehistoric communities and the first Christian settlements, through centuries of turbulent change and creativity, right up to the present day. Written by a team of scholars--all of whom are native to Ireland--this book offers the most authoritative account of Irish history yet published for the general reader.<br /><br />Emphasizing the paradoxes and ambiguities of Irish history, this book presents a more realistic picture than other histories. It explores, for example, the reasons behind the intense regional variations in agriculture, prosperity, and political affiliation in so small a land, and shows why Victorian norms prevail in certain areas of twentieth-century life. It also examines more familiar themes--such as the recurrent religious strife and the shaping of new political entities--and offers a special section on the interaction between Irish history and its rich literary tradition. Wide-ranging and highly readable, this vivid view of Ireland will entertain and inform anyone interested in this fascinating and colorful island nation.",
     "authorName": "R.F. Foster",
     "timeline": [
       {
@@ -50865,7 +50922,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "This book is unique in the detailed, self-contained, and comprehensive treatment that it gives to the ideas and formulas that are used and tested in modern cosmological research. It divides into two parts, each of which provides enough material for a one-semester graduate course. The first part deals chiefly with the isotropic and homogeneous average universe; the second part concentrates on the departures from the average universe. Throughout the book the author presents detailed analytic calculations of cosmological phenomena, rather than just report results obtained elsewhere by numerical computation. The book is up to date, and gives detailed accounts of topics such as recombination, microwave background polarization, leptogenesis, gravitational lensing, structure formation, and multifield inflation, that are usually treated superficially if at all in treatises on cosmology. Copious references to current research literature are supplied. Appendices include a brief<br />introduction to general relativity, and a detailed derivation of the Boltzmann equation for photons and neutrinos used in calculations of cosmological evolution. Also provided is an assortment of problems.",
+    "bookDescription": "This book is unique in the detailed, self-contained, and comprehensive treatment that it gives to the ideas and formulas that are used and tested in modern cosmological research. It divides into two parts, each of which provides enough material for a one-semester graduate course. The first part deals chiefly with the isotropic and homogeneous average universe; the second part concentrates on the departures from the average universe. Throughout the book the author presents detailed analytic calculations of cosmological phenomena, rather than just report results obtained elsewhere by numerical computation. The book is up to date, and gives detailed accounts of topics such as recombination, microwave background polarization, leptogenesis, gravitational lensing, structure formation, and multifield inflation, that are usually treated superficially if at all in treatises on cosmology. Copious references to current research literature are supplied. Appendices include a brief introduction to general relativity, and a detailed derivation of the Boltzmann equation for photons and neutrinos used in calculations of cosmological evolution. Also provided is an assortment of problems.",
     "authorName": "Steven Weinberg",
     "timeline": [
       {
@@ -51792,7 +51849,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "Cut through the doom and confusion around the food we produce and eat - this shows the way forward for both people and planet .<br /><br /><br /><br />Enough is a practical explanation of the Planetary Health Diet's research, allowing everyone to understand the science and to adopt its recommendations in our daily lives. The PHD specifies the food groups we should be eating. But what does a diet composed of, for example, 30% carbohydrates really look like? Which carbs, exactly? The diet is largely plant-based but does encompass meat and fish - but how many servings? It also explains what the nine 'planetary boundaries' are, that our food production systems must not exceed - from the quantities of nitrogen and phosphorus in the ecosystem to freshwater use.<br /><br /><br /><br />We produce and eat unhealthy food, killing ourselves and the planet in the process. Food production systems are the single biggest cause of environmental change to the planet. And the food we are producing is killing us - more than a quarter of the world's population is overweight or obese, and deaths from stroke, heart attack, cancer, diabetes etc are at epidemic levels. It's easy to feel helpless.<br /><br /><br /><br /><br />In 2019 a seminal piece of research was published which, for the first time, made clear recommendations for a way to produce food and to eat that would save both the planet's resources and our own health. The Planetary Health Diet was the culmination of years of research by 37 eminent scientists of various backgrounds into this question - can we provide a growing population with a healthy diet from sustainable food systems? The answer is yes.<br /><br /><br /><br /><br />As a scientist and journalist Dr Cassandra Coburn is brilliantly placed to provide this clear, ultimately hopeful and hugely important roadmap for own future health, and that of the planet.",
+    "bookDescription": "<b>Cut through the doom and confusion around the food we produce and eat - this shows the way forward for both people and planet</b>.<br /><br /><br /><br />Enough is a practical explanation of the Planetary Health Diet's research, allowing everyone to understand the science and to adopt its recommendations in our daily lives. The PHD specifies the food groups we should be eating. But what does a diet composed of, for example, 30% carbohydrates really look like? Which carbs, exactly? The diet is largely plant-based but does encompass meat and fish - but how many servings? It also explains what the nine 'planetary boundaries' are, that our food production systems must not exceed - from the quantities of nitrogen and phosphorus in the ecosystem to freshwater use.<br /><br /><br /><br />We produce and eat unhealthy food, killing ourselves and the planet in the process. Food production systems are the single biggest cause of environmental change to the planet. And the food we are producing is killing us - more than a quarter of the world's population is overweight or obese, and deaths from stroke, heart attack, cancer, diabetes etc are at epidemic levels. It's easy to feel helpless.<br /><br /><br /><br /><br />In 2019 a seminal piece of research was published which, for the first time, made clear recommendations for a way to produce food and to eat that would save both the planet's resources and our own health. The Planetary Health Diet was the culmination of years of research by 37 eminent scientists of various backgrounds into this question - can we provide a growing population with a healthy diet from sustainable food systems? The answer is yes.<br /><br /><br /><br /><br />As a scientist and journalist Dr Cassandra Coburn is brilliantly placed to provide this clear, ultimately hopeful and hugely important roadmap for own future health, and that of the planet.<br /><br />",
     "authorName": "Cassandra Coburn",
     "timeline": [
       {
