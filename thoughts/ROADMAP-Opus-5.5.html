@@ -28,7 +28,7 @@
       body {
         margin: 0;
         font:
-          15px/1.5 -apple-system,
+          15.5px/1.6 -apple-system,
           BlinkMacSystemFont,
           "Segoe UI",
           Helvetica,
@@ -38,27 +38,27 @@
         background: var(--bg);
       }
       main {
-        max-width: 1220px;
+        max-width: 1100px;
         margin: 0 auto;
         padding: 24px 28px 80px;
       }
       h1 {
         font-size: 28px;
-        margin: 0 0 4px;
+        margin: 0 0 2px;
       }
       h2 {
-        font-size: 21px;
-        margin: 40px 0 10px;
-        padding-top: 14px;
-        border-top: 1px solid var(--line);
+        font-size: 22px;
+        margin: 48px 0 10px;
+        padding-top: 16px;
+        border-top: 2px solid var(--line);
       }
       h3 {
-        font-size: 16px;
-        margin: 20px 0 6px;
+        font-size: 17px;
+        margin: 22px 0 6px;
       }
       p,
       li {
-        max-width: 980px;
+        max-width: 920px;
       }
       code {
         font:
@@ -72,13 +72,99 @@
       }
       .sub {
         color: var(--muted);
-        margin: 0 0 18px;
+        margin: 0 0 16px;
+      }
+      nav {
+        margin: 8px 0 0;
       }
       nav a {
         color: var(--blue);
-        margin-right: 12px;
+        margin-right: 14px;
         text-decoration: none;
+        font-size: 14px;
+      }
+      .part {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin: 48px 0 -36px;
+      }
+      .goal {
+        background: var(--card);
+        border-left: 5px solid var(--blue);
+        border-radius: 4px;
+        padding: 12px 18px;
+        margin: 14px 0;
+        font-size: 16.5px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .step {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-top: 5px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
         font-size: 13.5px;
+        line-height: 1.45;
+        display: flex;
+        flex-direction: column;
+      }
+      .step b.n {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .step h4 {
+        margin: 2px 0 6px;
+        font-size: 15px;
+      }
+      .step .ready {
+        margin-top: auto;
+      }
+      .s0 {
+        border-top-color: var(--red);
+      }
+      .s1 {
+        border-top-color: var(--blue);
+      }
+      .s2 {
+        border-top-color: var(--violet);
+      }
+      .s3 {
+        border-top-color: var(--amber);
+      }
+      .s4 {
+        border-top-color: var(--green);
+      }
+      .ready {
+        background: var(--grey-bg);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 13.5px;
+        margin-top: 10px;
+      }
+      .ready b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .callout {
+        background: var(--card);
+        border-left: 4px solid var(--amber);
+        padding: 10px 16px;
+        border-radius: 4px;
+        margin: 12px 0;
+      }
+      .decided {
+        border-left-color: var(--green);
       }
       .kpis {
         display: grid;
@@ -99,22 +185,15 @@
       .kpi span {
         color: var(--muted);
         font-size: 13px;
-      }
-      .callout {
-        background: var(--card);
-        border-left: 4px solid var(--blue);
-        padding: 10px 16px;
-        border-radius: 4px;
-        margin: 12px 0;
-      }
-      .callout.warn {
-        border-left-color: var(--amber);
+        line-height: 1.45;
+        display: block;
       }
       table {
         border-collapse: collapse;
         width: 100%;
         background: var(--card);
         font-size: 13.5px;
+        line-height: 1.45;
         margin: 10px 0;
       }
       th,
@@ -172,424 +251,158 @@
       .phase {
         background: var(--card);
         border: 1px solid var(--line);
+        border-left-width: 6px;
         border-radius: 8px;
-        padding: 12px 16px;
-        margin: 14px 0;
+        padding: 14px 18px;
+        margin: 18px 0;
       }
       .phase h3 {
         margin-top: 0;
       }
+      .phase .lead {
+        font-size: 15.5px;
+        margin: 0 0 10px;
+      }
       .phase .grid {
         display: grid;
-        grid-template-columns: 1.4fr 1fr;
-        gap: 18px;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 22px;
       }
       .phase h5 {
-        margin: 6px 0 4px;
+        margin: 8px 0 4px;
         font-size: 12px;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
         color: var(--muted);
       }
       .phase ol,
       .phase ul {
         margin: 0;
         padding-left: 20px;
-        font-size: 14px;
+        font-size: 14.5px;
+        line-height: 1.5;
       }
       .phase li {
-        margin-bottom: 4px;
+        margin-bottom: 7px;
       }
       .p0 {
-        border-left: 5px solid var(--red);
+        border-left-color: var(--red);
       }
       .p1 {
-        border-left: 5px solid var(--blue);
+        border-left-color: var(--blue);
       }
       .p2 {
-        border-left: 5px solid var(--violet);
+        border-left-color: var(--violet);
       }
       .p3 {
-        border-left: 5px solid var(--amber);
+        border-left-color: var(--amber);
       }
       .p4 {
-        border-left: 5px solid var(--green);
+        border-left-color: var(--green);
       }
       .src {
-        font-size: 12px;
+        font-size: 12.5px;
         color: var(--muted);
-      }
-      .exit {
-        background: var(--grey-bg);
-        border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 13.5px;
-        margin-top: 8px;
       }
     </style>
   </head>
   <body>
     <main>
       <h1>ROADMAP-Opus-5.5.html</h1>
-      <p class="sub"><b>Roadmap: one Effect-idiomatic scraper</b></p>
       <p class="sub">
-        Consolidates the two reviews of 2026-12-06,
-        <code>thoughts/scrape-fx-analysis-opus-5.5.html</code> (Opus) and
-        <code>thoughts/scrape-fx-analysis-sol-6.2.html</code> (Sol), refreshes
-        the evidence to 2026-12-09, and sets a high-level order of work. It is a
-        plan, not a set of tickets: each item becomes a ticket through the usual
-        process. Written by Claude Opus 5.5 on <code>main</code> at
-        <code>76c80e0</code>.
+        <b>Roadmap: one Effect-idiomatic scraper.</b> Revision 2, 2026-12-09:
+        Sol's corrections applied, retire-early decided, summary first and
+        details after. Built on both reviews
+        (<code>scrape-fx-analysis-opus-5.5.html</code>,
+        <code>scrape-fx-analysis-sol-6.2.html</code>) and on
+        <code>ROADMAP-Sol-6.2.html</code>. Written by Claude Opus 5.5.
       </p>
       <nav>
-        <a href="#goal">Goal</a><a href="#evidence">Evidence</a
-        ><a href="#findings">Merged findings</a
-        ><a href="#order">Objectives &amp; order</a><a href="#target">Target</a
-        ><a href="#phases">Phases</a><a href="#decisions">Decisions</a
-        ><a href="#risks">Risks</a>
+        <a href="#glance">At a glance</a><a href="#why">Why this order</a
+        ><a href="#phases">Phase details</a><a href="#target">Target</a
+        ><a href="#evidence">Evidence</a><a href="#findings">Findings</a
+        ><a href="#decisions">Decisions</a><a href="#risks">Risks</a
+        ><a href="#changes">Changes in rev. 2</a>
       </nav>
 
       <!-- ============================================================ -->
-      <h2 id="goal">1. Goal</h2>
-      <div class="callout">
-        <p>
-          <b
-            >One scraper, written in idiomatic Effect, that owns everything it
-            needs: sign-in, session, fetching, parsing, checks, output,
-            publishing and monitoring.</b
-          >
-          Nothing imported or copied from another implementation, no second
-          scraper needed to trust it, one toolchain and one CI at the repo root.
-        </p>
-        <p>
-          Today's <code>apps/scrape-fx</code> is the base. It already produces
-          the same output as <code>apps/scrape</code> and survives the WAF
-          better. It ends up as <code>apps/scrape</code>.
-        </p>
+      <div class="part">Part 1 · The plan</div>
+      <h2 id="glance">At a glance</h2>
+      <div class="goal">
+        <b>Make scrape-fx the only scraper.</b> It owns its sign-in and its
+        tests, reports every run well enough that no second scraper is needed to
+        trust it, replaces <code>apps/scrape</code> under that name, and then
+        becomes idiomatic Effect, one small change at a time.
       </div>
 
-      <!-- ============================================================ -->
-      <h2 id="evidence">2. Evidence, refreshed to 2026-12-09</h2>
-      <div class="kpis">
-        <div class="kpi">
-          <b>55 / 56</b
-          ><span
-            >scrape-fx runs that ended passed (Dec 5 to Dec 9). The one failure:
-            a book page that returned 200 but was neither signed in nor out. One
-            more run was stopped by a container restart.</span
-          >
+      <div class="steps">
+        <div class="step s0">
+          <b class="n">P0 · any time</b>
+          <h4>Quick fixes</h4>
+          <div class="body">
+            Two bugs in the code that survives, plus keeping the body of a
+            rejected page.
+          </div>
+          <div class="ready">
+            <b>Ready when</b>each has a test; one real rejected page has been
+            kept.
+          </div>
         </div>
-        <div class="kpi">
-          <b>47 / 56</b
-          ><span
-            >old-app runs that passed (logs since Dec 5 07:00 UTC). Of the 9
-            failures, 8 were while reading the session (6 “home page unknown”, 2
-            <code>goto</code> timeouts) and 1 was the same unknown book
-            page.</span
-          >
+        <div class="step s1">
+          <b class="n">P1</b>
+          <h4>Own sign-in and tests</h4>
+          <div class="body">
+            Portable <code>auth.json</code> signed in on the Mac, a session
+            adapter written in Effect, and a frozen test baseline instead of
+            running the old app.
+          </div>
+          <div class="ready">
+            <b>Ready when</b>scrape-fx signs in, runs and passes CI with nothing
+            from <code>apps/scrape</code>.
+          </div>
         </div>
-        <div class="kpi">
-          <b>63 pauses</b
-          ><span
-            >in 33 scrape-fx runs: 60 after a WAF challenge, 3 after a failed
-            session check. Every one recovered. The old app restarts the pass
-            instead, and its restarts are where it fails.</span
-          >
+        <div class="step s2">
+          <b class="n">P2</b>
+          <h4>See every failure on one scraper</h4>
+          <div class="body">
+            A record per run, separate outcomes for validate, write and publish,
+            drift checks, a health view, and a stale-data alarm.
+          </div>
+          <div class="ready">
+            <b>Ready when</b>with Compare off, the latest run's state and its
+            freshness are clear.
+          </div>
         </div>
-        <div class="kpi">
-          <b>66 / 106</b
-          ><span
-            ><code>compare.log</code> entries say <code>same</code>; 39 differ,
-            1 has a file missing. The diffs sampled by both reviews were
-            upstream changes between runs an hour apart; not all have been
-            attributed.</span
-          >
+        <div class="step s3">
+          <b class="n">P3</b>
+          <h4>Retire and consolidate</h4>
+          <div class="body">
+            Switch to one writer and keep a rollback window. Delete the old app,
+            rename scrape-fx to <code>apps/scrape</code>, and move the toolchain
+            and CI to the root.
+          </div>
+          <div class="ready">
+            <b>Ready when</b>one deployment and one CI, checked from a clean
+            checkout.
+          </div>
+        </div>
+        <div class="step s4">
+          <b class="n">P4</b>
+          <h4>Idiomatic Effect</h4>
+          <div class="body">
+            Typed errors, then the request policy and its gate, then Schema; an
+            HTTP client and the cron design are optional.
+          </div>
+          <div class="ready">
+            <b>Ready when</b>there's no Zod, no <code>throw</code> and no
+            Promise code outside the browser and S3 adapters.
+          </div>
         </div>
       </div>
-      <p>
-        Also: replaying the saved real-world capture (1,461 books) produced
-        byte-identical JSON and passed CUE, and scrape-fx's <code>ci</code>
-        passed 101 tests (Sol, Dec 6). scrape-fx has published to S3 since #95.
-      </p>
-      <div class="callout warn">
-        <b>What the evidence supports, and what it doesn't.</b> Four days show
-        that scrape-fx's
-        <i>fetching, session handling and orchestration</i> match or beat the
-        old app. They cannot show that its <i>parsers</i> are right, because the
-        parsers are the same code in both apps: a Goodreads layout change would
-        break both the same way and <code>compare.log</code> would still say
-        <code>same</code>. So the second scraper is now worth little as a check,
-        except during the one future step that rewrites the parsers (Schema,
-        P4).
-      </div>
-
-      <!-- ============================================================ -->
-      <h2 id="findings">3. Merged findings</h2>
-      <p>
-        <span class="tag t-both">both</span> both reviews found it ·
-        <span class="tag t-opus">Opus</span> /
-        <span class="tag t-sol">Sol</span> only one did ·
-        <span class="tag t-new">new</span> found today ·
-        <span class="tag t-bug">bug</span> wrong behaviour today
-      </p>
-      <table>
-        <tr>
-          <th style="width: 30%">Finding</th>
-          <th>Detail</th>
-          <th style="width: 9%">Source</th>
-          <th style="width: 8%">Phase</th>
-        </tr>
-        <tr>
-          <td colspan="4">
-            <b>Coupling to <code>apps/scrape</code></b>
-          </td>
-        </tr>
-        <tr>
-          <td>Sign-in exists only in the old app</td>
-          <td>
-            Root <code>bun run login</code> →
-            <code>apps/scrape/src/login.ts</code>; the Docker
-            <code>login</code> desktop runs on the old image.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P1</td>
-        </tr>
-        <tr>
-          <td>scrape-fx's profile is a manual copy</td>
-          <td>
-            <code>just docker-fx-profile</code> rsyncs the profile and refuses
-            while scrape-fx runs. A new sign-in doesn't reach the copy, and the
-            two copies' cookies drift apart.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P1</td>
-        </tr>
-        <tr>
-          <td>Tests run the old app's code</td>
-          <td>
-            <code>src/testing/old-app.ts</code> imports old modules by path.
-            <code>unit-fx.yml</code> installs root dependencies and triggers on
-            <code>apps/scrape/src/**</code>.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P1</td>
-        </tr>
-        <tr>
-          <td>~1,860 copied lines</td>
-          <td>
-            <code>domain/</code> + <code>saved-session.ts</code>;
-            <code>goodreads.ts</code> differs by 0 lines after formatting. 20
-            fixtures are byte-identical copies.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P3/P4</td>
-        </tr>
-        <tr>
-          <td>Old formats and build leftovers</td>
-          <td>
-            Saved-page names, a reference run made by the old app, the GUI base
-            image in scrape-fx's Dockerfile, 56 “old app” mentions in comments.
-          </td>
-          <td><span class="tag t-opus">Opus</span></td>
-          <td>P3</td>
-        </tr>
-        <tr>
-          <td colspan="4"><b>Effect idiom</b></td>
-        </tr>
-        <tr>
-          <td>Browser work runs outside Effect's scope</td>
-          <td>
-            Copied Promise code; <code>Date.now</code> polling; it ignores the
-            abort signal, so a stop waits for Chromium; tests replace the whole
-            reader.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P1</td>
-        </tr>
-        <tr>
-          <td>One error type with string modes</td>
-          <td>
-            <code>ScrapeError{step, mode}</code>; decisions by
-            <code>Set&lt;string&gt;</code>; a synthetic
-            <code>paused</code> error; a catch-all turns bugs into ordinary
-            failures.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P4</td>
-        </tr>
-        <tr>
-          <td>Zod + thrown exceptions in the domain</td>
-          <td>
-            Bridged by <code>Effect.try</code>. Sol's advice, which I adopt: use
-            Schema at the seams where unknown data comes in (book JSON first);
-            keep DOM extraction and cross-record checks as plain functions; keep
-            CUE as the independent check.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P4</td>
-        </tr>
-        <tr>
-          <td>Pause gate built by hand</td>
-          <td>
-            <code>Ref&lt;Deferred&gt;</code> + a <code>Ref</code> holding a
-            time. <code>Latch</code> (in 4.2) fits.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P4</td>
-        </tr>
-        <tr>
-          <td>Raw <code>fetch</code></td>
-          <td>
-            Sol: the adapter already handles abort, so
-            <code>HttpClient</code> would tidy up, not fix anything. Optional.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P4</td>
-        </tr>
-        <tr>
-          <td>Cron launches a child process</td>
-          <td>
-            Inherited design; process isolation has value. A decision, not a
-            defect.
-          </td>
-          <td><span class="tag t-both">both</span></td>
-          <td>P4</td>
-        </tr>
-        <tr>
-          <td colspan="4"><b>Behaviour</b></td>
-        </tr>
-        <tr>
-          <td>
-            <code>-c</code>/<code>--rate</code> always beat the environment
-          </td>
-          <td>
-            The flags' defaults are written back as primary config, so
-            <code>SCRAPE_CONCURRENCY</code>/<code>SCRAPE_RATE</code> never take
-            effect through the CLI (<code>main.ts</code> <code>withFlags</code>;
-            confirmed by reading).
-          </td>
-          <td>
-            <span class="tag t-sol">Sol</span>
-            <span class="tag t-bug">bug</span>
-          </td>
-          <td>P0</td>
-        </tr>
-        <tr>
-          <td>A Retry-After over 60 s is dropped</td>
-          <td>
-            It becomes <code>throttled</code> → an 80 s pause, which can end
-            before the wait the server asked for.
-          </td>
-          <td>
-            <span class="tag t-sol">Sol</span>
-            <span class="tag t-bug">bug</span>
-          </td>
-          <td>P0</td>
-        </tr>
-        <tr>
-          <td>The pause bound is checked only before the sleep</td>
-          <td>
-            The session check and the remaining work can run past the next fire
-            time. A request also holds its permit through backoff and pauses.
-          </td>
-          <td><span class="tag t-sol">Sol</span></td>
-          <td>P4</td>
-        </tr>
-        <tr>
-          <td>An unknown 200 page fails the run, and its body is lost</td>
-          <td>
-            Both apps failed once this way (fx Dec 9 09:17 UTC on a book page;
-            the old app on another). It isn't retried or paused for, and neither
-            app kept the page to diagnose. The old app saves
-            <code>rejected-*</code> only into a pages directory it deletes at
-            the end of the run.
-          </td>
-          <td><span class="tag t-new">new</span></td>
-          <td>P0</td>
-        </tr>
-      </table>
-      <p class="src">
-        Reconciled: Sol counted scheduled starts (15/20 vs 19/20, to Dec 6) and
-        I counted logs that ended (21/26 vs 21/21); the Dec 9 numbers above
-        replace both. Sol's “FX already runs independently of the old scraper
-        code” holds for production code only; both reviews agree on the sign-in
-        and test coupling.
-      </p>
-
-      <!-- ============================================================ -->
-      <h2 id="order">4. The four objectives, checked, and their order</h2>
-      <table>
-        <tr>
-          <th>#</th>
-          <th>Objective (as proposed)</th>
-          <th>Assessment</th>
-        </tr>
-        <tr>
-          <td>1</td>
-          <td>
-            <b>Independence</b>, with a better auth system for scrape-fx (the
-            backlog's <code>auth-storage-state</code>)
-          </td>
-          <td>
-            <b>Agree: first.</b> It is the only coupling that blocks retirement
-            at runtime, and it removes the profile copy that silently goes
-            stale. The Playwright APIs exist in the installed 1.65.1 (<code
-              >context.storageState({ path, indexedDB })</code
-            >, <code>context.setStorageState</code>; checked in
-            <code>playwright-core/types</code>). Whether Goodreads accepts a
-            session moved from a Mac to Linux Docker, and for how long, is
-            <b>unverified</b>, so it starts with a spike. Rewriting the session
-            reader in Effect belongs here too: the copied
-            <code>saved-session.ts</code> gets replaced anyway. Replacing the
-            old-app test oracle with golden files also belongs here.
-          </td>
-        </tr>
-        <tr>
-          <td>2</td>
-          <td>
-            <b>Continuous monitoring and validation</b>, moving from
-            <code>compare.log</code> to Effect-based observability of each run
-          </td>
-          <td>
-            <b>Agree: second, and a gate for retirement.</b> After retirement
-            there is one publisher and no second opinion, so each run must
-            explain itself: a run report built from the metrics and spans
-            scrape-fx already records, drift checks against the previous output,
-            and the rejected page kept on failure. The 48 h freshness check in
-            the mirror workflow is the outside alarm.
-          </td>
-        </tr>
-        <tr>
-          <td>3</td>
-          <td><b>Idiomatic Effect</b> everywhere it makes sense</td>
-          <td>
-            <b>Agree on the content; I propose a later position.</b> The session
-            part moves into phase 1. The rest (typed errors, policy and gate,
-            Schema, cron) is easier and safer on a single app in its final
-            layout, checked by golden replay and run reports.
-          </td>
-        </tr>
-        <tr>
-          <td>4</td>
-          <td>
-            <b>Remove <code>apps/scrape</code></b
-            >, rename scrape-fx to scrape, move CI, tooling and skills to the
-            root
-          </td>
-          <td>
-            <b>Proposed: before the bulk of objective 3, not after</b> (decision
-            D1). Removal gates on 1 and 2, not on 3. Doing it earlier stops the
-            double Goodreads traffic and two images, and avoids redoing the
-            tooling move after the refactor. The cost: no live second scraper
-            during the parser rewrite. Golden replay covers that on 1,461 real
-            books' pages, and a short shadow run could cover the rest.
-          </td>
-        </tr>
-      </table>
 
       <div class="diagram">
         <svg
-          viewBox="0 0 1180 360"
+          viewBox="0 0 1180 330"
           xmlns="http://www.w3.org/2000/svg"
           font-family="-apple-system, Helvetica, Arial, sans-serif"
           font-size="12"
@@ -607,13 +420,9 @@
               <path d="M0,0 L10,5 L0,10 z" fill="#5b6475" />
             </marker>
           </defs>
-          <text x="20" y="22" font-weight="700" fill="#5b6475">
-            PROPOSED ORDER
-          </text>
-
           <rect
             x="20"
-            y="36"
+            y="20"
             width="250"
             height="210"
             rx="8"
@@ -621,66 +430,65 @@
             stroke="#2c5fb3"
             stroke-width="1.5"
           />
-          <text x="32" y="58" font-weight="700" font-size="13">
-            P1 · Independence
+          <text x="32" y="42" font-weight="700" font-size="13">
+            P1 · Own sign-in and tests
           </text>
-          <text x="32" y="80">1.1 spike: auth.json Mac → Docker</text>
-          <text x="32" y="98">1.2 fx login command (headed)</text>
-          <text x="32" y="116">1.3 Session in Effect (scoped)</text>
-          <text x="32" y="134">1.4 Docker on auth.json;</text>
-          <text x="44" y="150">no profile copy</text>
-          <text x="32" y="168">1.5 golden baseline replaces</text>
-          <text x="44" y="184">old-app.ts; CI stands alone</text>
-          <text x="32" y="226" fill="#2c5fb3">exit: no apps/scrape in fx</text>
-          <text x="32" y="240" fill="#2c5fb3">runtime, tests or CI</text>
+          <text x="32" y="64">1.1 spike: auth.json Mac → Docker</text>
+          <text x="32" y="82">1.2 fx login command (headed)</text>
+          <text x="32" y="100">1.3 Session in Effect (scoped)</text>
+          <text x="32" y="118">1.4 Docker on auth.json</text>
+          <text x="32" y="136">1.5 frozen baseline replaces</text>
+          <text x="44" y="152">old-app.ts; CI stands alone</text>
+          <text x="32" y="196" fill="#2c5fb3">Compare keeps running:</text>
+          <text x="32" y="212" fill="#2c5fb3">it watches the auth change</text>
           <line
             x1="270"
-            y1="140"
+            y1="125"
             x2="298"
-            y2="140"
+            y2="125"
             stroke="#5b6475"
             marker-end="url(#m)"
           />
 
           <rect
             x="300"
-            y="36"
-            width="230"
+            y="20"
+            width="240"
             height="210"
             rx="8"
             fill="#f1eafa"
             stroke="#6b3fa0"
             stroke-width="1.5"
           />
-          <text x="312" y="58" font-weight="700" font-size="13">
-            P2 · Standalone monitoring
+          <text x="312" y="42" font-weight="700" font-size="13">
+            P2 · See every failure
           </text>
-          <text x="312" y="80">2.1 run report (JSON) from</text>
-          <text x="324" y="96">metrics/spans, last 100</text>
-          <text x="312" y="114">2.2 drift vs previous output</text>
-          <text x="312" y="132">2.3 rejected page kept (or P0)</text>
-          <text x="312" y="150">2.4 outside alarm: mirror</text>
-          <text x="324" y="166">freshness, maybe tighter</text>
-          <text x="312" y="226" fill="#6b3fa0">exit: reports explain what</text>
-          <text x="312" y="240" fill="#6b3fa0">compare.log showed</text>
+          <text x="312" y="64">2.1 run record per run</text>
+          <text x="312" y="82">2.2 validate / write / publish</text>
+          <text x="324" y="98">each its own outcome</text>
+          <text x="312" y="116">2.3 drift vs previous output</text>
+          <text x="312" y="134">2.4 health view (one command)</text>
+          <text x="312" y="152">2.5 stale-data alarm</text>
+          <text x="312" y="196" fill="#6b3fa0">records explain every</text>
+          <text x="312" y="212" fill="#6b3fa0">compare.log entry</text>
           <line
-            x1="530"
-            y1="140"
-            x2="558"
-            y2="140"
+            x1="540"
+            y1="125"
+            x2="568"
+            y2="125"
             stroke="#5b6475"
             marker-end="url(#m)"
           />
 
           <polygon
-            points="610,90 660,140 610,190 560,140"
+            points="615,75 665,125 615,175 565,125"
             fill="#fff"
             stroke="#c0392b"
             stroke-width="2"
           />
           <text
-            x="610"
-            y="136"
+            x="615"
+            y="121"
             text-anchor="middle"
             font-weight="700"
             fill="#c0392b"
@@ -688,8 +496,8 @@
             retire
           </text>
           <text
-            x="610"
-            y="151"
+            x="615"
+            y="136"
             text-anchor="middle"
             font-weight="700"
             fill="#c0392b"
@@ -697,17 +505,17 @@
             gate
           </text>
           <line
-            x1="660"
-            y1="140"
-            x2="688"
-            y2="140"
+            x1="665"
+            y1="125"
+            x2="693"
+            y2="125"
             stroke="#5b6475"
             marker-end="url(#m)"
           />
 
           <rect
-            x="690"
-            y="36"
+            x="695"
+            y="20"
             width="220"
             height="210"
             rx="8"
@@ -715,89 +523,526 @@
             stroke="#b26b00"
             stroke-width="1.5"
           />
-          <text x="702" y="58" font-weight="700" font-size="13">
+          <text x="707" y="42" font-weight="700" font-size="13">
             P3 · Retire &amp; consolidate
           </text>
-          <text x="702" y="80">3.1 tag, stop, delete old app,</text>
-          <text x="714" y="96">compare, login desktop</text>
-          <text x="702" y="114">3.2 rename scrape-fx → scrape</text>
-          <text x="702" y="132">3.3 root toolchain: TS 7,</text>
-          <text x="714" y="148">oxlint, dprint; one ci</text>
-          <text x="702" y="166">3.4 skills, AGENTS.md, ADRs</text>
-          <text x="702" y="226" fill="#b26b00">exit: one app, one image,</text>
-          <text x="702" y="240" fill="#b26b00">one CI workflow</text>
+          <text x="707" y="64">3.1 one writer, rollback window</text>
+          <text x="707" y="82">3.2 production schedule</text>
+          <text x="707" y="100">3.3 delete old paths</text>
+          <text x="707" y="118">3.4 rename (its own change)</text>
+          <text x="707" y="136">3.5 root toolchain, one CI</text>
+          <text x="707" y="154">3.6 docs, skills, ADRs</text>
+          <text x="707" y="172">3.7 clean-checkout check</text>
+          <text x="707" y="212" fill="#b26b00">
+            desktop removal: only if P1.1 passed
+          </text>
           <line
-            x1="910"
-            y1="140"
-            x2="938"
-            y2="140"
+            x1="915"
+            y1="125"
+            x2="943"
+            y2="125"
             stroke="#5b6475"
             marker-end="url(#m)"
           />
 
           <rect
-            x="940"
-            y="36"
-            width="220"
+            x="945"
+            y="20"
+            width="215"
             height="210"
             rx="8"
             fill="#e7f5ec"
             stroke="#1f8a4c"
             stroke-width="1.5"
           />
-          <text x="952" y="58" font-weight="700" font-size="13">
+          <text x="957" y="42" font-weight="700" font-size="13">
             P4 · Idiomatic Effect
           </text>
-          <text x="952" y="80">4.1 typed error union</text>
-          <text x="952" y="98">4.2 policy decisions → Latch</text>
-          <text x="952" y="116">4.3 Schema at data seams;</text>
-          <text x="964" y="132">Zod gone</text>
-          <text x="952" y="150">4.4 HttpClient (optional)</text>
-          <text x="952" y="168">4.5 cron: in-process?</text>
-          <text x="952" y="186">4.6 small cleanups</text>
-          <text x="952" y="226" fill="#1f8a4c">exit: no throw/Zod/Promise</text>
-          <text x="952" y="240" fill="#1f8a4c">outside adapters</text>
+          <text x="957" y="64">4.1 typed error union</text>
+          <text x="957" y="82">4.2 policy decisions → Latch</text>
+          <text x="957" y="100">4.3 Schema, page by page</text>
+          <text x="957" y="118">4.4 HttpClient (optional)</text>
+          <text x="957" y="136">4.5 cron design (decision)</text>
+          <text x="957" y="154">4.6 small cleanups</text>
+          <text x="957" y="196" fill="#1f8a4c">checked by frozen replay,</text>
+          <text x="957" y="212" fill="#1f8a4c">TestClock and run records</text>
 
           <rect
             x="20"
-            y="270"
-            width="510"
-            height="52"
+            y="254"
+            width="520"
+            height="56"
             rx="8"
             fill="#fde8e6"
             stroke="#c0392b"
             stroke-width="1.5"
           />
-          <text x="32" y="292" font-weight="700" font-size="13">
-            P0 · Quick fixes, any time, scrape-fx only (old app frozen)
+          <text x="32" y="276" font-weight="700" font-size="13">
+            P0 · Quick fixes, any time, scrape-fx only (the old app stays
+            frozen)
           </text>
-          <text x="32" y="311">
-            CLI/env precedence · Retry-After over the ceiling · keep a rejected
-            page's body
+          <text x="32" y="296">
+            CLI/env precedence · honour or fail on a long Retry-After · keep a
+            rejected page
           </text>
 
           <rect
-            x="560"
-            y="270"
-            width="600"
-            height="52"
+            x="565"
+            y="254"
+            width="595"
+            height="56"
             rx="8"
             fill="#fff"
             stroke="#9aa3b5"
             stroke-dasharray="5 3"
           />
-          <text x="572" y="292" font-weight="700" fill="#5b6475">
-            Alternative (your proposed order): P1 → P2 → P4 → P3
+          <text x="577" y="276" font-weight="700" fill="#5b6475">
+            Not chosen: Sol's order, P1 → P2 → reliability parts of P4 → P3
           </text>
-          <text x="572" y="311" fill="#5b6475">
-            keeps the live second scraper through the Schema rewrite; tooling
-            moves last
+          <text x="577" y="296" fill="#5b6475">
+            keeps a live second scraper through the recovery changes
           </text>
         </svg>
       </div>
 
+      <h2 id="why">Why this order</h2>
+      <ul>
+        <li>
+          <b>Sign-in first.</b> It is the only thing that ties scrape-fx to the
+          old app at runtime. Today a new sign-in reaches only the old profile,
+          and scrape-fx's copy silently goes stale.
+        </li>
+        <li>
+          <b>Visibility before retirement.</b> Once there is one publisher, each
+          run has to explain itself, so P2 is the condition for P3 and is not
+          optional.
+        </li>
+        <li>
+          <b>Retire before the bulk of the Effect work.</b> This is your choice,
+          on the condition of good failure visibility. It ends the doubled
+          Goodreads traffic and the second image, and the refactor happens once,
+          in the final layout and toolchain.
+        </li>
+        <li>
+          <b>What we give up, honestly.</b> The live comparison can't catch a
+          parser bug both apps share (same code), but it <i>can</i> catch a
+          regression added only to scrape-fx, and P4 makes exactly those
+          changes. Frozen replay covers output-preserving changes; TestClock
+          tests and run records have to cover recovery behaviour. If a P4 change
+          goes wrong live, the run records and the stale alarm are what show it.
+        </li>
+      </ul>
+
       <!-- ============================================================ -->
-      <h2 id="target">5. Target architecture</h2>
+      <div class="part">Part 2 · For implementation planning</div>
+      <h2 id="phases">Phase details</h2>
+      <p>
+        Each numbered item is meant to become one ticket, or a few, through the
+        usual process. Session format, run-record schema, thresholds and rollout
+        belong in those tickets.
+      </p>
+
+      <div class="phase p0">
+        <h3>P0 · Quick fixes (any time, scrape-fx only)</h3>
+        <p class="lead">
+          Small, independent, and in the code that survives. The old app stays
+          frozen.
+        </p>
+        <div class="grid">
+          <div>
+            <h5>Work</h5>
+            <ol>
+              <li>
+                <b>CLI/env precedence.</b> Leaving out <code>-c</code> or
+                <code>--rate</code> must leave <code>SCRAPE_CONCURRENCY</code> /
+                <code>SCRAPE_RATE</code> in effect. Today the flags' defaults
+                are written back as primary config (<code>main.ts</code>
+                <code>withFlags</code>), so the environment never wins.
+              </li>
+              <li>
+                <b>A Retry-After over the 60 s ceiling.</b> Today it becomes
+                <code>throttled</code> and an 80 s pause, which can end before
+                the server's time. Instead, honour the wait if it fits before
+                the next run, or end the run cleanly. Never resume early.
+              </li>
+              <li>
+                <b>Keep a rejected page.</b> On a page failure, write its body
+                to <code>data/scrape-fx/rejected/</code> (last N kept) and log
+                the path.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h5>Why now</h5>
+            <ul>
+              <li>
+                Two of these are bugs found by Sol and confirmed in the code.
+              </li>
+              <li>
+                Each app failed once on an “unknown” 200 book page (different
+                books). The old app saves <code>rejected-*</code> only into a
+                pages directory it deletes at the end of the run, and scrape-fx
+                saves nothing, so the evidence was lost both times.
+              </li>
+            </ul>
+            <div class="ready">
+              <b>Ready when</b>each has a TestClock test, and a real rejected
+              page has been kept and looked at (it feeds decision D4).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase p1">
+        <h3>P1 · Own sign-in and tests</h3>
+        <p class="lead">
+          Portable auth goes first, because it decides how much of the Docker
+          setup can go.
+        </p>
+        <div class="grid">
+          <div>
+            <h5>Work</h5>
+            <ol>
+              <li>
+                <b>Spike: the storage-state round trip.</b> Sign in on the Mac
+                in a headed browser, save with
+                <code>storageState({ path, indexedDB: true })</code>, then load
+                the file into a fresh headless Chromium in Linux Docker: is the
+                home page signed in? Then measure over days:
+                <ul>
+                  <li>how long the session lasts;</li>
+                  <li>
+                    whether Goodreads/Amazon rotate cookies, so that refreshed
+                    state must be written back (D2);
+                  </li>
+                  <li>
+                    how a Mac User-Agent paired with a Linux browser is treated;
+                  </li>
+                  <li>
+                    whether the session check still clears a WAF challenge (the
+                    <code>aws-waf-token</code> cookie).
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <b><code>login</code> in scrape-fx.</b> A headed Playwright
+                sign-in written in Effect. It writes
+                <code>auth.json</code> atomically and reports signed in or out.
+                Its location mirrors <code>data/&lt;app&gt;/</code>, e.g.
+                <code>secrets/&lt;app&gt;/auth.json</code>.
+              </li>
+              <li>
+                <b>Session adapter in Effect.</b> Browser and context as
+                <code>acquireRelease</code> resources, polling on
+                <code>Clock</code> + <code>Schedule</code> with explicit
+                deadlines. Test interruption <i>at the browser seam</i>: after a
+                stop, Chromium is closed and the profile lock released. Delete
+                the copied <code>saved-session.ts</code>.
+              </li>
+              <li>
+                <b>Docker on <code>auth.json</code>.</b> Mount it (read-only
+                unless the spike says write-back). Delete
+                <code>browser-profile-fx/</code> and
+                <code>just docker-fx-profile</code>. The old app keeps its own
+                profile and desktop, untouched.
+              </li>
+              <li>
+                <b>Frozen baseline.</b> Freeze today's old-app outputs for the
+                fake-Goodreads scenarios as expected files for CI (scrubbed),
+                and keep the local real-page replay
+                (<code>data/reference/</code>: 1,461 books, 2,937 pages). Delete
+                <code>testing/old-app.ts</code>. <code>unit-fx.yml</code> stops
+                installing root dependencies and stops triggering on
+                <code>apps/scrape</code>.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h5>Notes</h5>
+            <ul>
+              <li>
+                <b>Checked:</b> both storage-state APIs are in the installed
+                Playwright 1.65.1. <b>Unverified:</b> whether Goodreads accepts
+                a moved session, and for how long. The spike decides items 2–4.
+              </li>
+              <li>
+                <b>If the spike fails:</b> move today's profile-based login and
+                its Docker desktop into scrape-fx (Sol's fallback). The coupling
+                still goes; the desktop and GUI base image stay through P3.
+              </li>
+              <li>
+                Sign-ins are rate-sensitive (about 6 an hour triggered device
+                verification before), so use one sign-in per spike session. The
+                scraper never signs in; a person does.
+              </li>
+              <li>
+                Today's copied reader: an interrupted run stops <i>waiting</i>,
+                but Chromium carries on until the promise's
+                <code>finally</code>, outside Effect's scope (Sol's correction).
+                Item 3 fixes that.
+              </li>
+            </ul>
+            <div class="ready">
+              <b>Ready when</b>after a fresh sign-in, scrape-fx runs in Docker,
+              renews or reuses its session, and passes CI and the frozen replay
+              with nothing from <code>apps/scrape</code>: no profile copy, no
+              import, no CI dependency.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase p2">
+        <h3>P2 · See every failure on one scraper</h3>
+        <p class="lead">
+          The condition for retiring early: from what scrape-fx records, you can
+          tell at a glance whether the latest run worked and whether the
+          published data is fresh.
+        </p>
+        <div class="grid">
+          <div>
+            <h5>Work</h5>
+            <ol>
+              <li>
+                <b>A run record per run</b> (backlog <code>run-report</code>):
+                JSON next to the logs, last 100 kept, built from what Effect
+                already collects:
+                <ul>
+                  <li>
+                    run id, trigger (cron or manual), start and end, settings;
+                  </li>
+                  <li>
+                    per stage: counts, timings and latencies; attempts by
+                    outcome; pauses and their causes;
+                  </li>
+                  <li>
+                    the typed failure, if any, with its rejected page (P0.3);
+                  </li>
+                  <li>warnings.</li>
+                </ul>
+              </li>
+              <li>
+                <b>Separate outcomes</b> for <i>validated</i> (checks + CUE),
+                <i>written locally</i> and <i>published</i> (or skipped or
+                failed). The published file is linked to its run by sha256, so a
+                failed upload after a good local write is visible. An
+                interrupted run is recorded as such; a run killed outright is
+                found at the next start, as the logs already do.
+              </li>
+              <li>
+                <b>Drift against the previous output:</b> book-count delta,
+                entries and fields changed, and a warning on unusual churn.
+                Thresholds come from the 107 compare entries already logged.
+              </li>
+              <li>
+                <b>Health view:</b> one command (e.g.
+                <code>just docker-status</code>) that prints the last runs one
+                line each (outcome, books, published, age). An unchanged but
+                successful publish counts as healthy.
+              </li>
+              <li>
+                <b>Stale-data alarm</b> on the schedule's timescale. The
+                mirror's 48 h freshness check already fails the workflow and
+                GitHub sends mail; tighten it to a few missed runs (D6).
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h5>Notes</h5>
+            <ul>
+              <li>
+                Effect-native: Metrics, spans and the Logger are already in
+                place. The record is one more consumer at the end of a run, with
+                no extra service (as the rewrite criteria said).
+              </li>
+              <li>
+                <code>compare</code> keeps running as corroboration. Read its
+                entries alongside run times and outcomes: if both apps fail
+                before writing, it records nothing new.
+              </li>
+              <li>
+                Option, not planned: also publish the latest run record to S3
+                for viewing from anywhere. That needs a bucket-policy change,
+                since the write-only user may write only
+                <code>goodreads.json</code>.
+              </li>
+            </ul>
+            <div class="ready">
+              <b>Ready when</b>with Compare ignored, the records and the health
+              view alone show whether the latest run completed, what it
+              validated, wrote and published, and whether the publication is
+              fresh. Failure, interruption and failed-upload-after-write are
+              each visible. For a few days, they explain every
+              <code>compare.log</code> entry and every failure.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase p3">
+        <h3>P3 · Retire <code>apps/scrape</code> and consolidate</h3>
+        <p class="lead">
+          Small steps, each deployed on its own, so a problem has one clear
+          cause.
+        </p>
+        <div class="grid">
+          <div>
+            <h5>Work</h5>
+            <ol>
+              <li>
+                <b>One writer first.</b> Stop the old
+                <code>scrape</code> service and <code>compare</code>. Check one
+                scrape-fx-only scheduled publish and that the site sees fresh
+                data. Keep the old deployment (git tag + local image) for an
+                agreed rollback window (D9). Rollback means starting the old
+                <code>scrape</code> service again; it publishes to the same key.
+              </li>
+              <li>
+                <b>Production schedule.</b> With one writer, choose the cadence
+                (today the apps alternate hourly; each runs every 2 h) and line
+                it up with the mirror at :40 (D8).
+              </li>
+              <li>
+                <b>Delete old paths</b> after the rollback window:
+                <code>apps/scrape</code>, <code>apps/compare</code>, the old
+                Dockerfile, <code>docker-fx-profile</code>,
+                <code>infra/scrape/config/autostart</code>. Delete
+                <code>docker-login</code>, the <code>login</code> service and
+                the GUI base image <b>only if the P1 spike passed</b>; otherwise
+                they move to scrape-fx's image.
+              </li>
+              <li>
+                <b>Rename</b>, as its own change: <code>apps/scrape-fx</code> →
+                <code>apps/scrape</code>, <code>data/scrape-fx</code> →
+                <code>data/scrape</code>, plus the service, image, commands,
+                mounts and log paths. The S3 key stays the same.
+              </li>
+              <li>
+                <b>Root toolchain</b> becomes scrape-fx's: TS 7,
+                <code>@effect/tsgo</code>, oxlint, dprint; one workspace and
+                lockfile; one <code>bun run ci</code> that keeps the CUE and
+                published-data checks; <code>unit.yml</code> only.
+              </li>
+              <li>
+                <b>Docs and skills:</b> the Effect skill moves to the root
+                <code>.agents/skills/</code>; merge the two AGENTS.md files;
+                write ADRs for “one implementation” and “auth as storage state”;
+                retire <code>effect-rewrite-criteria.md</code> and
+                <code>hill-climb-draft.md</code>.
+              </li>
+              <li>
+                <b>Clean-checkout check:</b> clone fresh, run
+                <code>bun run setup</code>, <code>bun run ci</code> and
+                <code>just docker-start</code>, then go through the documented
+                operator commands.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h5>Retirement gate (before 3.1)</h5>
+            <ul>
+              <li>P1 ready.</li>
+              <li>P2 ready.</li>
+              <li>Frozen replay green in CI.</li>
+              <li>The rollback steps written down, not only remembered.</li>
+            </ul>
+            <h5>Rollback checklist (3.1)</h5>
+            <ul>
+              <li>git tag on the last commit with the old app;</li>
+              <li><code>scrobble-scrape</code> image kept locally;</li>
+              <li>old profile and <code>secrets/</code> untouched;</li>
+              <li>one command to start the old service;</li>
+              <li>window length agreed (D9).</li>
+            </ul>
+            <div class="ready">
+              <b>Ready when</b>one deployment signs in, scrapes, validates and
+              publishes on schedule; one root CI checks code and data contracts;
+              a failed or stale run can be diagnosed from the records; there is
+              no <code>scrape-fx</code> left outside history.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase p4">
+        <h3>P4 · Idiomatic Effect, one small change at a time</h3>
+        <p class="lead">
+          On the single app, in its final layout. Each diff small enough to read
+          in about 10 minutes (the hill-climb rule).
+        </p>
+        <div class="grid">
+          <div>
+            <h5>Work, in order</h5>
+            <ol>
+              <li>
+                <b>Typed error union.</b> A tagged error per kind: temporary,
+                WAF challenge, throttled, signed out, unexpected page, parse
+                failure, CUE failure, and so on. Handle them with
+                <code>catchTags</code>; bugs stay defects. This replaces the
+                <code>Set&lt;string&gt;</code> decisions and the synthetic
+                <code>paused</code> error, and goes first because everything
+                else branches on it.
+              </li>
+              <li>
+                <b>Request policy: decide, then simplify.</b> Decide: does a
+                permit cover backoff and pauses? Which throttle counters still
+                earn their place? Does “end before the next run” also cover the
+                session check and the remaining work? Then replace the
+                <code>Ref&lt;Deferred&gt;</code> gate and the hold-back time
+                with <code>Latch</code>. Keep the in-memory resume that worked
+                in production.
+              </li>
+              <li>
+                <b>Schema, one page type at a time.</b> Book JSON first, then
+                list rows, then review pages; Zod goes. HTML extraction stays
+                Cheerio, and timeline logic and cross-record checks stay plain
+                functions with typed results. CUE stays as the independent
+                contract the mirror uses.
+              </li>
+              <li>
+                <b>HttpClient</b> (optional): adopt it only if it removes code,
+                with today's cancellation, classification and retry tests as
+                acceptance.
+              </li>
+              <li>
+                <b>Cron</b> (D5): run in-process as a scoped fiber, or keep the
+                child process for isolation; simplify the overrun setting. Keep
+                isolation until the run records show a reason to trade it away.
+              </li>
+              <li>
+                <b>Small:</b> <code>Effect.timed</code> /
+                <code>Metric.trackDuration</code>, duplicated defaults, the
+                <code>domain()</code> catch-all.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h5>How each step is checked</h5>
+            <ul>
+              <li>
+                Steps that must not change output (4.1, 4.3, 4.4, 4.6):
+                byte-identical frozen replay, on fake and real pages.
+              </li>
+              <li>
+                Steps that change behaviour (4.2, 4.5): TestClock tests first,
+                then a few days of run records.
+              </li>
+              <li>
+                This is where the live second scraper would have helped. Its
+                replacement is the run records plus the stale alarm (P2).
+              </li>
+            </ul>
+            <div class="ready">
+              <b>Ready when</b>there's no Zod, no <code>throw</code> in the
+              domain, no Promise code outside the Playwright and S3 adapters,
+              and no string mode sets. Then re-judge the rewrite's “Less
+              machinery” criterion.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="target">Target architecture</h2>
       <div class="diagram">
         <svg
           viewBox="0 0 1180 400"
@@ -871,9 +1116,8 @@
             stroke-width="1.5"
             stroke-dasharray="6 3"
           />
-          <text x="314" y="40" font-weight="700" fill="#1f8a4c">
-            Docker: one service, apps/scrape (today's scrape-fx), Effect
-            throughout
+          <text x="314" y="38" font-weight="700" fill="#1f8a4c">
+            Docker: one service, apps/scrape (today's scrape-fx)
           </text>
 
           <rect
@@ -913,14 +1157,15 @@
             x="320"
             y="240"
             width="190"
-            height="72"
+            height="88"
             rx="6"
             fill="#f1eafa"
             stroke="#6b3fa0"
           />
-          <text x="330" y="260" font-weight="700">run report + logs</text>
-          <text x="330" y="278">metrics, spans, typed failure,</text>
-          <text x="330" y="294">drift vs last output</text>
+          <text x="330" y="260" font-weight="700">run record + logs</text>
+          <text x="330" y="278">validated · written · published</text>
+          <text x="330" y="294">metrics, typed failure, drift</text>
+          <text x="330" y="310">→ health view, rejected pages</text>
           <line
             x1="415"
             y1="212"
@@ -1002,8 +1247,8 @@
             stroke="#1f8a4c"
           />
           <text x="760" y="76" font-weight="700">domain</text>
-          <text x="760" y="94">DOM extraction: plain fns</text>
-          <text x="760" y="110">Schema decode at seams</text>
+          <text x="760" y="94">HTML extraction: Cheerio</text>
+          <text x="760" y="110">Schema decode per page</text>
           <text x="760" y="126">checks: plain, typed results</text>
           <path
             d="M510,150 H525 V138 H735 V100 H748"
@@ -1102,7 +1347,7 @@
             stroke="#9aa3b5"
           />
           <text x="980" y="344" font-weight="700">mirror workflow</text>
-          <text x="980" y="362">CUE, freshness → main</text>
+          <text x="980" y="362">CUE, stale alarm → main</text>
           <line
             x1="1065"
             y1="306"
@@ -1114,337 +1359,255 @@
         </svg>
       </div>
       <p>
-        Gone in the target: <code>apps/scrape</code>, <code>apps/compare</code>,
-        the <code>login</code> desktop service (if signing in on the Mac works),
-        <code>browser-profile*</code>, <code>just docker-fx-profile</code> and
-        <code>docker-login</code>, the GUI base image, Zod, the copied
+        <b>Gone in the target:</b> <code>apps/scrape</code>,
+        <code>apps/compare</code>, <code>browser-profile*</code>,
+        <code>just docker-fx-profile</code>, Zod, the copied
         <code>saved-session.ts</code>, <code>testing/old-app.ts</code>, and the
-        root ESLint/TS 6 toolchain.
+        root ESLint/TS 6 toolchain. <b>Gone only if the P1 spike passes:</b> the
+        <code>login</code> desktop service, <code>docker-login</code>, and the
+        GUI base image.
       </p>
 
       <!-- ============================================================ -->
-      <h2 id="phases">6. Phases</h2>
-
-      <div class="phase p0">
-        <h3>P0 · Quick fixes (any time, scrape-fx only)</h3>
-        <div class="grid">
-          <div>
-            <h5>Work</h5>
-            <ol>
-              <li>
-                <b>CLI/env precedence:</b> an omitted <code>-c</code> or
-                <code>--rate</code> must leave <code>SCRAPE_CONCURRENCY</code> /
-                <code>SCRAPE_RATE</code> in effect.
-              </li>
-              <li>
-                <b>Retry-After over the ceiling:</b> either honour the wait (if
-                it fits before the next run) or fail closed. Never resume before
-                the server's time.
-              </li>
-              <li>
-                <b>Keep a rejected page:</b> on a page failure, write its body
-                to <code>data/scrape-fx/rejected/</code> (last N kept), so the
-                next “unknown 200” can be diagnosed.
-              </li>
-            </ol>
-          </div>
-          <div>
-            <h5>Why now</h5>
-            <ul>
-              <li>Two of these are bugs in the code that will survive.</li>
-              <li>
-                Both apps failed on an unknown page and neither kept it; each
-                such event is rare (1 in about 56 runs per app) and evidence is
-                lost every time.
-              </li>
-            </ul>
-            <div class="exit">
-              Exit: each has a TestClock test; P0.3 has caught at least one real
-              page.
-            </div>
-          </div>
+      <div class="part">Part 3 · Reference</div>
+      <h2 id="evidence">Evidence, to 2026-12-09</h2>
+      <div class="kpis">
+        <div class="kpi">
+          <b>56 / 57</b
+          ><span
+            >scrape-fx runs that ended passed (log files Dec 5 05:24 to Dec 9
+            21:26 UTC, any start time). One failure: an unknown 200 book page
+            (<i>The Nordic Theory of Everything</i>). One more run was
+            interrupted by a container restart.</span
+          >
+        </div>
+        <div class="kpi">
+          <b>47 / 56</b
+          ><span
+            >old-app runs that passed (log files since Dec 5 07:00 UTC). Of the
+            9 failures, 8 were while reading the session and 1 was an unknown
+            200 book page on a <i>different</i> book (<i>Life After Life</i>). 6
+            of the 9 failed logs mention a WAF challenge.</span
+          >
+        </div>
+        <div class="kpi">
+          <b>64 pauses</b
+          ><span
+            >in 34 scrape-fx runs: 61 after a WAF challenge, 3 after a failed
+            session check, all recovered. The old app restarts the pass instead,
+            and that is where it fails.</span
+          >
+        </div>
+        <div class="kpi">
+          <b>67 / 107</b
+          ><span
+            ><code>compare.log</code> entries say <code>same</code>; 39 differ,
+            1 has a file missing. In the last 24 h, all 13 diffs were followed
+            by an exact match (Sol). The sampled diffs were upstream
+            changes.</span
+          >
         </div>
       </div>
-
-      <div class="phase p1">
-        <h3>
-          P1 · Independence: scrape-fx owns its sign-in, session and tests
-        </h3>
-        <div class="grid">
-          <div>
-            <h5>Work</h5>
-            <ol>
-              <li>
-                <b>Spike: storage-state round trip.</b> Sign in on the Mac in a
-                headed browser →
-                <code>storageState({ path, indexedDB: true })</code> → load it
-                in Docker's headless Chromium → is the home page signed in? Then
-                measure over days: how long it lasts, whether Goodreads/Amazon
-                rotate cookies (in which case the scraper must write back
-                refreshed state), how a Mac User-Agent paired with a Linux
-                browser is treated, and whether the session check still clears a
-                WAF challenge (the <code>aws-waf-token</code> cookie).
-              </li>
-              <li>
-                <b><code>login</code> in scrape-fx:</b> a headed Playwright
-                sign-in written in Effect that writes
-                <code>auth.json</code> atomically and reports signed in or out.
-                Where the file lives stays symmetric with
-                <code>data/&lt;app&gt;/</code>, e.g.
-                <code>secrets/&lt;app&gt;/auth.json</code>.
-              </li>
-              <li>
-                <b>Session adapter in Effect:</b> browser and context as
-                <code>acquireRelease</code>, polling on <code>Clock</code> +
-                <code>Schedule</code>, interruptible; a test that interrupts it
-                and checks Chromium has closed. Delete the copied
-                <code>saved-session.ts</code>.
-              </li>
-              <li>
-                <b>Docker on auth.json:</b> mount it (read-only unless the spike
-                says write-back). Delete <code>browser-profile-fx</code> and
-                <code>docker-fx-profile</code>. The old app keeps its own
-                profile and desktop, untouched.
-              </li>
-              <li>
-                <b>Golden baseline:</b> freeze today's old-app outputs for the
-                fake-Goodreads scenarios as expected files, and keep the
-                <code>data/reference/</code> replay as the local real-page
-                check. Delete <code>testing/old-app.ts</code>.
-                <code>unit-fx.yml</code>
-                stops installing root dependencies and stops triggering on
-                <code>apps/scrape</code>.
-              </li>
-            </ol>
-          </div>
-          <div>
-            <h5>Notes</h5>
-            <ul>
-              <li>
-                Checked: both storage-state APIs are in Playwright 1.65.1.
-                Unverified: whether Goodreads accepts a moved session, and for
-                how long. The spike decides 1.2–1.4.
-              </li>
-              <li>
-                If the spike fails: move today's profile-based login into
-                scrape-fx (Sol's fallback). That still removes the coupling but
-                keeps the Docker desktop.
-              </li>
-              <li>
-                Sign-ins are rate-sensitive (about 6 an hour triggered device
-                verification before): one sign-in per spike session.
-              </li>
-              <li>
-                Sign-in itself stays a human action; the scraper never signs in.
-              </li>
-            </ul>
-            <div class="exit">
-              Exit (Sol's retirement check, adopted): after a fresh sign-in from
-              the Mac, scrape-fx runs in Docker with nothing from
-              <code>apps/scrape</code>: no profile copy, no import, no CI
-              dependency.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="phase p2">
-        <h3>P2 · Monitoring that stands on one scraper</h3>
-        <div class="grid">
-          <div>
-            <h5>Work</h5>
-            <ol>
-              <li>
-                <b>Run report</b> (backlog <code>run-report</code>): one JSON
-                per run next to the logs (last 100), built from what Effect
-                already collects: settings, stage timings and latencies,
-                attempts by outcome, pauses and their causes, the typed failure,
-                warnings, output size, count and sha256, publish result.
-              </li>
-              <li>
-                <b>Drift against the previous output:</b> book-count delta,
-                entries changed, fields changed, with a warning on unusual
-                churn. Thresholds come from the 106 compare entries already
-                logged.
-              </li>
-              <li>
-                <b>Rejected pages</b> kept (P0.3), referenced from the report.
-              </li>
-              <li>
-                <b>Outside alarm:</b> the mirror's 48 h freshness check already
-                fails the workflow; decide whether to tighten it (decision D6).
-              </li>
-            </ol>
-          </div>
-          <div>
-            <h5>Notes</h5>
-            <ul>
-              <li>
-                <code>compare</code> keeps running until retirement as a
-                cross-check of the reports.
-              </li>
-              <li>
-                Effect-native: Metrics, spans and the Logger are already in
-                place; the report is one more consumer at the end of a run, with
-                no extra service (as the rewrite criteria said).
-              </li>
-            </ul>
-            <div class="exit">
-              Exit: for a few days, every <code>compare.log</code> entry and
-              every failure is explained by the reports alone.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="phase p3">
-        <h3>P3 · Retire <code>apps/scrape</code> and consolidate</h3>
-        <div class="grid">
-          <div>
-            <h5>Work</h5>
-            <ol>
-              <li>
-                <b>Retire:</b> tag the last commit with the old app and keep its
-                image locally for rollback; stop <code>scrape</code>,
-                <code>compare</code> and <code>login</code>; delete
-                <code>apps/scrape</code>, <code>apps/compare</code>, the old
-                Dockerfile, the <code>docker-login</code> and
-                <code>docker-fx-profile</code> recipes and
-                <code>infra/scrape/config/autostart</code>.
-              </li>
-              <li>
-                <b>Rename</b> <code>apps/scrape-fx</code> →
-                <code>apps/scrape</code>, <code>data/scrape-fx</code> →
-                <code>data/scrape</code>, and the service and image. The S3 key
-                is unchanged. scrape-fx's image moves off the GUI base.
-              </li>
-              <li>
-                <b>Root toolchain</b> becomes scrape-fx's: TS 7,
-                <code>@effect/tsgo</code>, oxlint, dprint; one workspace and
-                lockfile; one <code>bun run ci</code>; <code>unit.yml</code>
-                only. Markdown and HTML formatting is decision D7.
-              </li>
-              <li>
-                <b>Docs:</b> move the Effect skill to the root
-                <code>.agents/skills/</code>; merge the two AGENTS.md files;
-                ADRs for “one implementation” and “auth as storage state”;
-                retire <code>effect-rewrite-criteria.md</code> and
-                <code>hill-climb-draft.md</code>.
-              </li>
-            </ol>
-          </div>
-          <div>
-            <h5>Retirement gate</h5>
-            <ul>
-              <li>P1 exit met.</li>
-              <li>P2 exit met.</li>
-              <li>Golden replay green in CI.</li>
-              <li>
-                A rollback path written down (tag + image), not only remembered.
-              </li>
-            </ul>
-            <div class="exit">
-              Exit: one app, one image, one CI workflow; no
-              <code>scrape-fx</code> left in the repo outside history.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="phase p4">
-        <h3>P4 · Idiomatic Effect, one change at a time</h3>
-        <div class="grid">
-          <div>
-            <h5>Work, in order</h5>
-            <ol>
-              <li>
-                <b>Typed error union:</b> tagged errors per kind (temporary, WAF
-                challenge, throttled, signed out, layout change, parse failure,
-                CUE failure…) handled with <code>catchTags</code>; bugs stay
-                defects. It goes first because everything else branches on it.
-              </li>
-              <li>
-                <b>Request policy:</b> decide first (does a permit cover
-                backoff? which throttle counters still earn their place? what
-                does “end before the next run” cover?), then replace the
-                hand-built gate with <code>Latch</code>, dropping the synthetic
-                <code>paused</code> error.
-              </li>
-              <li>
-                <b>Schema:</b> model <code>goodreads.json</code> in Effect
-                Schema and decode where unknown data comes in (book JSON first,
-                then list rows, then the review page); Zod goes. DOM extraction,
-                timeline logic and cross-record checks stay plain functions with
-                typed results. CUE stays as the independent contract.
-              </li>
-              <li>
-                <b>HttpClient</b> (optional): adopt it if it removes code,
-                keeping today's cancellation and classification tests as
-                acceptance.
-              </li>
-              <li>
-                <b>Cron</b> (decision D5): a run as an in-process scoped fiber,
-                or keep the child process for isolation; simplify the overrun
-                setting.
-              </li>
-              <li>
-                <b>Small:</b> <code>Effect.timed</code> /
-                <code>Metric.trackDuration</code>, duplicated defaults, the
-                <code>domain()</code> catch-all.
-              </li>
-            </ol>
-          </div>
-          <div>
-            <h5>How each step is checked</h5>
-            <ul>
-              <li>
-                Steps that must not change output (4.1, 4.3, 4.4, 4.6):
-                byte-identical golden replay, fake and real pages.
-              </li>
-              <li>
-                Behaviour changes (4.2, 4.5): TestClock tests, then a few days
-                of run reports.
-              </li>
-              <li>
-                Each diff small enough to read in about 10 minutes (the
-                hill-climb rule).
-              </li>
-            </ul>
-            <div class="exit">
-              Exit: no Zod, no <code>throw</code> in the domain, no Promise code
-              outside the Playwright and S3 adapters, no string mode sets.
-              Re-judge “Less machinery”.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ============================================================ -->
-      <h2 id="decisions">7. Decisions for you</h2>
       <p>
-        To take one at a time in conversation; none is assumed above except
-        where marked.
+        <b>Replay:</b> the saved real-world capture (1,461 books across 2,937
+        pages: 15 list, 1,461 review, 1,461 book) produces byte-identical JSON
+        and passes CUE. scrape-fx's <code>ci</code> passed 101 tests (Sol, Dec
+        6). scrape-fx has published to S3 since #95.
+      </p>
+      <p class="src">
+        Counting differs between the two roadmaps and reconciles. Sol counts
+        scheduled starts in a common window (Dec 5 07:04 to Dec 9 20:30 UTC:
+        scrape-fx 53/55, old 46/55, an interruption counted as a non-pass). This
+        page counts run logs that ended, includes off-schedule runs, and starts
+        scrape-fx's window earlier.
+      </p>
+
+      <h2 id="findings">Merged findings</h2>
+      <p>
+        <span class="tag t-both">both</span> both reviews found it ·
+        <span class="tag t-opus">Opus</span> /
+        <span class="tag t-sol">Sol</span> only one did ·
+        <span class="tag t-new">new</span> found on Dec 9 ·
+        <span class="tag t-bug">bug</span> wrong behaviour today
       </p>
       <table>
         <tr>
-          <th>#</th>
-          <th>Decision</th>
-          <th>Options</th>
-          <th>My lean</th>
+          <th style="width: 28%">Finding</th>
+          <th>Detail</th>
+          <th style="width: 10%">Source</th>
+          <th style="width: 7%">Phase</th>
         </tr>
         <tr>
-          <td>D1</td>
-          <td>Retire before or after the idiom work</td>
+          <td colspan="4">
+            <b>Coupling to <code>apps/scrape</code></b>
+          </td>
+        </tr>
+        <tr>
+          <td>Sign-in exists only in the old app</td>
           <td>
-            P3 before P4 (proposed) · P4 before P3 (your order, and what
-            <code>hill-climb-draft.md</code> planned: the old app frozen as a
-            live reference while scrape-fx climbs)
+            Root <code>bun run login</code> →
+            <code>apps/scrape/src/login.ts</code>; the Docker
+            <code>login</code> desktop runs on the old image.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P1</td>
+        </tr>
+        <tr>
+          <td>scrape-fx's profile is a manual copy</td>
+          <td>
+            <code>just docker-fx-profile</code> rsyncs it and refuses while
+            scrape-fx runs. A new sign-in doesn't reach the copy, and the two
+            drift apart.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P1</td>
+        </tr>
+        <tr>
+          <td>Tests run the old app's code</td>
+          <td>
+            <code>src/testing/old-app.ts</code> imports old modules by path.
+            <code>unit-fx.yml</code> installs root dependencies and triggers on
+            <code>apps/scrape/src/**</code>.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P1</td>
+        </tr>
+        <tr>
+          <td>~1,860 copied lines</td>
+          <td>
+            <code>domain/</code> + <code>saved-session.ts</code>;
+            <code>goodreads.ts</code> differs by 0 lines after formatting. 20
+            fixtures are byte-identical copies.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P3/P4</td>
+        </tr>
+        <tr>
+          <td>Old formats and build leftovers</td>
+          <td>
+            Saved-page names, a reference run made by the old app, the GUI base
+            image in scrape-fx's Dockerfile, 56 “old app” mentions in comments.
+          </td>
+          <td><span class="tag t-opus">Opus</span></td>
+          <td>P3</td>
+        </tr>
+        <tr>
+          <td colspan="4"><b>Effect idiom</b></td>
+        </tr>
+        <tr>
+          <td>Browser work runs outside Effect's scope</td>
+          <td>
+            Copied Promise code with <code>Date.now</code> polling. An
+            interrupted run stops waiting, but Chromium carries on until the
+            promise's <code>finally</code>. Tests replace the whole reader.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P1</td>
+        </tr>
+        <tr>
+          <td>One error type with string modes</td>
+          <td>
+            <code>ScrapeError{step, mode}</code>; decisions by
+            <code>Set&lt;string&gt;</code>; a synthetic
+            <code>paused</code> error; a catch-all turns bugs into ordinary
+            failures.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P4</td>
+        </tr>
+        <tr>
+          <td>Zod + thrown exceptions in the domain</td>
+          <td>
+            Bridged by <code>Effect.try</code>. Schema at the seams where
+            unknown data comes in, page by page; extraction and checks stay
+            plain; CUE stays independent.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P4</td>
+        </tr>
+        <tr>
+          <td>Pause gate built by hand</td>
+          <td>
+            <code>Ref&lt;Deferred&gt;</code> + a <code>Ref</code> holding a
+            time; <code>Latch</code> (in 4.2) fits.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P4</td>
+        </tr>
+        <tr>
+          <td>Raw <code>fetch</code></td>
+          <td>
+            The adapter already handles abort, so <code>HttpClient</code> would
+            tidy up, not fix. Optional.
+          </td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P4</td>
+        </tr>
+        <tr>
+          <td>Cron launches a child process</td>
+          <td>Inherited design; process isolation has value. A decision.</td>
+          <td><span class="tag t-both">both</span></td>
+          <td>P4</td>
+        </tr>
+        <tr>
+          <td colspan="4"><b>Behaviour</b></td>
+        </tr>
+        <tr>
+          <td>
+            <code>-c</code>/<code>--rate</code> always beat the environment
+          </td>
+          <td>The flags' defaults are written back as primary config.</td>
+          <td>
+            <span class="tag t-sol">Sol</span>
+            <span class="tag t-bug">bug</span>
+          </td>
+          <td>P0</td>
+        </tr>
+        <tr>
+          <td>A Retry-After over 60 s is dropped</td>
+          <td>
+            It becomes an 80 s pause that can end before the server's time.
           </td>
           <td>
-            Before. The live comparison cannot see parser errors (same code in
-            both), and golden replay checks output-preserving steps byte for
-            byte.
+            <span class="tag t-sol">Sol</span>
+            <span class="tag t-bug">bug</span>
           </td>
+          <td>P0</td>
+        </tr>
+        <tr>
+          <td>The pause bound is checked only before the sleep</td>
+          <td>
+            The session check and the remaining work can run past the next fire
+            time; a request holds its permit through backoff and pauses.
+          </td>
+          <td><span class="tag t-sol">Sol</span></td>
+          <td>P4</td>
+        </tr>
+        <tr>
+          <td>An unknown 200 page fails the run, and its body is lost</td>
+          <td>
+            One failure in each app, on different books. Not retried or paused
+            for, and the page was not kept.
+          </td>
+          <td><span class="tag t-new">new</span></td>
+          <td>P0</td>
+        </tr>
+      </table>
+
+      <h2 id="decisions">Decisions</h2>
+      <div class="callout decided">
+        <b>D1 decided (2026-12-09): retire before the bulk of the Effect work</b
+        >, provided P2 gives good visibility into scrape-fx's failures. Sol's
+        order (keep the old app through the recovery changes) stays on record as
+        the alternative.
+      </div>
+      <table>
+        <tr>
+          <th style="width: 5%">#</th>
+          <th style="width: 25%">Decision</th>
+          <th>Options</th>
+          <th style="width: 28%">Lean</th>
+          <th style="width: 6%">When</th>
         </tr>
         <tr>
           <td>D2</td>
@@ -1453,53 +1616,68 @@
             <code>auth.json</code>?
           </td>
           <td>
-            Read-only (one writer: login) · write-back (session lasts longer,
-            but two writers)
+            Read-only (one writer: login) · write-back (lasts longer, but two
+            writers)
           </td>
-          <td>Let the spike decide; read-only if the session lasts.</td>
+          <td>The spike decides; read-only if the session lasts.</td>
+          <td>P1</td>
         </tr>
         <tr>
           <td>D3</td>
           <td>Where to sign in</td>
           <td>Mac only · Mac plus a Docker desktop as fallback</td>
-          <td>
-            Mac only if the spike passes; it lets the image drop the GUI base.
-          </td>
+          <td>Mac only if the spike passes.</td>
+          <td>P1</td>
         </tr>
         <tr>
           <td>D4</td>
           <td>An unknown 200 page</td>
-          <td>
-            Fail closed (today) · treat it as trouble: pause and retry once
-          </td>
-          <td>Keep the page first (P0.3) and look at one before deciding.</td>
+          <td>Fail closed (today) · pause and retry once</td>
+          <td>Look at one kept page first.</td>
+          <td>P0/P4</td>
         </tr>
         <tr>
           <td>D5</td>
           <td>Cron</td>
           <td>Child process (isolation) · in-process fiber</td>
-          <td>
-            Open: isolation has worked; in-process is the Effect-native shape.
-          </td>
+          <td>Keep isolation until the records argue otherwise.</td>
+          <td>P4</td>
         </tr>
         <tr>
           <td>D6</td>
-          <td>Outside alarm</td>
-          <td>Mirror's 48 h freshness · tighter (e.g. 6 h) · a report check</td>
-          <td>Tighter once there is one publisher.</td>
+          <td>Stale-data alarm</td>
+          <td>Mirror's 48 h · a few missed runs · a run-record check</td>
+          <td>A few missed runs, once there is one writer.</td>
+          <td>P2</td>
         </tr>
         <tr>
           <td>D7</td>
-          <td>Root formatting for Markdown and HTML after the move</td>
+          <td>Root formatting for Markdown and HTML</td>
           <td>
             Keep Prettier + markdownlint beside dprint · dprint plugins only
           </td>
-          <td>Open; settle in P3's ticket.</td>
+          <td>Open.</td>
+          <td>P3</td>
+        </tr>
+        <tr>
+          <td>D8</td>
+          <td>Production schedule with one writer</td>
+          <td>
+            Every 2 h as now · hourly · other; aligned with the mirror at :40
+          </td>
+          <td>Open; mind the WAF.</td>
+          <td>P3</td>
+        </tr>
+        <tr>
+          <td>D9</td>
+          <td>Rollback window</td>
+          <td>Days to weeks before old paths are deleted</td>
+          <td>A few days of clean records.</td>
+          <td>P3</td>
         </tr>
       </table>
 
-      <!-- ============================================================ -->
-      <h2 id="risks">8. Risks</h2>
+      <h2 id="risks">Risks</h2>
       <ul>
         <li>
           <b>Goodreads may not accept a session moved between machines</b>, or
@@ -1507,29 +1685,61 @@
           the profile-based fallback.
         </li>
         <li>
-          <b>One publisher after retirement.</b> A bad run reaches the
-          Scrobblecast site until the next good one (already accepted in
-          <code>hill-climb-draft.md</code>). Contained by fail-closed checks,
-          CUE, drift warnings and the freshness alarm.
+          <b>One publisher.</b> A bad run reaches the Scrobblecast site until
+          the next good one (accepted in <code>hill-climb-draft.md</code>).
+          Contained by fail-closed checks, CUE, drift warnings, the stale alarm
+          and the rollback window.
         </li>
         <li>
-          <b>The parser rewrite meets live pages that no fixture covers.</b>
-          Contained by replay over 1,461 real pages and, if wanted, a short
-          shadow run (D1's alternative).
+          <b>A regression added only to scrape-fx during P4,</b> which a live
+          comparison would have caught. Contained by frozen replay (1,461 books,
+          2,937 pages), TestClock tests and run records.
         </li>
         <li>
-          <b>Toolchain move churn</b> (TS 7 and oxlint at the root). Contained
-          by doing it once, in P3, with nothing else in the same ticket.
+          <b>Toolchain churn</b> (TS 7 and oxlint at the root). Contained by
+          doing it once, in P3, with nothing else in the same change.
+        </li>
+      </ul>
+
+      <h2 id="changes">Changes in revision 2</h2>
+      <ul>
+        <li>
+          <b>Sol's corrections:</b> the two unknown-page failures were on
+          different books; an interrupted session read stops waiting while
+          Chromium carries on (not “a stop waits for Chromium”); the replay is
+          1,461 books across 2,937 pages; run counts reconciled and the method
+          stated; Compare can catch scrape-fx-only regressions and records
+          nothing when both fail.
+        </li>
+        <li>
+          <b>Taken from Sol's roadmap:</b> separate validate / write / publish
+          outcomes; an unchanged publish counts as healthy; one writer first
+          with a rollback window; the rename as its own change; the production
+          schedule; the clean-checkout check; Schema page by page; testing
+          interruption at the browser seam; the desktop and GUI image removal
+          made conditional on the spike.
+        </li>
+        <li>
+          <b>Decided:</b> retire before the bulk of the Effect work, provided P2
+          gives good failure visibility (D1).
+        </li>
+        <li>
+          <b>Readability:</b> a one-screen summary first, details after, a
+          “Ready when” for every phase, and fewer, shorter tables.
         </li>
       </ul>
       <p class="src">
-        Sources: both reviews of 2026-12-06;
+        Sources: <code>scrape-fx-analysis-opus-5.5.html</code>,
+        <code>scrape-fx-analysis-sol-6.2.html</code>,
+        <code>ROADMAP-Sol-6.2.html</code> and Sol's comparison of the two
+        roadmaps;
         <code>thoughts/BACKLOG.md</code> (<code>auth-storage-state</code>,
         <code>run-report</code>); <code>thoughts/hill-climb-draft.md</code>;
         <code>thoughts/effect-rewrite-criteria.md</code>; Docker logs and
-        <code>compare.log</code> in <code>infra/scrape/data/</code> read
-        2026-12-09; <code>playwright-core@1.65.1</code> types; Effect 4.2.0
-        source in <code>apps/scrape-fx/node_modules</code>.
+        <code>compare.log</code> in <code>infra/scrape/data/</code> (read
+        2026-12-09); <code>data/reference/pages/</code>;
+        <code>playwright-core@1.65.1</code> types; Effect 4.2.0 source in
+        <code>apps/scrape-fx/node_modules</code>.
       </p>
     </main>
   </body>
