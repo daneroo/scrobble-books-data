@@ -17,8 +17,15 @@
   challenge or on too many retries; it reads back the pages this run already
   fetched. At most 100, 60 s apart.
 - **Pause** (`scrape-fx`): after a WAF challenge or throttling, every request is
-  held for a set time, then the run goes on with the pages not yet done, the
-  challenged one included. It replaces the restart; pauses are bounded by the
-  time left before the next scheduled run.
+  held for a set time, or longer when Goodreads asks for a longer wait, then the
+  run goes on with the pages not yet done, the challenged one included. It
+  replaces the restart; pauses are bounded by the time left before the next
+  scheduled run.
+- **Hold-back** (`scrape-fx`): the time Goodreads asked every request to wait
+  (`Retry-After` on a 429 or 503); no attempt starts before it, in or after a
+  pause. Never resume early.
+- **Rejected page** (`scrape-fx`): a 200 answer that is not a usable page
+  (unknown, signed out, or a challenge), whose body is kept across runs for
+  analysis.
 - **Reference run**: one run of the old scraper with `--save-pages`, whose pages
   and `goodreads.json` the new scraper must reproduce offline.
