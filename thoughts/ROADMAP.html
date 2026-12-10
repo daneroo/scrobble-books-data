@@ -1,321 +1,321 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>ROADMAP.html</title>
     <style>
-      :root {
-        --fg: #1d2330;
-        --muted: #5b6475;
-        --bg: #fbfbfd;
-        --card: #ffffff;
-        --line: #d9dde6;
-        --green: #1f8a4c;
-        --green-bg: #e7f5ec;
-        --amber: #b26b00;
-        --amber-bg: #fff3dc;
-        --red: #c0392b;
-        --red-bg: #fde8e6;
-        --blue: #2c5fb3;
-        --blue-bg: #e6eefb;
-        --violet: #6b3fa0;
-        --violet-bg: #f1eafa;
-        --grey-bg: #eef0f4;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font:
-          15.5px/1.6 -apple-system,
-          BlinkMacSystemFont,
-          "Segoe UI",
-          Helvetica,
-          Arial,
-          sans-serif;
-        color: var(--fg);
-        background: var(--bg);
-      }
-      main {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 24px 28px 80px;
-      }
-      h1 {
-        font-size: 28px;
-        margin: 0 0 2px;
-      }
-      h2 {
-        font-size: 22px;
-        margin: 48px 0 10px;
-        padding-top: 16px;
-        border-top: 2px solid var(--line);
-      }
-      h3 {
-        font-size: 17px;
-        margin: 22px 0 6px;
-      }
-      p,
-      li {
-        max-width: 920px;
-      }
-      code {
-        font:
-          12.5px/1.4 ui-monospace,
-          SFMono-Regular,
-          Menlo,
-          monospace;
-        background: var(--grey-bg);
-        padding: 1px 4px;
-        border-radius: 3px;
-      }
-      pre {
-        background: var(--grey-bg);
-        border-radius: 6px;
-        padding: 8px 10px;
-        overflow-x: auto;
-        margin: 8px 0;
-      }
-      pre code {
-        background: none;
-        padding: 0;
-        font-size: 12px;
-      }
-      .sub {
-        color: var(--muted);
-        margin: 0 0 16px;
-      }
-      nav {
-        margin: 8px 0 0;
-      }
-      nav a {
-        color: var(--blue);
-        margin-right: 14px;
-        text-decoration: none;
-        font-size: 14px;
-      }
-      .part {
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: var(--muted);
-        text-transform: uppercase;
-        margin: 48px 0 -36px;
-      }
-      .goal {
-        background: var(--card);
-        border-left: 5px solid var(--blue);
-        border-radius: 4px;
-        padding: 12px 18px;
-        margin: 14px 0;
-        font-size: 16.5px;
-      }
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 10px;
-        margin: 16px 0;
-      }
-      .step {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-top: 5px solid var(--line);
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-size: 13.5px;
-        line-height: 1.45;
-        display: flex;
-        flex-direction: column;
-      }
-      .step b.n {
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .step h4 {
-        margin: 2px 0 6px;
-        font-size: 15px;
-      }
-      .step .ready {
-        margin-top: auto;
-      }
-      .s0 {
-        border-top-color: var(--red);
-      }
-      .s1 {
-        border-top-color: var(--blue);
-      }
-      .s2 {
-        border-top-color: var(--violet);
-      }
-      .s3 {
-        border-top-color: var(--amber);
-      }
-      .s4 {
-        border-top-color: var(--green);
-      }
-      .ready {
-        background: var(--grey-bg);
-        border-radius: 6px;
-        padding: 6px 10px;
-        font-size: 13.5px;
-        margin-top: 10px;
-      }
-      .ready b {
-        display: block;
-        font-size: 11px;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .callout {
-        background: var(--card);
-        border-left: 4px solid var(--amber);
-        padding: 10px 16px;
-        border-radius: 4px;
-        margin: 12px 0;
-      }
-      .decided {
-        border-left-color: var(--green);
-      }
-      .kpis {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
-        margin: 16px 0;
-      }
-      .kpi {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 12px 14px;
-      }
-      .kpi b {
-        display: block;
-        font-size: 24px;
-      }
-      .kpi span {
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.45;
-        display: block;
-      }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        background: var(--card);
-        font-size: 13.5px;
-        line-height: 1.45;
-        margin: 10px 0;
-      }
-      th,
-      td {
-        border: 1px solid var(--line);
-        padding: 6px 8px;
-        text-align: left;
-        vertical-align: top;
-      }
-      th {
-        background: var(--grey-bg);
-      }
-      .tag {
-        display: inline-block;
-        font-size: 11.5px;
-        font-weight: 600;
-        padding: 1px 7px;
-        border-radius: 10px;
-        white-space: nowrap;
-      }
-      .t-both {
-        background: var(--green-bg);
-        color: var(--green);
-      }
-      .t-opus {
-        background: var(--blue-bg);
-        color: var(--blue);
-      }
-      .t-sol {
-        background: var(--violet-bg);
-        color: var(--violet);
-      }
-      .t-new {
-        background: var(--amber-bg);
-        color: var(--amber);
-      }
-      .t-bug {
-        background: var(--red-bg);
-        color: var(--red);
-      }
-      .diagram {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 8px;
-        margin: 12px 0;
-        overflow-x: auto;
-      }
-      .diagram svg {
-        display: block;
-        width: 100%;
-        height: auto;
-        min-width: 900px;
-      }
-      .phase {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-left-width: 6px;
-        border-radius: 8px;
-        padding: 14px 18px;
-        margin: 18px 0;
-      }
-      .phase h3 {
-        margin-top: 0;
-      }
-      .phase .lead {
-        font-size: 15.5px;
-        margin: 0 0 10px;
-      }
-      .phase .grid {
-        display: grid;
-        grid-template-columns: 1.5fr 1fr;
-        gap: 22px;
-      }
-      .phase h5 {
-        margin: 8px 0 4px;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--muted);
-      }
-      .phase ol,
-      .phase ul {
-        margin: 0;
-        padding-left: 20px;
-        font-size: 14.5px;
-        line-height: 1.5;
-      }
-      .phase li {
-        margin-bottom: 7px;
-      }
-      .p0 {
-        border-left-color: var(--red);
-      }
-      .p1 {
-        border-left-color: var(--blue);
-      }
-      .p2 {
-        border-left-color: var(--violet);
-      }
-      .p3 {
-        border-left-color: var(--amber);
-      }
-      .p4 {
-        border-left-color: var(--green);
-      }
-      .src {
-        font-size: 12.5px;
-        color: var(--muted);
-      }
+    :root {
+      --fg: #1d2330;
+      --muted: #5b6475;
+      --bg: #fbfbfd;
+      --card: #ffffff;
+      --line: #d9dde6;
+      --green: #1f8a4c;
+      --green-bg: #e7f5ec;
+      --amber: #b26b00;
+      --amber-bg: #fff3dc;
+      --red: #c0392b;
+      --red-bg: #fde8e6;
+      --blue: #2c5fb3;
+      --blue-bg: #e6eefb;
+      --violet: #6b3fa0;
+      --violet-bg: #f1eafa;
+      --grey-bg: #eef0f4;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        15.5px/1.6 -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Helvetica,
+        Arial,
+        sans-serif;
+      color: var(--fg);
+      background: var(--bg);
+    }
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 28px 80px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 2px;
+    }
+    h2 {
+      font-size: 22px;
+      margin: 48px 0 10px;
+      padding-top: 16px;
+      border-top: 2px solid var(--line);
+    }
+    h3 {
+      font-size: 17px;
+      margin: 22px 0 6px;
+    }
+    p,
+    li {
+      max-width: 920px;
+    }
+    code {
+      font:
+        12.5px/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+      background: var(--grey-bg);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre {
+      background: var(--grey-bg);
+      border-radius: 6px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: 12px;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    nav {
+      margin: 8px 0 0;
+    }
+    nav a {
+      color: var(--blue);
+      margin-right: 14px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .part {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 48px 0 -36px;
+    }
+    .goal {
+      background: var(--card);
+      border-left: 5px solid var(--blue);
+      border-radius: 4px;
+      padding: 12px 18px;
+      margin: 14px 0;
+      font-size: 16.5px;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+    }
+    .step b.n {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .step h4 {
+      margin: 2px 0 6px;
+      font-size: 15px;
+    }
+    .step .ready {
+      margin-top: auto;
+    }
+    .s0 {
+      border-top-color: var(--red);
+    }
+    .s1 {
+      border-top-color: var(--blue);
+    }
+    .s2 {
+      border-top-color: var(--violet);
+    }
+    .s3 {
+      border-top-color: var(--amber);
+    }
+    .s4 {
+      border-top-color: var(--green);
+    }
+    .ready {
+      background: var(--grey-bg);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+    .ready b {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .callout {
+      background: var(--card);
+      border-left: 4px solid var(--amber);
+      padding: 10px 16px;
+      border-radius: 4px;
+      margin: 12px 0;
+    }
+    .decided {
+      border-left-color: var(--green);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi b {
+      display: block;
+      font-size: 24px;
+    }
+    .kpi span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      display: block;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: var(--card);
+      font-size: 13.5px;
+      line-height: 1.45;
+      margin: 10px 0;
+    }
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--grey-bg);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .t-both {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .t-opus {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+    .t-sol {
+      background: var(--violet-bg);
+      color: var(--violet);
+    }
+    .t-new {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .t-bug {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .diagram {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+    .diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 900px;
+    }
+    .phase {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left-width: 6px;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 18px 0;
+    }
+    .phase h3 {
+      margin-top: 0;
+    }
+    .phase .lead {
+      font-size: 15.5px;
+      margin: 0 0 10px;
+    }
+    .phase .grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 22px;
+    }
+    .phase h5 {
+      margin: 8px 0 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .phase ol,
+    .phase ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+    .phase li {
+      margin-bottom: 7px;
+    }
+    .p0 {
+      border-left-color: var(--red);
+    }
+    .p1 {
+      border-left-color: var(--blue);
+    }
+    .p2 {
+      border-left-color: var(--violet);
+    }
+    .p3 {
+      border-left-color: var(--amber);
+    }
+    .p4 {
+      border-left-color: var(--green);
+    }
+    .src {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
     </style>
   </head>
   <body>
@@ -332,11 +332,11 @@
         5.5 as <code>ROADMAP-Opus-5.5.html</code>.
       </p>
       <nav>
-        <a href="#glance">At a glance</a><a href="#why">Why this order</a
-        ><a href="#phases">Phase details</a><a href="#target">Target</a
-        ><a href="#evidence">Evidence</a><a href="#findings">Findings</a
-        ><a href="#decisions">Decisions</a><a href="#risks">Risks</a
-        ><a href="#changes">Changes</a>
+        <a href="#glance">At a glance</a><a href="#why">Why this order</a><a
+          href="#phases"
+        >Phase details</a><a href="#target">Target</a><a href="#evidence"
+        >Evidence</a><a href="#findings">Findings</a><a href="#decisions"
+        >Decisions</a><a href="#risks">Risks</a><a href="#changes">Changes</a>
       </nav>
 
       <!-- ============================================================ -->
@@ -844,12 +844,12 @@
                 </ul>
               </li>
               <li>
-                <b><code>runs.log</code></b
-                >: at the end of each run, scrape-fx appends one block, built
-                from the metrics above; failed and stopped runs get a block too,
-                with the failure and its rejected page (P0.3). It replaces the
-                end-of-run summary lines, on stdout and in the run's own log
-                too. A run that died without ending gets a
+                <b><code>runs.log</code></b>: at the end of each run, scrape-fx
+                appends one block, built from the metrics above; failed and
+                stopped runs get a block too, with the failure and its rejected
+                page (P0.3). It replaces the end-of-run summary lines, on stdout
+                and in the run's own log too. A run that died without ending
+                gets a
                 <code>DID NOT END</code> block from the next run.
                 <pre><code>--- 2026-12-10 03:04Z → 03:26Z  PASS 22m 24s  1464 books  published
 attempts  2965: ok 2943 · timeout 20 · waf-challenge 2
@@ -862,10 +862,8 @@ latency      p50      p95      max
   book     1.333s   1.778s   8.464s</code></pre>
               </li>
               <li>
-                <b><code>monitor</code> → <code>changes.log</code></b
-                >, which replaces <code>compare</code> (<code
-                  >apps/compare</code
-                >
+                <b><code>monitor</code> → <code>changes.log</code></b>, which
+                replaces <code>compare</code> (<code>apps/compare</code>
                 renamed).
                 <ul>
                   <li>
@@ -898,11 +896,11 @@ latency      p50      p95      max
                     their length change. Order moves are listed separately.
                   </li>
                   <li>
-                    <b>Isolated:</b> its own directory and entry point
-                    (<code>src/monitor/</code>). It imports nothing from the
-                    scraper and diffs plain JSON generically, so it doesn't
-                    depend on the schema either. Removing it is one directory
-                    and its lines in the cron.
+                    <b>Isolated:</b> its own directory and entry point (<code
+                    >src/monitor/</code>). It imports nothing from the scraper
+                    and diffs plain JSON generically, so it doesn't depend on
+                    the schema either. Removing it is one directory and its
+                    lines in the cron.
                   </li>
                   <li>
                     <b>Never blocks a publish</b> (checks and CUE are the gate).
@@ -1466,39 +1464,28 @@ order: 1 moved
       <h2 id="evidence">Evidence, to 2026-12-09</h2>
       <div class="kpis">
         <div class="kpi">
-          <b>56 / 57</b
-          ><span
-            >scrape-fx runs that ended passed (log files Dec 5 05:24 to Dec 9
-            21:26 UTC, any start time). One failure: an unknown 200 book page
-            (<i>The Nordic Theory of Everything</i>). One more run was
-            interrupted by a container restart.</span
-          >
+          <b>56 / 57</b><span>scrape-fx runs that ended passed (log files Dec 5
+            05:24 to Dec 9 21:26 UTC, any start time). One failure: an unknown
+            200 book page (<i>The Nordic Theory of Everything</i>). One more run
+            was interrupted by a container restart.</span>
         </div>
         <div class="kpi">
-          <b>47 / 56</b
-          ><span
-            >old-app runs that passed (log files since Dec 5 07:00 UTC). Of the
-            9 failures, 8 were while reading the session and 1 was an unknown
-            200 book page on a <i>different</i> book (<i>Life After Life</i>). 6
-            of the 9 failed logs mention a WAF challenge.</span
-          >
+          <b>47 / 56</b><span>old-app runs that passed (log files since Dec 5
+            07:00 UTC). Of the 9 failures, 8 were while reading the session and
+            1 was an unknown 200 book page on a <i>different</i> book (<i>Life
+              After Life</i>). 6 of the 9 failed logs mention a WAF
+            challenge.</span>
         </div>
         <div class="kpi">
-          <b>64 pauses</b
-          ><span
-            >in 34 scrape-fx runs: 61 after a WAF challenge, 3 after a failed
-            session check, all recovered. The old app restarts the pass instead,
-            and that is where it fails.</span
-          >
+          <b>64 pauses</b><span>in 34 scrape-fx runs: 61 after a WAF challenge,
+            3 after a failed session check, all recovered. The old app restarts
+            the pass instead, and that is where it fails.</span>
         </div>
         <div class="kpi">
-          <b>67 / 107</b
-          ><span
-            ><code>compare.log</code> entries say <code>same</code>; 39 differ,
-            1 has a file missing. In the last 24 h, all 13 diffs were followed
-            by an exact match (Sol). The sampled diffs were upstream
-            changes.</span
-          >
+          <b>67 / 107</b><span><code>compare.log</code> entries say <code
+            >same</code>; 39 differ, 1 has a file missing. In the last 24 h, all
+            13 diffs were followed by an exact match (Sol). The sampled diffs
+            were upstream changes.</span>
         </div>
       </div>
       <p>
@@ -1689,10 +1676,10 @@ order: 1 moved
 
       <h2 id="decisions">Decisions</h2>
       <div class="callout decided">
-        <b>D1 decided (2026-12-09): retire before the bulk of the Effect work</b
-        >, provided P2 gives good visibility into scrape-fx's failures. Sol's
-        order (keep the old app through the recovery changes) stays on record as
-        the alternative.
+        <b>D1 decided (2026-12-09): retire before the bulk of the Effect
+          work</b>, provided P2 gives good visibility into scrape-fx's failures.
+        Sol's order (keep the old app through the recovery changes) stays on
+        record as the alternative.
       </div>
       <table>
         <tr>
@@ -1844,11 +1831,11 @@ order: 1 moved
       <h3>Revision 4 (P1 decided, #98)</h3>
       <ul>
         <li>
-          P1 rewritten to #98: one read-only saved session file
-          (<code>secrets/scrape-fx/auth.json</code>), sign-in outside any
-          container, no measurement over days, the 2026-12-09 portability check
-          in both directions recorded; D2 and D3 decided. The spike is gone; the
-          P3 conditions that named it now name Docker taking the saved session.
+          P1 rewritten to #98: one read-only saved session file (<code
+          >secrets/scrape-fx/auth.json</code>), sign-in outside any container,
+          no measurement over days, the 2026-12-09 portability check in both
+          directions recorded; D2 and D3 decided. The spike is gone; the P3
+          conditions that named it now name Docker taking the saved session.
         </li>
       </ul>
       <h3>Revision 3 (P2 refined in discussion)</h3>

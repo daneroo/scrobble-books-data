@@ -339,22 +339,23 @@ Options for how two tsconfigs coexist:
   diagnostics): **fetched**.
 
 ```ts
-import { test } from "bun:test";
-import { Effect, Layer, type Scope } from "effect";
-import { TestClock, TestConsole } from "effect/testing";
+import { test } from "bun:test"
+import { Effect, Layer, type Scope } from "effect"
+import { TestClock, TestConsole } from "effect/testing"
 
-const TestEnv = Layer.mergeAll(TestConsole.layer, TestClock.layer());
+const TestEnv = Layer.mergeAll(TestConsole.layer, TestClock.layer())
 export const effectTest = <A, E>(
   name: string,
   body: () => Effect.Effect<
     A,
     E,
     TestClock.TestClock | TestConsole.TestConsole | Scope.Scope
-  >,
+  >
 ) =>
-  test(name, () =>
-    Effect.runPromise(body().pipe(Effect.scoped, Effect.provide(TestEnv))),
-  );
+  test(
+    name,
+    () => Effect.runPromise(body().pipe(Effect.scoped, Effect.provide(TestEnv)))
+  )
 ```
 
 What the run showed:
@@ -401,15 +402,15 @@ What the run showed:
 Run in `/tmp`, **fetched**:
 
 ```ts
-import { BunRuntime } from "@effect/platform-bun";
-import { Effect } from "effect";
+import { BunRuntime } from "@effect/platform-bun"
+import { Effect } from "effect"
 
-const program = Effect.gen(function* () {
-  yield* Effect.log("hello");
-  yield* Effect.sleep("3 seconds");
-}).pipe(Effect.onInterrupt(() => Effect.log("interrupted, finalizer ran")));
+const program = Effect.gen(function*() {
+  yield* Effect.log("hello")
+  yield* Effect.sleep("3 seconds")
+}).pipe(Effect.onInterrupt(() => Effect.log("interrupted, finalizer ran")))
 
-BunRuntime.runMain(program);
+BunRuntime.runMain(program)
 ```
 
 - `bun hello.ts` logs through the pretty logger and exits 0.
