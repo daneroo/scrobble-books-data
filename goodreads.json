@@ -1,5 +1,70 @@
 [
   {
+    "id": "3103683687",
+    "title": "Dune Messiah (Dune, #2)",
+    "bookId": "44492285",
+    "bookURL": "https://www.goodreads.com/book/show/44492285-dune-messiah",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1577043824l/44492285._SY75_.jpg",
+    "isbn": "0593098234",
+    "userRating": 4,
+    "userAddedAt": "2019-12-27T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "3.9",
+    "bookPublished": "1969-07-01",
+    "numPages": "336",
+    "workId": "3634570",
+    "userUpdatedAt": "2026-12-10T08:34:21.882Z",
+    "userReadCount": 2,
+    "userFirstReadAt": "2020-01-05T08:00:00.000Z",
+    "userLastReadAt": "2024-03-22T07:00:00.000Z",
+    "userReview": "",
+    "bookDescription": "Book Two in the Magnificent Dune Chronicles--the Bestselling Science Fiction Adventure of All Time<br /><br /><i>Dune Messiah</i> continues the story of Paul Atreides, better known--and feared--as the man christened Muad'Dib. As Emperor of the Known Universe, he possesses more power than a single man was ever meant to wield. Worshipped as a religious icon by the fanatical Fremens, Paul faces the enmity of the political houses he displaced when he assumed the throne--and a conspiracy conducted within his own sphere of influence.<br /><br />And even as House Atreides begins to crumble around him from the machinations of his enemies, the true threat to Paul comes to his lover, Chani, and the unborn heir to his family's dynasty...<br /><br /><i>Includes an introduction by Brian Herbert</i>",
+    "authorName": "Frank Herbert",
+    "timeline": [
+      {
+        "dateText": "December 27, 2019",
+        "event": "Shelved as: to-read"
+      },
+      {
+        "dateText": "December 27, 2019",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 28, 2019",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "January 5, 2020",
+        "event": "Finished Reading"
+      },
+      {
+        "dateText": "March 20, 2024",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "March 22, 2024",
+        "event": "51.0%"
+      },
+      {
+        "dateText": "March 22, 2024",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "March 22, 2024",
+        "event": "Finished Reading"
+      },
+      {
+        "dateText": "December 10, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 10, 2026",
+        "event": "5.0%"
+      }
+    ]
+  },
+  {
     "id": "9166991238",
     "title": "Bitter Gold Hearts (Garrett P.I., #2)",
     "bookId": "1037242",
@@ -14,7 +79,7 @@
     "bookPublished": "1988",
     "numPages": "288",
     "workId": "286163",
-    "userUpdatedAt": "2026-12-08T08:00:00.000Z",
+    "userUpdatedAt": "2026-12-09T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -33,6 +98,10 @@
       {
         "dateText": "December 8, 2026",
         "event": "21.0%"
+      },
+      {
+        "dateText": "December 9, 2026",
+        "event": "61.0%"
       }
     ]
   },
@@ -6986,7 +7055,7 @@
     "userFirstReadAt": "2026-04-02T07:00:00.000Z",
     "userLastReadAt": "2026-04-02T07:00:00.000Z",
     "userReview": "",
-    "bookDescription": "<b>Winner of the <i>The Financial Times </i>Business Book of the Year<br /><br />An Instant <i>New York Times </i>Bestseller • Named a Best Book of the Year by NPR, <i>Bloomberg</i>, <i>The New Yorker</i>, and <i>The Financial Times</i> <br /><br />From one of our leading chroniclers of the intersection of innovation and capitalism, a landmark reckoning—based on unprecedented access—with one of the world’s most brilliant and driven tech visionaries, and his game-changing company</b><br /><br />Even by the standard of a tech industry stacked with so-called geniuses, Demis Hassabis is a special case. Born poor in North London to immigrant parents, a chess prodigy by age five and wizard coder in his teens, he turned down a seven figure offer before turning 18 to feed his insatiable scientific curiosity at Cambridge. Later, he added a neuroscience PhD to his computer science skills to pursue the dream of artificial general intelligence, the ultimate goal being to unravel the mysteries of biology and theoretical physics and to usher in super-abundance. Alongside a small group of fellow travelers, that is the path he is still on, leading the AI research at Google, winning a Nobel Prize along the way, and imagining machines that will compound, or possibly supplant, the human understanding of the universe.<br /><br />Hassabis has given Sebastian Mallaby a great deal of his time, sitting for over thirty hours of conversation. But Mallaby has also drawn from Hassabis's detractors, such as his estranged cofounder Mustafa Suleyman; from his rivals, such as OpenAI's leading scientist Ilya Sutskever; and from academic pioneers who now fear for human survival, such as Nobel laureate Geoffrey Hinton. The result is a revelatory account of a singular figure and his company and a profound reckoning with this protean field as it leaps from the periphery to the center of our consciousness.<br /><br />No one questions Hassabis’s brilliance. There are those who, like Elon Musk, have at times regarded him as an \"evil genius.\" He is in a game where the stakes are matched only by the exorbitant costs — for talent, and for compute. Celebrated scientists pursue the technology because they cannot resist the sweetness of discovery. Others pursue it for money or power. The inventors believe they control their technology, but often, the technology controls them.<br /><br />Despite Hassabis’s pivotal role inside Google’s engine room, this is not a Silicon Valley story. Hassabis deals with the Valley and takes its money, but remains outside and furiously critical of it, lambasting its leaders in conversation with Mallaby. The end of this race cannot be known, but as this great book shows us, Hassabis's quest to will a new form of cognition into the world is a defining story for our era.",
+    "bookDescription": "<b>NEW YORK TIMES Bestseller • One of Barack Obama's Favorite Books of the Year • Winner of the <i>The Financial Times </i>Business Book of the Year<br /><br />\"Through Hassabis’ story, Mallaby captures the intense competition among the individuals and companies on the frontier of AI, and explores the technology’s potential benefits and risks, with an increasing concern about the safety threats. Well written, engaging and timely.” —Robert E. Rubin, <i>Bloomberg</i>, Best Books of 2026<br /><br />Named a Best Book of the Year by NPR, <i>Bloomberg</i>, <i>The New Yorker</i>, and <i>The Financial Times</i> <br /><br />From one of our leading chroniclers of the intersection of innovation and capitalism, a landmark reckoning—based on unprecedented access—with one of the world’s most brilliant and driven tech visionaries, and his game-changing company</b><br /><br />Even by the standard of a tech industry stacked with so-called geniuses, Demis Hassabis is a special case. Born poor in North London to immigrant parents, a chess prodigy by age five and wizard coder in his teens, he turned down a seven figure offer before turning 18 to feed his insatiable scientific curiosity at Cambridge. Later, he added a neuroscience PhD to his computer science skills to pursue the dream of artificial general intelligence, the ultimate goal being to unravel the mysteries of biology and theoretical physics and to usher in super-abundance. Alongside a small group of fellow travelers, that is the path he is still on, leading the AI research at Google, winning a Nobel Prize along the way, and imagining machines that will compound, or possibly supplant, the human understanding of the universe.<br /><br />Hassabis has given Sebastian Mallaby a great deal of his time, sitting for over thirty hours of conversation. But Mallaby has also drawn from Hassabis's detractors, such as his estranged cofounder Mustafa Suleyman; from his rivals, such as OpenAI's leading scientist Ilya Sutskever; and from academic pioneers who now fear for human survival, such as Nobel laureate Geoffrey Hinton. The result is a revelatory account of a singular figure and his company and a profound reckoning with this protean field as it leaps from the periphery to the center of our consciousness.<br /><br />No one questions Hassabis’s brilliance. There are those who, like Elon Musk, have at times regarded him as an \"evil genius.\" He is in a game where the stakes are matched only by the exorbitant costs — for talent, and for compute. Celebrated scientists pursue the technology because they cannot resist the sweetness of discovery. Others pursue it for money or power. The inventors believe they control their technology, but often, the technology controls them.<br /><br />Despite Hassabis’s pivotal role inside Google’s engine room, this is not a Silicon Valley story. Hassabis deals with the Valley and takes its money, but remains outside and furiously critical of it, lambasting its leaders in conversation with Mallaby. The end of this race cannot be known, but as this great book shows us, Hassabis's quest to will a new form of cognition into the world is a defining story for our era.",
     "authorName": "Sebastian Mallaby",
     "timeline": [
       {
@@ -8807,7 +8876,7 @@
     "userAddedAt": "2025-11-06T08:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.3",
+    "averageRating": "4.2",
     "bookPublished": "2025-11-04",
     "numPages": "602",
     "workId": "230990379",
@@ -10148,7 +10217,7 @@
     "userAddedAt": "2025-11-28T08:00:00.000Z",
     "userShelf": "to-read",
     "userTags": [],
-    "averageRating": "3.5",
+    "averageRating": "3.6",
     "bookPublished": "",
     "numPages": "320",
     "workId": "242072281",
@@ -29334,63 +29403,6 @@
     ]
   },
   {
-    "id": "3103683687",
-    "title": "Dune Messiah (Dune, #2)",
-    "bookId": "44492285",
-    "bookURL": "https://www.goodreads.com/book/show/44492285-dune-messiah",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1577043824l/44492285._SY75_.jpg",
-    "isbn": "0593098234",
-    "userRating": 4,
-    "userAddedAt": "2019-12-27T08:00:00.000Z",
-    "userShelf": "read",
-    "userTags": [],
-    "averageRating": "3.9",
-    "bookPublished": "1969-07-01",
-    "numPages": "336",
-    "workId": "3634570",
-    "userUpdatedAt": "2024-03-23T05:16:37.001Z",
-    "userReadCount": 2,
-    "userFirstReadAt": "2020-01-05T08:00:00.000Z",
-    "userLastReadAt": "2024-03-22T07:00:00.000Z",
-    "userReview": "",
-    "bookDescription": "Book Two in the Magnificent Dune Chronicles--the Bestselling Science Fiction Adventure of All Time<br /><br /><i>Dune Messiah</i> continues the story of Paul Atreides, better known--and feared--as the man christened Muad'Dib. As Emperor of the Known Universe, he possesses more power than a single man was ever meant to wield. Worshipped as a religious icon by the fanatical Fremens, Paul faces the enmity of the political houses he displaced when he assumed the throne--and a conspiracy conducted within his own sphere of influence.<br /><br />And even as House Atreides begins to crumble around him from the machinations of his enemies, the true threat to Paul comes to his lover, Chani, and the unborn heir to his family's dynasty...<br /><br /><i>Includes an introduction by Brian Herbert</i>",
-    "authorName": "Frank Herbert",
-    "timeline": [
-      {
-        "dateText": "December 27, 2019",
-        "event": "Shelved as: to-read"
-      },
-      {
-        "dateText": "December 27, 2019",
-        "event": "Shelved"
-      },
-      {
-        "dateText": "December 28, 2019",
-        "event": "Started Reading"
-      },
-      {
-        "dateText": "January 5, 2020",
-        "event": "Finished Reading"
-      },
-      {
-        "dateText": "March 20, 2024",
-        "event": "Started Reading"
-      },
-      {
-        "dateText": "March 22, 2024",
-        "event": "51.0%"
-      },
-      {
-        "dateText": "March 22, 2024",
-        "event": "99.0%"
-      },
-      {
-        "dateText": "March 22, 2024",
-        "event": "Finished Reading"
-      }
-    ]
-  },
-  {
     "id": "4824148727",
     "title": "Jhegaala (Vlad Taltos, #11)",
     "bookId": "2255792",
@@ -43153,7 +43165,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "A “splendid” ( The Wall Street Journal ) account of one of history’s most important and yet little-known wars, the campaign culminating in the Battle of Actium in 31 BC, whose outcome determined the future of the Roman Empire.<br /><br />Following Caesar’s assassination and Mark Antony’s defeat of the conspirators who killed Caesar, two powerful men remained in Rome—Antony and Caesar’s chosen heir, young Octavian, the future Augustus. When Antony fell in love with the most powerful woman in the world, Egypt’s ruler Cleopatra, and thwarted Octavian’s ambition to rule the empire, another civil war broke out. In 31 BC one of the largest naval battles in the ancient world took place—more than 600 ships, almost 200,000 men, and one woman—the Battle of Actium. Octavian prevailed over Antony and Cleopatra, who subsequently killed themselves.<br /><br />The Battle of Actium had great consequences for the empire. Had Antony and Cleopatra won, the empire’s capital might have moved from Rome to Alexandria, Cleopatra’s capital, and Latin might have become the empire’s second language after Greek, which was spoken throughout the eastern Mediterranean, including Egypt.<br /><br />In this “superbly recounted” ( The National Review ) history, Barry Strauss, ancient history authority, describes this consequential battle with the drama and expertise that it deserves. The War That Made the Roman Empire is essential history that features three of the greatest figures of the ancient world.",
+    "bookDescription": "<b>A “splendid” (</b><b>\n  <i>The Wall Street Journal</i>\n</b><b>) account of one of ancient history’s most important and yet little-known wars, the campaign culminating in the Battle of Actium in 31 BC, whose outcome determined the future of the Roman Empire.</b><br /><br />Following Caesar’s assassination and Mark Antony’s defeat of the conspirators who killed Caesar, two powerful men remained in Rome—Antony and Caesar’s chosen heir, young Octavian, the future Augustus. When Antony fell in love with the most powerful woman in the world, Egypt’s ruler Cleopatra, and thwarted Octavian’s ambition to rule the empire, another Roman civil war broke out. In 31 BC one of the largest naval battles in the ancient world took place—more than 600 ships, almost 200,000 men, and one woman—the Battle of Actium. Octavian prevailed over Antony and Cleopatra, who subsequently killed themselves.<br /><br />The Battle of Actium had great consequences for the empire. Had Antony and Cleopatra won, the empire’s capital might have moved from Rome to Alexandria, Cleopatra’s capital, and Latin might have become the empire’s second language after Greek, which was spoken throughout the eastern Mediterranean, including Egypt.<br /><br />In this “superbly recounted” (<i>The National Review</i>) history, Barry Strauss, an authority on ancient military history, describes this consequential battle with the drama and expertise that it deserves. <i>The War That Made the Roman Empire</i> is essential history that features three of the greatest figures of the ancient world.",
     "authorName": "Barry S. Strauss",
     "timeline": [
       {
