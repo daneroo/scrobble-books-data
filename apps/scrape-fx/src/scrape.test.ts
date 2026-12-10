@@ -15,7 +15,6 @@ import {
   reviewPage,
   SAVED_REVIEWS
 } from "./testing/fake-goodreads.ts"
-import { oldAppOutput } from "./testing/old-app.ts"
 import { requestsOver } from "./testing/requests.ts"
 
 let dir: string
@@ -56,9 +55,15 @@ async function run(fake: FakeGoodreads, { path = output(), cueSchema }: { path?:
 const smallList = () => realList().slice(0, 50)
 
 /**
- * The full list's runs, for the same-output test: the new app's takes about
- * 1.7 s and the old app's about 2.5 s locally, up to twice that on GitHub's
- * runner; past bun's default 5 s.
+ * The old app's goodreads.json on the full list of the fake Goodreads,
+ * frozen (#101): generated twice by its own code, byte-identical (cmp), with
+ * `src/testing/old-app.ts` as of commit 840df4386 (deleted since).
+ */
+const FROZEN = join(import.meta.dir, "../fixtures/frozen-goodreads-1450.json")
+
+/**
+ * The full list's run: about 1.7 s locally, up to twice that on GitHub's
+ * runner; too close to bun's default 5 s.
  */
 const FULL_RUN_TIMEOUT = 30_000
 
@@ -93,7 +98,7 @@ describe("a passing run on the fake Goodreads", () => {
   })
 
   test(
-    "on the fake Goodreads, goodreads.json is byte-identical (cmp) to the old app's on the same fake pages",
+    "on the fake Goodreads, goodreads.json is byte-identical (cmp) to the old app's, frozen, on the same fake pages",
     async () => {
       const { result } = passing
       if (result._tag !== "Success") throw new Error(String(result.failure))
@@ -102,13 +107,10 @@ describe("a passing run on the fake Goodreads", () => {
       expect(await readdir(dirname(written()))).toEqual(["goodreads.json"])
       expect(Goodreads.parse(await Bun.file(written()).json())).toHaveLength(1450)
 
-      const old = join(dir, "old-app", "goodreads.json")
-      await oldAppOutput(fakeGoodreads(realList()).fetch, FIXTURE_USER, old)
-      const cmp = Bun.spawnSync(["cmp", old, written()])
+      const cmp = Bun.spawnSync(["cmp", FROZEN, written()])
       expect(cmp.stdout.toString()).toBe("")
       expect(cmp.exitCode).toBe(0)
-    },
-    FULL_RUN_TIMEOUT
+    }
   )
 
   test("a work on the list twice: a warning on a passing run, the count logged, the works returned", () => {

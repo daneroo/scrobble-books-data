@@ -1,29 +1,31 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { Effect, type Result } from "effect"
-import { cp, mkdtemp, readdir, rm } from "node:fs/promises"
+import { cp, mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { PageSource } from "./page-source.ts"
 import { offline, reproduce } from "./reference.ts"
-import { fakeGoodreads, FIXTURE_USER, realList, type Row } from "./testing/fake-goodreads.ts"
-import { oldAppOutput } from "./testing/old-app.ts"
+import { FIXTURE_USER, realList } from "./testing/fake-goodreads.ts"
+import { bookURL, savePages } from "./testing/saved-pages.ts"
 
 /**
- * One run of the old app's own code on the fake Goodreads (the first 50
- * rows of the full list: one list page), its data directory `saved/`, ended
- * as with `--save-pages`: its pages stay in `saved/pages/`. Its
- * `goodreads.json`, published outside it here, is then copied beside them,
- * as the reference run is laid out in `data/reference/`.
+ * A saved run laid out as the reference run is in `data/reference/`: the
+ * fake Goodreads' pages for the first 50 rows of the full list (one list
+ * page) in `saved/pages/`, under the old page names, and beside them the
+ * old app's goodreads.json on those pages, frozen (#101): generated twice by
+ * its own code, byte-identical (cmp), with `src/testing/old-app.ts` as of
+ * commit 840df4386 (deleted since), whose saved pages were byte-identical
+ * (diff -r) to the ones `savePages` writes.
  */
+const FROZEN = join(import.meta.dir, "../fixtures/frozen-goodreads-50.json")
 let dir: string
 const saved = () => join(dir, "saved")
 const rows = () => realList().slice(0, 50)
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), "scrape-fx-reference-"))
-  const published = join(dir, "published", "goodreads.json")
-  await oldAppOutput(fakeGoodreads(rows()).fetch, FIXTURE_USER, published, { savePages: saved() })
-  await cp(published, join(saved(), "goodreads.json"))
+  await savePages(rows(), join(saved(), "pages"))
+  await cp(FROZEN, join(saved(), "goodreads.json"))
 })
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true })
@@ -41,13 +43,6 @@ const failureOf = <A, E>(result: Result.Result<A, E>) => {
   return result.failure
 }
 
-/** A row's book URL, as its list row links it: `/book/show/<bookId>-<slug>`. */
-const bookURL = (row: Row) => {
-  const path = /href="(\/book\/show\/[^"]+)"/.exec(row.html)?.[1]
-  if (path === undefined) throw new Error(`no book link in row ${row.id}`)
-  return `https://www.goodreads.com${path}`
-}
-
 /** `PageSource.saved(pages)`'s answer for `url`. */
 const savedPage = (pages: string, url: string) =>
   run(
@@ -56,16 +51,7 @@ const savedPage = (pages: string, url: string) =>
     }).pipe(Effect.provide(PageSource.saved(pages)))
   )
 
-test("the old app saves the pages under its own names: one list page, a review and a book page per book", async () => {
-  expect((await readdir(saved())).toSorted()).toEqual(["goodreads.json", "pages"])
-  const names = await readdir(join(saved(), "pages"))
-  expect(names).toContain("list-p01.html")
-  expect(names.filter((name) => /^review-\d+\.html$/.test(name))).toHaveLength(50)
-  expect(names.filter((name) => /^book-\d+\.html$/.test(name))).toHaveLength(50)
-  expect(names).toHaveLength(101)
-})
-
-test("offline on the old app's saved pages, the new app writes a goodreads.json byte-identical (cmp) to that run's", async () => {
+test("offline on the saved pages, the new app writes a goodreads.json byte-identical (cmp) to the old app's, frozen", async () => {
   const out = join(dir, "new", "goodreads.json")
   const result = await reproduced({ dir: saved(), out })
   if (result._tag !== "Success") throw new Error(String(result.failure))
@@ -75,7 +61,7 @@ test("offline on the old app's saved pages, the new app writes a goodreads.json 
   expect(Bun.spawnSync(["cmp", join(saved(), "goodreads.json"), out]).exitCode).toBe(0)
 })
 
-test("a saved page is read by the old app's name for its URL: list by page, review by id, book by its id", async () => {
+test("a saved page is read by its old page name for its URL: list by page, review by id, book by its id", async () => {
   const pages = join(saved(), "pages")
   const [row] = rows()
   const urls = [

@@ -18,8 +18,16 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
 - `bun run reference <dir> <out>`: the new app offline on a saved old-app run
   (`<dir>/pages/` as `--save-pages` leaves `data/scrape/pages/`, and that
   run's `<dir>/goodreads.json`), writing `<out>`, then `cmp`; exits 1 unless
-  byte-identical. The reference run is `../../data/reference/`, checked with
-  `bun run reference ../data/reference ../data/reference/offline/goodreads.json`.
+  byte-identical. The reference run is `../../data/reference/` (local only),
+  checked with
+  `bun run reference ../../data/reference ../../data/reference/offline/goodreads.json`.
+- No test runs the old app's code (#101). The same-output tests cmp against
+  its `goodreads.json`, frozen once on the fake Goodreads
+  (`src/testing/fake-goodreads.ts`): `fixtures/frozen-goodreads-1450.json`
+  (the full list, `src/scrape.test.ts`) and `fixtures/frozen-goodreads-50.json`
+  (its first 50 rows, `src/reference.test.ts`, on pages written under the old
+  page names by `src/testing/saved-pages.ts`). Fixtures are byte for byte:
+  never formatted (dprint skips `fixtures/`), never edited by hand.
 - `bun run scrape` (`src/main.ts`, `--help`): a real run, the old app's options
   and defaults; the saved session `../../secrets/scrape-fx/auth.json`
   (Playwright storage state, `src/session.ts`), read before any request in a
