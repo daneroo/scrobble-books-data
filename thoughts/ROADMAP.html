@@ -366,13 +366,13 @@
           <b class="n">P1</b>
           <h4>Own sign-in and tests</h4>
           <div class="body">
-            Portable <code>auth.json</code> signed in on the Mac, a session
-            adapter written in Effect, and a frozen test baseline instead of
-            running the old app.
+            A portable saved session (<code>auth.json</code>), signed in outside
+            any container and read by every run, a browser seam in Effect, and a
+            frozen test baseline instead of running the old app.
           </div>
           <div class="ready">
-            <b>Ready when</b>scrape-fx signs in, runs and passes CI with nothing
-            from <code>apps/scrape</code>.
+            <b>Ready when</b>scrape-fx signs in, reuses its session in Docker
+            and passes CI with nothing from <code>apps/scrape</code>.
           </div>
         </div>
         <div class="step s2">
@@ -448,12 +448,11 @@
           <text x="32" y="42" font-weight="700" font-size="13">
             P1 · Own sign-in and tests
           </text>
-          <text x="32" y="64">1.1 spike: auth.json Mac → Docker</text>
-          <text x="32" y="82">1.2 fx login command (headed)</text>
-          <text x="32" y="100">1.3 Session in Effect (scoped)</text>
-          <text x="32" y="118">1.4 Docker on auth.json</text>
-          <text x="32" y="136">1.5 frozen baseline replaces</text>
-          <text x="44" y="152">old-app.ts; CI stands alone</text>
+          <text x="32" y="64">1.1 Session from auth.json (scoped)</text>
+          <text x="32" y="82">1.2 fx login (visible browser)</text>
+          <text x="32" y="100">1.3 frozen baseline replaces</text>
+          <text x="44" y="118">old-app.ts; CI stands alone</text>
+          <text x="32" y="136">1.4 Docker on auth.json</text>
           <text x="32" y="196" fill="#2c5fb3">Compare keeps running:</text>
           <text x="32" y="212" fill="#2c5fb3">it watches the auth change</text>
           <line
@@ -548,7 +547,7 @@
           <text x="707" y="154">3.6 docs, skills, ADRs</text>
           <text x="707" y="172">3.7 clean-checkout check</text>
           <text x="707" y="212" fill="#b26b00">
-            desktop removal: only if P1.1 passed
+            desktop removal: only if Docker takes auth.json
           </text>
           <line
             x1="915"
@@ -712,64 +711,51 @@
       <div class="phase p1">
         <h3>P1 · Own sign-in and tests</h3>
         <p class="lead">
-          Portable auth goes first, because it decides how much of the Docker
-          setup can go.
+          One saved session file replaces three browser profiles: decided in #98
+          (2026-12-09), after a portability check in both directions.
         </p>
         <div class="grid">
           <div>
             <h5>Work</h5>
             <ol>
               <li>
-                <b>Spike: the storage-state round trip.</b> Sign in on the Mac
-                in a headed browser, save with
-                <code>storageState({ path, indexedDB: true })</code>, then load
-                the file into a fresh headless Chromium in Linux Docker: is the
-                home page signed in? Then measure over days:
-                <ul>
-                  <li>how long the session lasts;</li>
-                  <li>
-                    whether Goodreads/Amazon rotate cookies, so that refreshed
-                    state must be written back (D2);
-                  </li>
-                  <li>
-                    how a Mac User-Agent paired with a Linux browser is treated;
-                  </li>
-                  <li>
-                    whether the session check still clears a WAF challenge (the
-                    <code>aws-waf-token</code> cookie).
-                  </li>
-                </ul>
+                <b>Session from the saved session file (#99).</b> Every run
+                reads <code>secrets/scrape-fx/auth.json</code> (Playwright
+                storage state) in a fresh headless Chromium, with no profile,
+                through one Effect browser seam: browser and context as
+                <code>acquireRelease</code>, polling on <code>Clock</code> +
+                <code>Schedule</code> with explicit deadlines (30 s to settle,
+                20 s per step). It sends the cookies and its own User-Agent
+                (“HeadlessChrome” made “Chrome”). A missing file is signed out.
+                A run never writes the file (D2). The session service's
+                behaviour is unchanged. Tests use a fake browser, including one
+                that checks an interrupted read leaves Chromium closed. The
+                copied <code>saved-session.ts</code> is deleted.
               </li>
               <li>
-                <b><code>login</code> in scrape-fx.</b> A headed Playwright
-                sign-in written in Effect. It writes
-                <code>auth.json</code> atomically and reports signed in or out.
-                Its location mirrors <code>data/&lt;app&gt;/</code>, e.g.
-                <code>secrets/&lt;app&gt;/auth.json</code>.
+                <b><code>bun run login</code> in scrape-fx (#100).</b> Checks
+                the saved session first and opens no browser when it is signed
+                in or the check is challenged. Otherwise it opens a visible
+                browser outside any container (D3), preloaded with the old file.
+                On close it saves a dated file, reads it headless, and renames
+                it to <code>auth.json</code> only when it is signed in.
               </li>
               <li>
-                <b>Session adapter in Effect.</b> Browser and context as
-                <code>acquireRelease</code> resources, polling on
-                <code>Clock</code> + <code>Schedule</code> with explicit
-                deadlines. Test interruption <i>at the browser seam</i>: after a
-                stop, Chromium is closed and the profile lock released. Delete
-                the copied <code>saved-session.ts</code>.
-              </li>
-              <li>
-                <b>Docker on <code>auth.json</code>.</b> Mount it (read-only
-                unless the spike says write-back). Delete
-                <code>browser-profile-fx/</code> and
-                <code>just docker-fx-profile</code>. The old app keeps its own
-                profile and desktop, untouched.
-              </li>
-              <li>
-                <b>Frozen baseline.</b> Freeze today's old-app outputs for the
-                fake-Goodreads scenarios as expected files for CI (scrubbed),
-                and keep the local real-page replay
+                <b>Frozen baseline (#101).</b> Freeze today's old-app outputs
+                for the fake-Goodreads scenarios as expected files for CI,
+                checked to be deterministic. Keep the local real-page replay
                 (<code>data/reference/</code>: 1,461 books, 2,937 pages). Delete
                 <code>testing/old-app.ts</code>. <code>unit-fx.yml</code> stops
                 installing root dependencies and stops triggering on
                 <code>apps/scrape</code>.
+              </li>
+              <li>
+                <b>Docker on <code>auth.json</code> (#102).</b> The service
+                mounts <code>secrets/scrape-fx/</code> read-only (the folder, so
+                a new sign-in reaches the next run). Delete
+                <code>browser-profile-fx/</code> and
+                <code>just docker-fx-profile</code>. The old app keeps its own
+                profile and desktop, untouched.
               </li>
             </ol>
           </div>
@@ -777,32 +763,37 @@
             <h5>Notes</h5>
             <ul>
               <li>
-                <b>Checked:</b> both storage-state APIs are in the installed
-                Playwright 1.65.1. <b>Unverified:</b> whether Goodreads accepts
-                a moved session, and for how long. The spike decides items 2–4.
+                <b>Checked (2026-12-09, ~8 pm EST):</b> the file moves in both
+                directions. A session saved from the Mac profile and one saved
+                inside a container from the Docker profile each showed the home
+                page signed in, loaded alone into a fresh headless Chromium,
+                both on the Mac and in a new
+                <code>scrobble-scrape-fx</code> container. These were single
+                home-page loads, not full runs.
               </li>
               <li>
-                <b>If the spike fails:</b> move today's profile-based login and
-                its Docker desktop into scrape-fx (Sol's fallback). The coupling
-                still goes; the desktop and GUI base image stay through P3.
+                <b>Not measured, on purpose:</b> how long a session lasts and
+                whether cookies rotate. No measurement over days before P1; it
+                is seen after P1 lands, and only that could reopen D2.
               </li>
               <li>
                 Sign-ins are rate-sensitive (about 6 an hour triggered device
-                verification before), so use one sign-in per spike session. The
-                scraper never signs in; a person does.
+                verification before), so <code>login</code> checks first and
+                signs in only when the session is signed out. The scraper never
+                signs in; a person does.
               </li>
               <li>
-                Today's copied reader: an interrupted run stops <i>waiting</i>,
-                but Chromium carries on until the promise's
+                Before #99, the copied reader stopped <i>waiting</i> on an
+                interrupted run, but Chromium carried on until the promise's
                 <code>finally</code>, outside Effect's scope (Sol's correction).
-                Item 3 fixes that.
+                The browser seam closes it.
               </li>
             </ul>
             <div class="ready">
               <b>Ready when</b>after a fresh sign-in, scrape-fx runs in Docker,
-              renews or reuses its session, and passes CI and the frozen replay
-              with nothing from <code>apps/scrape</code>: no profile copy, no
-              import, no CI dependency.
+              reuses its session, and passes CI and the frozen replay with
+              nothing from <code>apps/scrape</code>: no profile copy, no import,
+              no CI dependency.
             </div>
           </div>
         </div>
@@ -978,7 +969,8 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
                 Dockerfile, <code>docker-fx-profile</code>,
                 <code>infra/scrape/config/autostart</code>. Delete
                 <code>docker-login</code>, the <code>login</code> service and
-                the GUI base image <b>only if the P1 spike passed</b>; otherwise
+                the GUI base image <b>only if Docker takes the saved session</b>
+                (a scheduled scrape-fx run in Docker passes on it); otherwise
                 they move to scrape-fx's image.
               </li>
               <li>
@@ -1435,7 +1427,8 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
         <code>apps/compare</code>, <code>browser-profile*</code>,
         <code>just docker-fx-profile</code>, Zod, the copied
         <code>saved-session.ts</code>, <code>testing/old-app.ts</code>, and the
-        root ESLint/TS 6 toolchain. <b>Gone only if the P1 spike passes:</b> the
+        root ESLint/TS 6 toolchain.
+        <b>Gone only if Docker takes the saved session:</b> the
         <code>login</code> desktop service, <code>docker-login</code>, and the
         GUI base image.
       </p>
@@ -1691,14 +1684,22 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
             Read-only (one writer: login) · write-back (lasts longer, but two
             writers)
           </td>
-          <td>The spike decides; read-only if the session lasts.</td>
+          <td>
+            <b>Decided (#98): read-only.</b> <code>login</code> is the only
+            writer. Write-back is revisited only if sessions expire in practice.
+          </td>
           <td>P1</td>
         </tr>
         <tr>
           <td>D3</td>
           <td>Where to sign in</td>
-          <td>Mac only · Mac plus a Docker desktop as fallback</td>
-          <td>Mac only if the spike passes.</td>
+          <td>Outside any container · plus a Docker desktop as fallback</td>
+          <td>
+            <b>Decided (#98): outside any container</b>, in a visible browser,
+            on any machine. A Docker desktop for scrape-fx only if Docker
+            rejects the saved session: first try saving the sign-in's User-Agent
+            beside it, then a second session file on the Docker side.
+          </td>
           <td>P1</td>
         </tr>
         <tr>
@@ -1766,8 +1767,10 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
       <ul>
         <li>
           <b>Goodreads may not accept a session moved between machines</b>, or
-          may tie it to a device or User-Agent. Contained by the P1 spike and
-          the profile-based fallback.
+          may tie it to a device or User-Agent. Reduced by the 2026-12-09 check
+          in both directions (single home-page loads); not closed until a full
+          scheduled scrape-fx run in Docker passes on the saved session (#102).
+          Fallback: a Docker desktop (D3).
         </li>
         <li>
           <b>One publisher.</b> A bad run reaches the Scrobblecast site until
@@ -1786,6 +1789,16 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
       </ul>
 
       <h2 id="changes">Changes</h2>
+      <h3>Revision 4 (P1 decided, #98)</h3>
+      <ul>
+        <li>
+          P1 rewritten to #98: one read-only saved session file
+          (<code>secrets/scrape-fx/auth.json</code>), sign-in outside any
+          container, no measurement over days, the 2026-12-09 portability check
+          in both directions recorded; D2 and D3 decided. The spike is gone; the
+          P3 conditions that named it now name Docker taking the saved session.
+        </li>
+      </ul>
       <h3>Revision 3 (P2 refined in discussion)</h3>
       <ul>
         <li>

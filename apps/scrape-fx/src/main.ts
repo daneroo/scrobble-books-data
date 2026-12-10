@@ -211,7 +211,7 @@ export const command = Command.make("scrape", flags, (flags) =>
       return RunLog.layer({ dir: PATHS.logs, secrets: [yield* goodreadsUser] })
     }))),
     Command.withDescription(
-      `Uses the Goodreads session saved by bun run login (secrets/browser-profile/; it never signs in), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape-fx/goodreads.json (not the repo's, which is the old app's), checked by CUE first. Any failure is named, exits 1, and leaves that file as it was.
+      `Uses the saved Goodreads session, secrets/scrape-fx/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run bun run login in apps/scrape-fx/), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape-fx/goodreads.json (not the repo's, which is the old app's), checked by CUE first. Any failure is named, exits 1, and leaves that file as it was.
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the run can still end before the next scheduled run.
 

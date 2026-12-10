@@ -227,10 +227,10 @@ effectTest(
         PageSource,
         PageSource.of({ get: (url) => Effect.sync(() => requested.push(url)).pipe(Effect.as("")) })
       )
-      const session = Session.fromReader(async () => {
+      const session = Session.fromReader(Effect.sync(() => {
         reads.push("read")
-        return { ok: true, cookie: "", userAgent: "" }
-      })
+        return { cookie: "", userAgent: "" }
+      }))
       const output = join(dir, "goodreads.json")
       const layer = withPublisher(
         true,

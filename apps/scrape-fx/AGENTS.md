@@ -21,7 +21,12 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   byte-identical. The reference run is `../../data/reference/`, checked with
   `bun run reference ../data/reference ../data/reference/offline/goodreads.json`.
 - `bun run scrape` (`src/main.ts`, `--help`): a real run, the old app's options
-  and defaults; the session `bun run login` saved (`secrets/browser-profile/`),
+  and defaults; the saved session `../../secrets/scrape-fx/auth.json`
+  (Playwright storage state, `src/session.ts`), read before any request in a
+  fresh headless Chromium through the browser seam (`src/browser.ts`; tests
+  use `src/testing/fake-browser.ts`, no test touches the file) and never
+  written; missing or signed out, the run fails as signed-out (run
+  `bun run login` in `apps/scrape-fx/`); no browser profile;
   `GOODREADS_USER` from `secrets/GOODREADS.env`, the S3 key from
   `secrets/S3.env`; writes
   `../../data/scrape-fx/goodreads.json` (never the repo's), pages with
@@ -55,9 +60,11 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   (`S3.env` read-only), an hour after the old app (`SCRAPE_SCHEDULE`
   `4 1-23/2 * * *`); `/app` is the repo root, so `data/scrape-fx/` is
   `../../infra/scrape/data/scrape-fx/` on the host (rejected pages in its
-  `rejected/`), and the session is a copy of
-  the old container's profile, `../../infra/scrape/secrets/browser-profile-fx/`
-  (`just docker-fx-profile`), never the live one. Beside it, the temporary
+  `rejected/`). The session is the saved session file at
+  `/app/secrets/scrape-fx/auth.json`, which the service does not mount yet
+  (#102); the old container's profile copy,
+  `../../infra/scrape/secrets/browser-profile-fx/` (`just docker-fx-profile`),
+  is no longer read by this code. Beside it, the temporary
   `compare` service (`../compare/`, on this image) appends a diff of the two
   apps' `goodreads.json` to `../../infra/scrape/data/compare/compare.log`
   whenever either changes. Operated through the root `Justfile`:

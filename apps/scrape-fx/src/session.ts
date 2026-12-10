@@ -1,7 +1,60 @@
-import { Clock, Context, Cron, Duration, Effect, Layer, Ref, Schedule } from "effect"
+import { Clock, Context, Cron, Duration, Effect, FileSystem, Layer, Path, Ref, Schedule } from "effect"
+import { Chromium, openGoodreads } from "./browser.ts"
 import * as config from "./config.ts"
+import { failureModeFor } from "./domain/page-state.ts"
 import { ScrapeError } from "./errors.ts"
-import { savedSession, type SessionResult } from "./saved-session.ts"
+
+/**
+ * The saved session's folder, `secrets/scrape-fx/` at the repository root
+ * (`/app` in Docker): `auth.json` in it, Playwright's storage state.
+ */
+export const SESSION_DIR = `${import.meta.dir}/../../../secrets/scrape-fx`
+
+/** What to do when the saved session is signed out or missing. */
+const SIGN_IN = "run bun run login in apps/scrape-fx/"
+
+/**
+ * The saved session in `dir` (`auth.json`, written only by `bun run login`
+ * in `apps/scrape-fx/`), read in a fresh headless Chromium; never written.
+ * Missing, it is signed out.
+ */
+export const readSavedSession = Effect.fn("readSavedSession")(function*(dir: string) {
+  const fs = yield* FileSystem.FileSystem
+  const file = (yield* Path.Path).join(dir, "auth.json")
+  // only a file that is not there is missing; one that cannot be looked at
+  // (no permission) is an error, read again after a pause like any other
+  yield* fs.stat(file).pipe(
+    Effect.catchTag("PlatformError", (e) =>
+      Effect.fail(
+        e.reason._tag === "NotFound"
+          ? new ScrapeError({ step: "login", mode: "signed-out", detail: `no saved session (${file}): ${SIGN_IN}` })
+          : new ScrapeError({ step: "login", mode: "error", detail: `saved session (${file}): ${e.reason.message}` })
+      ))
+  )
+  return yield* Effect.scoped(Effect.gen(function*() {
+    const home = yield* openGoodreads({ headless: true, sessionFile: file })
+    if (home.state === "signed-out") {
+      return yield* new ScrapeError({ step: "login", mode: "signed-out", detail: SIGN_IN, url: home.url })
+    }
+    if (home.state !== "signed-in") {
+      return yield* new ScrapeError({
+        step: "login",
+        mode: failureModeFor(home.state),
+        detail: `the home page is ${home.state}, not signed in`,
+        url: home.url
+      })
+    }
+    return { cookie: yield* home.cookie, userAgent: home.userAgent }
+  })).pipe(
+    Effect.catchTag(
+      "BrowserError",
+      (e) => Effect.fail(new ScrapeError({ step: "login", mode: "error", detail: `${e.step}: ${e.detail}` }))
+    )
+  )
+})
+
+/** What a signed-in read gives every request: the session's cookies, and the User-Agent to send with them. */
+export type Credentials = { readonly cookie: string; readonly userAgent: string }
 
 /**
  * The Goodreads session `bun run login` saved; the scraper never signs in.
@@ -27,27 +80,15 @@ export class Session extends Context.Service<Session, {
    * fails the run there, before any request. `check` reads it again and
    * keeps what it read.
    */
-  static readonly fromReader = (read: () => Promise<SessionResult>) =>
+  static readonly fromReader = <R>(read: Effect.Effect<Credentials, ScrapeError, R>) =>
     Layer.effect(
       Session,
       Effect.gen(function*() {
-        const reading = Effect.tryPromise({
-          try: read,
-          catch: (e) =>
-            new ScrapeError({ step: "login", mode: "error", detail: e instanceof Error ? e.message : String(e) })
-        }).pipe(
-          Effect.flatMap((result) =>
-            result.ok
-              ? Effect.succeed({ Cookie: result.cookie, "User-Agent": result.userAgent })
-              : Effect.fail(
-                new ScrapeError({
-                  step: result.failure.step,
-                  mode: result.failure.mode,
-                  detail: result.failure.detail,
-                  ...(result.failure.url === undefined ? {} : { url: result.failure.url })
-                })
-              )
-          ),
+        // what `read` needs, kept for every check after the layer is built
+        const services = yield* Effect.context<R>()
+        const reading = read.pipe(
+          Effect.provide(services),
+          Effect.map(({ cookie, userAgent }) => ({ Cookie: cookie, "User-Agent": userAgent })),
           Effect.withSpan("Session.read")
         )
         // the first read: a failure other than signed out (a home page that
@@ -83,8 +124,8 @@ export class Session extends Context.Service<Session, {
     )
 
   /**
-   * The live session: the saved browser profile (`secrets/browser-profile/`),
-   * read in a headless browser as the old app reads it (`saved-session.ts`).
+   * The live session: the saved session file in `secrets/scrape-fx/`
+   * (`SESSION_DIR`), read in a fresh headless Chromium (Playwright's).
    */
-  static readonly saved = Session.fromReader(() => savedSession())
+  static readonly saved = Session.fromReader(readSavedSession(SESSION_DIR)).pipe(Layer.provide(Chromium.playwright))
 }
