@@ -2,7 +2,7 @@
  * What the scraper reads from a stored reading timeline: its own rows (not
  * another edition's), the days they show, its "Shelved" rows, and its reads.
  *
- * Copied from apps/scrape/src/review/timeline.ts; only the import paths and the formatting changed.
+ * Copied from old-scraper:apps/scrape/src/review/timeline.ts; only the import paths and the formatting changed.
  */
 import type { TimelineRow } from "./goodreads.ts"
 import { pacificMidnight } from "./list-parse.ts"

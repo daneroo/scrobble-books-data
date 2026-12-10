@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/book/parse.ts; only the import paths and the formatting changed.
+// Copied from old-scraper:apps/scrape/src/book/parse.ts; only the import paths and the formatting changed.
 import { z } from "zod"
 
 import { ScrapeFailure } from "./failure.ts"

@@ -2,12 +2,12 @@ import { S3Client } from "bun"
 import { Config, Context, Effect, Layer, Redacted } from "effect"
 import { ScrapeError } from "./errors.ts"
 
-/** The object's key in the bucket: the old app's (`apps/scrape/src/upload.ts`). */
+/** The object's key in the bucket: the old app's (`old-scraper:apps/scrape/src/upload.ts`). */
 const OBJECT_KEY = "goodreads.json"
 
 /**
  * `--publish`: uploads a passing run's `goodreads.json` to the one public S3
- * object (`infra/s3/`), as the old app does (`apps/scrape/src/upload.ts`).
+ * object (`infra/s3/`), as the old app does (`old-scraper:apps/scrape/src/upload.ts`).
  */
 export class Publisher extends Context.Service<Publisher, {
   /** Uploads the file at `path`; succeeds with where it went. */

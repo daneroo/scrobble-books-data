@@ -8,7 +8,7 @@ This repo archives the latest version of my reading data, scraped from Goodreads
 and committed to `main`.
 
 Goodreads retired the RSS feed (404 since 2026-10-28) and shows GitHub's servers
-a captcha, so the new scraper (`apps/scrape`) runs outside GitHub.
+a captcha, so the scraper (`apps/scrape-fx`) runs outside GitHub.
 
 **Publishing:** a passing `bun run publish` uploads `goodreads.json` to one
 public S3 object, <https://im-scrobble-books.s3.amazonaws.com/goodreads.json>.
@@ -33,14 +33,13 @@ Browse the data in the browser (flatgithub.com is gone):
 
 ## Layout
 
-A bun workspace.
-
-- `apps/scrape` — the logged-in scraper
+- `apps/scrape-fx` — the logged-in scraper, in Effect (its own toolchain and
+  `ci`, until P3 moves them to the root)
 - `cue/` — the CUE schema for `goodreads.json` (`check-goodreads.cue`), with an
   example file
 - `.github/workflows/` — `mirror-scrape-s3.yml` (commits the S3 object to `main`
   if it changed; fails when it is over 48 hours old, or fails its CUE check),
-  `unit.yml` (CI: `bun run ci`)
+  `unit.yml` and `unit-fx.yml` (CI: `bun run ci`, at the root and in the app)
 - `Justfile` — the Docker recipes (`just` lists them)
 - `infra/` — `scrape/` (the Docker compose file), `s3/` (the S3 bucket's
   scripts)
@@ -50,25 +49,24 @@ A bun workspace.
 
 ## Usage
 
-Use bun for local, just for Docker. The scrapers never sign in: when runs fail
-as signed-out, run that app's login again.
+Use bun for local, just for Docker. The scraper never signs in: when runs fail
+as signed-out, run the login again.
 
 ```bash
 bun run setup     # bun install, then the pinned Chromium
 
-bun run login     # local: sign in by hand
-bun run publish   # local: scrape to data/scrape/, then upload goodreads.json to S3
+bun run login     # outside any container: sign in by hand, saved to secrets/scrape-fx/auth.json (read locally and in Docker)
+bun run publish   # local: scrape to data/scrape-fx/, then upload goodreads.json to S3
 
-(cd apps/scrape-fx && bun run login)  # scrape-fx, outside any container: secrets/scrape-fx/auth.json, read locally and in Docker (mounted read-only)
-
-just              # Docker: list the recipes (docker-start, docker-login, ...)
+just              # Docker: list the recipes (docker-start, docker-logs, ...)
 ```
 
 ## Development
 
 ```bash
 bun install
-bun run ci       # the gate: format check, ESLint, markdownlint, tsc, bun test, CUE
+bun run ci       # the gate: format check, ESLint, markdownlint, tsc, CUE
+(cd apps/scrape-fx && bun run ci)  # the app's gate: oxlint, dprint, tsc, bun test
 bun run fmt      # fix formatting when ci fails
 bun run outdated # dependency updates (bun run outdated:fix to apply)
 bun run git:log  # scrape commits per day

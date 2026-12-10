@@ -6,9 +6,9 @@
 # mounted at run time, never copied in. The layout is the repo's, so the paths
 # in src/ (secrets/, data/scrape-fx/, cue/ at the root) hold: /app is the root.
 
-# The same base and pins as apps/scrape/Dockerfile (its desktop is unused
-# here; the shared layers are stored once). Pinned as tag@sha256: the tag is
-# the intent, Docker uses the sha256. Check them with `just docker-pins`.
+# The old app's GUI base (its desktop is unused here), until P3 moves the
+# image off it. Pinned as tag@sha256: the tag is the intent, Docker uses the
+# sha256. Check them with `just docker-pins`.
 FROM jlesage/baseimage-gui:debian-13-v4.14.0@sha256:887c603e603eb14f9dc18a0d8076b465a38504da0b57317c1fb402f3bc7ebd05
 
 # bun: the version of apps/scrape-fx/package.json's packageManager

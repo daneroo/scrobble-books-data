@@ -4,7 +4,7 @@ import { Config, Cron, Duration, Result, Schema } from "effect"
  * Every number that governs a run, read through Effect `Config` (by default
  * from the environment, `ConfigProvider.fromEnv`). Each is named with the
  * loop it governs, the Effect operator it is passed to and how it composes
- * with the others; the defaults are the old app's (`apps/scrape/src/limits.ts`,
+ * with the others; the defaults are the old app's (`old-scraper:apps/scrape/src/limits.ts`,
  * the starting list).
  *
  * They are read once, when a run's request policy is built
@@ -219,7 +219,7 @@ export const overrun = Config.Literals(["postpone", "stop"], "SCRAPE_OVERRUN").p
 
 /**
  * Run logs kept: 100, about 8 days at a run every two hours, as the old
- * app's (`apps/scrape/src/logs.ts`).
+ * app's (`old-scraper:apps/scrape/src/logs.ts`).
  *
  * Read when a run's log is set up (`RunLog.layer`, `run-log.ts`); when the
  * run ends, its log is archived, then every file in `data/scrape-fx/logs/`

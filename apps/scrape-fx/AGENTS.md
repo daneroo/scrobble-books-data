@@ -1,11 +1,13 @@
 # AGENTS.md — scrape-fx
 
-The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. Goal and plan:
+The scraper, rewritten in Effect v4, in `apps/scrape-fx/`; the only one since
+the old app was retired (#109, tag `old-scraper`). Goal and plan:
 `../../thoughts/ROADMAP.html`.
 
 - Independent project: its own `package.json`, `bun.lock`, tsconfig, lint and
   `ci`, following Effect's own tooling (TypeScript 7, `@effect/tsgo`, oxlint,
-  dprint). Code it needs from `apps/scrape` is copied in, never imported.
+  dprint). Code copied from the old app names its source as
+  `old-scraper:apps/scrape/src/…` (read it with `git show`).
 - Effect facts come from the installed version: `node_modules/effect/AGENTS.md`
   (Effect's `LLMS.md`), `node_modules/effect/ai-docs/`, the source in
   `node_modules/effect/src/`; migration notes in the `effect@4.2.0` clone at
@@ -64,7 +66,7 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   (`src/rejected-pages.ts`), outside `pages/` and kept across runs, the last
   `SCRAPE_REJECTED_KEPT` (default 100); the run's log names each. Non-200
   bodies stay unread. `--publish` (#95): after every passing run, changed or
-  not, uploads that file to the old app's S3 object (`src/publisher.ts`); a
+  not, uploads that file to the public S3 object (`src/publisher.ts`); a
   failed run uploads nothing, a failed upload fails the run.
 - `bun run login` (`src/login.ts`, `--help`): the sign-in, outside any
   container, on any machine with a screen; the only writer of the session
@@ -83,7 +85,7 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   never the session; exit 0 signed in or out, 1 when a check could not tell
   or the sign-in failed.
   Agents never run `login` itself, only `--help`; tests use a temp folder and
-  the fake browser. The old app's `bun run login` (root) is separate.
+  the fake browser. The root's `bun run login` runs this one.
 - Settings: every number from the environment, documented in `src/config.ts`
   (`SCRAPE_CONCURRENCY`, `SCRAPE_RATE`, …, `SCRAPE_LOGS_KEPT`,
   `SCRAPE_REJECTED_KEPT`). `-c` or `--rate`, when given, wins over
@@ -137,17 +139,14 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   no `before` since says no before, never reusing an old one. Tests: `src/monitor/monitor.test.ts`, on
   a temp data directory with a fake "before" source.
 - Docker (#90): `Dockerfile` (build context the repo root, allowlist
-  `Dockerfile.dockerignore`; the old image's pins and Chromium), the service
-  `scrape-fx` in `../../infra/scrape/compose.yaml`: `bun run cron --publish`
-  (`S3.env` read-only), an hour after the old app (`SCRAPE_SCHEDULE`
-  `4 1-23/2 * * *`); `/app` is the repo root, so `data/scrape-fx/` is
+  `Dockerfile.dockerignore`; the old image's pins and Chromium), the only
+  service, `scrape-fx`, in `../../infra/scrape/compose.yaml`:
+  `bun run cron --publish` (`S3.env` read-only), hourly (`SCRAPE_SCHEDULE`
+  `4 * * * *`); `/app` is the repo root, so `data/scrape-fx/` is
   `../../infra/scrape/data/scrape-fx/` on the host (rejected pages in its
   `rejected/`). The session is the saved session, `../../secrets/scrape-fx/`
   mounted read-only at `/app/secrets/scrape-fx/` (#102): the folder, not the
   file, so a new `bun run login`, renamed over `auth.json`, reaches the next
   scheduled run without a restart; no profile, no copy. Sign-in stays outside
-  any container (the image keeps its GUI base until P3). Beside it, the temporary
-  `compare` service (`../compare/`, on this image) appends a diff of the two
-  apps' `goodreads.json` to `../../infra/scrape/data/compare/compare.log`
-  whenever either changes. Operated through the root `Justfile`:
-  `just docker-start`, `docker-logs`, `docker-stop` (every service).
+  any container (the image keeps its GUI base until P3). Operated through the
+  root `Justfile`: `just docker-start`, `docker-logs`, `docker-stop`.

@@ -29,7 +29,13 @@ S3_BUCKET=im-scrobble-books
 S3_REGION=us-east-1
 ```
 
+## scrape-fx/
+
+The saved session: `auth.json` (and failed sign-ins), written only by
+`bun run login` (the user signs in by hand, outside any container), read by
+every `bun run scrape`, locally and in Docker (mounted read-only).
+
 ## browser-profile/
 
-The Goodreads session: kept by `bun run login` (the user signs in by hand), read
-by `bun run scrape`.
+The old app's Goodreads session, kept only for a rollback (tag `old-scraper`,
+steps on #109) until the close-out (P3.6); nothing reads it.

@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/list/scrape.ts, without fetchListPages (now
+// Copied from old-scraper:apps/scrape/src/list/scrape.ts, without fetchListPages (now
 // ../list-pages.ts, in Effect).
 import { ScrapeFailure } from "./failure.ts"
 import { EXCLUSIVE_SHELVES, type ExclusiveShelf } from "./goodreads.ts"

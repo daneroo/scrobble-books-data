@@ -18,7 +18,7 @@ const ROOT = `${import.meta.dir}/../../..`
 
 /**
  * Where a real run reads and writes, all in `data/scrape-fx/`: never the
- * repo's `goodreads.json`, which is the old app's.
+ * repo's `goodreads.json`, which is the mirror's.
  */
 export const PATHS = {
   /** `goodreads.json`, written only by a passing run (CUE first). */
@@ -35,7 +35,7 @@ export const PATHS = {
 
 /**
  * The options of `bun run scrape`, with the old app's defaults
- * (`apps/scrape/src/cli.ts`). `-c` and `--rate` are optional: given, each
+ * (`old-scraper:apps/scrape/src/cli.ts`). `-c` and `--rate` are optional: given, each
  * overrides its environment variable (`withFlags`); left out, the
  * environment's value is used, else the default (`config.ts`).
  */
@@ -220,7 +220,7 @@ export const command = Command.make("scrape", flags, (flags) =>
       return RunLog.layer({ dir: PATHS.logs, runs: PATHS.runs, secrets: [yield* goodreadsUser] })
     }))),
     Command.withDescription(
-      `Uses the saved Goodreads session, secrets/scrape-fx/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run bun run login in apps/scrape-fx/), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape-fx/goodreads.json (not the repo's, which is the old app's), checked by CUE first. Any failure is named and exits 1; one before that write leaves that file as it was, while a failed upload (--publish), after it, keeps the new one.
+      `Uses the saved Goodreads session, secrets/scrape-fx/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run bun run login in apps/scrape-fx/), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape-fx/goodreads.json (not the repo's, which is the mirror's), checked by CUE first. Any failure is named and exits 1; one before that write leaves that file as it was, while a failed upload (--publish), after it, keeps the new one.
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the run can still end before the next scheduled run.
 

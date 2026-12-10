@@ -14,15 +14,13 @@ jobs:
         with:
           version: v0.17.1
 
-      - name:
-          Install dependencies and Chromium (the session test runs a browser)
-        run: bun run setup --frozen-lockfile
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
 
-      - name: Report versions and browsers
+      - name: Report versions
         run: |
           echo "bun: $(bun --version)"
           cue version
-          bun run browser:list
 
       - name: Run the ci gate
         run: bun run ci

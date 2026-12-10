@@ -11,6 +11,7 @@
     "monitor": "bun src/monitor/monitor.ts",
     "setup": "sh -c 'bun install \"$@\" && bun run browser:install' setup",
     "browser:install": "playwright install chromium --no-shell $(command -v apt-get >/dev/null && echo --with-deps)",
+    "browser:list": "playwright install --list",
     "test": "bun test",
     "check": "effect-tsgo tsc -p tsconfig.json",
     "lint": "effect-tsgo oxlint -f unix && dprint check",

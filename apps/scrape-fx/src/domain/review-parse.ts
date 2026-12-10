@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/review/parse.ts; only the import paths and the formatting changed.
+// Copied from old-scraper:apps/scrape/src/review/parse.ts; only the import paths and the formatting changed.
 import * as cheerio from "cheerio"
 import { z } from "zod"
 

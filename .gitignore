@@ -8,6 +8,6 @@ data/
 # dependencies (bun install)
 node_modules/
 
-# infra/scrape/compose.yaml: the containers' own browser profiles (their data/
-# is matched above)
+# the old app's Docker browser profile, kept for a rollback until P3's close-out
+# (infra/scrape/data/ is matched above)
 infra/scrape/secrets/

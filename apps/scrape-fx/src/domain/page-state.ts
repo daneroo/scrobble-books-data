@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/failure.ts: `failureModeFor`, unchanged.
+// Copied from old-scraper:apps/scrape/src/failure.ts: `failureModeFor`, unchanged.
 import type { PageState } from "./classify.ts"
 
 /** The failure a page in this state stands for (the one shared mapping). */

@@ -1,54 +1,39 @@
-# The scrapers in Docker (infra/scrape/compose.yaml): scrape, scrape-fx and
-# compare. Needs only docker and just on the host; local, without Docker: the
-# bun scripts in package.json. The containers' own profile (scrape and login)
-# and data, apart from local ones: infra/scrape/secrets/ and
-# infra/scrape/data/<app>/; scrape-fx reads the local saved session,
-# secrets/scrape-fx/, read-only. One service:
-# docker compose -f infra/scrape/compose.yaml <command> <service>.
+# The scraper in Docker (infra/scrape/compose.yaml): one service, scrape-fx.
+# Needs only docker and just on the host; local, without Docker: the bun
+# scripts in package.json. Its data, apart from the local one:
+# infra/scrape/data/scrape-fx/; it reads the local saved session,
+# secrets/scrape-fx/, read-only.
 
 compose := "docker compose -f infra/scrape/compose.yaml"
 
-# the host user's IDs: the container writes its profile and data as them
+# the host user's IDs: the container writes its data as them
 export USER_ID := `id -u`
 export GROUP_ID := `id -g`
 
 # List the recipes
 default:
     @just --list --unsorted
-    @echo "Local, without Docker: bun run login, bun run publish (bun run scrape --help); scrape-fx signs in with bun run login in apps/scrape-fx/"
+    @echo "Local, without Docker: bun run publish (bun run scrape --help); sign in with bun run login, outside any container"
 
-# Build the images and start every service: scrape, scrape-fx, compare
+# Build the image and start the service: scrape-fx
 docker-start: mounts
     #!/usr/bin/env bash
     set -euo pipefail
-    # scrape-fx's saved session folder, mounted read-only (else Docker creates
-    # it root-owned); a missing auth.json in it fails scrape-fx's runs as signed out
-    [ -d secrets/scrape-fx ] || { echo "missing secrets/scrape-fx/: run bun run login in apps/scrape-fx/" >&2; exit 1; }
+    # the saved session folder, mounted read-only (else Docker creates it
+    # root-owned); a missing auth.json in it fails the runs as signed out
+    [ -d secrets/scrape-fx ] || { echo "missing secrets/scrape-fx/: run bun run login" >&2; exit 1; }
     {{ compose }} up -d --build
 
-# Follow every service's output (each run's full log: infra/scrape/data/<app>/logs/)
+# Follow the service's output (each run's full log: infra/scrape/data/scrape-fx/logs/)
 docker-logs:
     {{ compose }} logs -f
 
-# Stop every service (a running scrape stops at once)
+# Stop the service (a running scrape stops at once)
 docker-stop:
     {{ compose }} stop
 
-# Sign in for scrape (the old app), when its runs fail as signed-out: a desktop at port 5800, until Enter
-docker-login: mounts
-    #!/usr/bin/env bash
-    set -euo pipefail
-    {{ compose }} --profile login up -d --build login
-    # stopped and removed on Enter, Ctrl-C or any exit (as docker run --rm);
-    # the profile stays on the host
-    trap '{{ compose }} --profile login rm --stop --force login' EXIT
-    echo "Open http://$(hostname):5800, run bun run login in its terminal, sign in, close the browser."
-    echo "The session is saved in infra/scrape/secrets/browser-profile/."
-    read -r -p "Press Enter when done, to stop the desktop. " _
-
-# What the services mount: the secrets must exist (else Docker creates root-owned
-# directories in their place); the container's own profile and data are created
-# as the host user
+# What the service mounts: the secrets must exist (else Docker creates root-owned
+# directories in their place); its data folder is created as the host user
 [private]
 mounts:
     #!/usr/bin/env bash
@@ -56,26 +41,20 @@ mounts:
     for f in secrets/GOODREADS.env secrets/S3.env; do
       [ -f "$f" ] || { echo "missing $f (see secrets/README.md)" >&2; exit 1; }
     done
-    mkdir -p infra/scrape/secrets/browser-profile infra/scrape/data/scrape infra/scrape/data/scrape-fx infra/scrape/data/compare
+    mkdir -p infra/scrape/data/scrape-fx
 
-# Check the image pins (tag@sha256) in both Dockerfiles, and how to update
+# Check the image pins (tag@sha256) in the Dockerfile, and how to update
 docker-pins:
     #!/usr/bin/env bash
     set -euo pipefail
     # Docker pulls by the sha256 and ignores the tag; the tag is the intent.
     # Each pin is checked against the sha256 its tag points to now.
-    files=(apps/scrape/Dockerfile apps/scrape-fx/Dockerfile)
-    pins() { grep -oE '[a-z0-9./_-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}' "$1"; }
-    # the two images share their pins
-    if [ "$(pins "${files[0]}")" != "$(pins "${files[1]}")" ]; then
-      echo "the pins differ: ${files[*]}" >&2
-      diff <(pins "${files[0]}") <(pins "${files[1]}") >&2 || true
-    fi
+    file=apps/scrape-fx/Dockerfile
     while read -r pin; do
       tag="${pin%@*}"; pinned="${pin#*@}"
       current=$(docker buildx imagetools inspect "$tag" --format '{{{{json .Manifest.Digest}}' | tr -d '"')
       if [ "$current" = "$pinned" ]; then echo "same   $tag"; else echo "moved  $tag -> $tag@$current"; fi
-    done < <(for f in "${files[@]}"; do pins "$f"; done | sort -u)
+    done < <(grep -oE '[a-z0-9./_-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}' "$file" | sort -u)
     echo
-    echo "To update: in ${files[*]}, replace a moved pin with the one shown, then run again."
+    echo "To update: in $file, replace a moved pin with the one shown, then run again."
     echo "To change version: edit the tag (e.g. a newer debian-13-v4.x.y), run again, paste the sha256 shown."

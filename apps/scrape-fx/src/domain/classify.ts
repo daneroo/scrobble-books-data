@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/login/classify.ts, unchanged.
+// Copied from old-scraper:apps/scrape/src/login/classify.ts, unchanged.
 
 /** What a page shows. */
 export type PageState =

@@ -1,6 +1,6 @@
 {
-  // Independent of the root tsconfig while scrape-fx is developed beside
-  // apps/scrape (see thoughts/ROADMAP.html, P3).
+  // Independent of the root tsconfig until P3's toolchain change (see
+  // thoughts/ROADMAP.html, P3).
   "compilerOptions": {
     "lib": ["ESNext"],
     "target": "ESNext",

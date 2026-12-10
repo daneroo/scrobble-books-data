@@ -1,43 +1,16 @@
-# Run through the root Justfile (`just`). Each app writes only to ./data/<app>/.
-#   scrape     the old app (apps/scrape): cron, publishes goodreads.json to S3
-#   scrape-fx  the Effect rewrite (apps/scrape-fx): cron an hour later, publishes
-#              goodreads.json to the same S3 object
-#   compare    apps/compare: diffs the two apps' goodreads.json into
-#              ./data/compare/compare.log whenever either changes
-#   login      the sign-in desktop (port 5800), only with --profile login
-
-# What every always-on service shares
-x-service: &service
-  restart: unless-stopped
-  init: true # reaps Chromium's orphans; SIGTERM reaches the app
-  user: ${USER_ID:-1000}:${GROUP_ID:-1000}
-  logging:
-    driver: json-file
-    options:
-      max-size: "5m"
-
-# The old app's image, for scrape and login
-x-scrape-image: &scrape-image
-  build:
-    context: ../..
-    dockerfile: apps/scrape/Dockerfile
-  image: scrobble-scrape
+# Run through the root Justfile (`just`). One service:
+#   scrape-fx  the scraper (apps/scrape-fx): cron, publishes goodreads.json to
+#              the public S3 object; writes only ./data/scrape-fx/
 
 services:
-  scrape:
-    <<: [*service, *scrape-image]
-    shm_size: 1gb
-    volumes:
-      - ../../secrets/GOODREADS.env:/app/secrets/GOODREADS.env:ro
-      - ../../secrets/S3.env:/app/secrets/S3.env:ro
-      - ./secrets/browser-profile:/app/secrets/browser-profile
-      - ./data:/app/data
-    entrypoint: ["bun", "run", "cron", "--publish"]
-    environment:
-      HOME: /tmp # the host user has no home in the image
-
   scrape-fx:
-    <<: *service
+    restart: unless-stopped
+    init: true # reaps Chromium's orphans; SIGTERM reaches the app
+    user: ${USER_ID:-1000}:${GROUP_ID:-1000}
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
     build:
       context: ../..
       dockerfile: apps/scrape-fx/Dockerfile
@@ -53,44 +26,5 @@ services:
       - ./data/scrape-fx:/app/data/scrape-fx
     entrypoint: ["bun", "run", "cron", "--publish"]
     environment:
-      HOME: /tmp
-      SCRAPE_SCHEDULE: "4 1-23/2 * * *" # minute 4 of every odd hour, UTC
-
-  compare:
-    <<: *service
-    image: scrobble-scrape-fx # for its bun; built by scrape-fx
-    pull_policy: never
-    network_mode: none
-    volumes:
-      - ../../apps/compare/compare.ts:/compare/compare.ts:ro
-      - ./data/scrape:/data/scrape:ro
-      - ./data/scrape-fx:/data/scrape-fx:ro
-      - ./data/compare:/data/compare
-    working_dir: /data
-    entrypoint: ["bun", "/compare/compare.ts", "/data"]
-    environment:
-      HOME: /tmp
-
-  # starts as root and drops to USER_ID/GROUP_ID itself (the base image's
-  # desktop), so no init or user here
-  login:
-    <<: *scrape-image
-    profiles: [login]
-    restart: unless-stopped
-    shm_size: 1gb
-    logging:
-      driver: json-file
-      options:
-        max-size: "5m"
-    volumes:
-      - ../../secrets/GOODREADS.env:/app/secrets/GOODREADS.env:ro
-      - ../../secrets/S3.env:/app/secrets/S3.env:ro
-      - ./secrets/browser-profile:/app/secrets/browser-profile
-      - ./data:/app/data
-      - ./config/autostart:/startapp.sh:ro
-    ports:
-      - "5800:5800"
-    environment:
-      USER_ID: ${USER_ID:-1000}
-      GROUP_ID: ${GROUP_ID:-1000}
-      KEEP_APP_RUNNING: 1 # closing the terminal restarts it
+      HOME: /tmp # the host user has no home in the image
+      SCRAPE_SCHEDULE: "4 * * * *" # minute 4 of every hour, UTC

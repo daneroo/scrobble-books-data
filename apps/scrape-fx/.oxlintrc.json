@@ -76,7 +76,7 @@
   },
   "overrides": [
     {
-      // Copied from apps/scrape as is (its casts included); see
+      // Copied from the old app (tag old-scraper) as is (its casts included); see
       // ../../thoughts/ROADMAP.html (P4)
       "files": ["src/domain/**", "src/testing/**"],
       "rules": { "typescript/no-unsafe-type-assertion": "off" }

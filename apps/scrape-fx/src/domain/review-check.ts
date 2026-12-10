@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/review/scrape.ts, without fetchReviewPages (now
+// Copied from old-scraper:apps/scrape/src/review/scrape.ts, without fetchReviewPages (now
 // ../review-pages.ts, in Effect).
 import type { BookPage } from "./book-parse.ts"
 import { ScrapeFailure } from "./failure.ts"

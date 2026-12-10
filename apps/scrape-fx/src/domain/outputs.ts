@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/outputs.ts: the writer (`serialize`) and what
+// Copied from old-scraper:apps/scrape/src/outputs.ts: the writer (`serialize`) and what
 // a CUE failure reports, as pure functions; writing the file and running CUE
 // are ../outputs.ts, in Effect.
 import type { Goodreads } from "./goodreads.ts"

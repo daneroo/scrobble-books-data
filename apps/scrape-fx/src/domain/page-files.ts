@@ -1,4 +1,4 @@
-// Copied from apps/scrape/src/pages/cache.ts (`pageFileName`): the names the
+// Copied from old-scraper:apps/scrape/src/pages/cache.ts (`pageFileName`): the names the
 // old app saves its raw pages under (`--save-pages`), so the new app reads a
 // saved run's directory as the old app wrote it; only the formatting changed.
 
