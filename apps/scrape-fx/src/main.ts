@@ -3,7 +3,7 @@ import { Config, ConfigProvider, Effect, Layer, Metric, Option } from "effect"
 import { Command, Flag } from "effect/cli"
 import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
-import { failures, runEnds, uploads } from "./monitoring.ts"
+import { failures, increment, publishes, runEnds } from "./monitoring.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
 import { Publisher } from "./publisher.ts"
@@ -139,7 +139,8 @@ const inEffect = (flags: Pick<Flags, "concurrency" | "rate">) =>
 /**
  * One run, logged: the settings, then `scrape` for `user` on `layer`. How
  * it ends goes to the metrics (`PASS`, `FAIL` with its failure, `STOPPED`;
- * an upload done), which the run log layer's `runs.log` block shows. It
+ * the publish: published, not published, or the upload's failure), which
+ * the run log layer's `runs.log` block shows. It
  * fails, so the process exits 1, on any failure: no `GOODREADS_USER`, the
  * session, the scrape, or, with `--publish`, the upload (after the passing
  * scrape: `goodreads.json` stays written).
@@ -168,10 +169,12 @@ export const run = Effect.fn("run")(function*<R>(
       const result = yield* scrape(user)
       if (flags.publish) {
         const publisher = yield* Publisher
-        const where = yield* publisher.publish(output)
-        yield* Metric.update(uploads, 1)
+        const where = yield* publisher.publish(output).pipe(
+          Effect.tapError((e) => increment(publishes, { outcome: "upload failed", reason: e.detail }))
+        )
+        yield* increment(publishes, { outcome: "published" })
         yield* Effect.logInfo(`published to ${where}`)
-      }
+      } else yield* increment(publishes, { outcome: "not published" })
       return result
     }).pipe(
       // the run's entry point: its layers are built here, inside the run,
@@ -193,7 +196,11 @@ export const run = Effect.fn("run")(function*<R>(
     Effect.result
   )
   if (outcome._tag === "Failure") {
-    yield* Metric.update(failures, outcome.failure.message)
+    const { mode, url } = outcome.failure
+    yield* Metric.update(
+      Metric.withAttributes(failures, { mode, ...(url === undefined ? {} : { url }) }),
+      outcome.failure.message
+    )
     yield* Metric.update(runEnds, "FAIL")
     return yield* outcome.failure
   }
@@ -217,7 +224,7 @@ export const command = Command.make("scrape", flags, (flags) =>
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the run can still end before the next scheduled run.
 
-Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses and failures; data/scrape-fx/logs/ gets one log per run with every line (each attempt's included), the last SCRAPE_LOGS_KEPT (default 100) kept. Every run, passing, failed or stopped (SIGINT, SIGTERM), ends with its block, appended to data/scrape-fx/runs.log (kept forever, never pruned) and logged, so on stdout and in its log too: start and end (UTC), PASS, FAIL or STOPPED, time taken, books written, published or not; attempts by outcome; pauses; each stage's latency (p50, p95, max); a failure's message. A run that finds a scrape.log left by one that did not end first appends a DID NOT END block for it: its start, last write and last log line. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape-fx/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
+Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses and failures; data/scrape-fx/logs/ gets one log per run with every line (each attempt's included), the last SCRAPE_LOGS_KEPT (default 100) kept. Every run, passing, failed or stopped (SIGINT, SIGTERM), ends with its block, appended to data/scrape-fx/runs.log (kept forever, never pruned) and logged, so on stdout and in its log too: start and end (UTC), PASS, FAIL or STOPPED, time taken, books written, published, not published or upload failed (its reason); attempts by outcome; requests ok on the first try, retried then ok, or out of attempts; pauses by cause, the time paused, and Retry-After hold-backs with the time held; the session's first read (first try or after retries) and its checks after pauses, ok or failed; each stage's latency (p50, p95, max); a failure's message, and the rejected page kept for it, if any. A run that finds a scrape.log left by one that did not end first appends a DID NOT END block for it: its start, last write and last log line. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape-fx/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
     )
   )
 

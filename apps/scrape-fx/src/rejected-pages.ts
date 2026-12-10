@@ -1,12 +1,15 @@
 import { Clock, Context, Effect, FileSystem, Layer, Path } from "effect"
 import * as config from "./config.ts"
+import type { PageState } from "./domain/classify.ts"
 import { pageFileName } from "./domain/page-files.ts"
+import { failureModeFor } from "./domain/page-state.ts"
+import { increment, rejectedKept } from "./monitoring.ts"
 
 /** A rejected page: a 200 that is not a usable page, by what it shows (`kind`). */
 export type Rejected = {
   readonly url: string
   /** What the page shows (`classifyPage`): `unknown`, `signed-out`, `waf-challenge`… */
-  readonly kind: string
+  readonly kind: PageState
   readonly body: string
 }
 
@@ -59,6 +62,7 @@ export class RejectedPages extends Context.Service<RejectedPages, {
             yield* Effect.gen(function*() {
               yield* fs.makeDirectory(dir, { recursive: true })
               yield* fs.writeFileString(file, body)
+              yield* increment(rejectedKept, { url, mode: failureModeFor(kind), file })
               yield* Effect.logWarning(`rejected page kept: ${file}`)
               yield* prune
             }).pipe(

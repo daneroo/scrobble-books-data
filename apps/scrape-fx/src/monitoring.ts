@@ -37,23 +37,129 @@ export const attemptTime = Metric.summary("scrape_attempt_ms", {
   quantiles: [0.5, 0.95]
 })
 
-/** Pauses taken, every request waiting (a WAF challenge, throttling). */
-export const pauses = Metric.counter("scrape_pauses", { description: "pauses taken", incremental: true })
+/**
+ * Every request's outcome (`outcome` attribute), counted once, when the
+ * request policy decides it: `first try` (ok on its first attempt),
+ * `retried ok` (ok after more than one), or `out of attempts` (a temporary
+ * failure after its last attempt; it may go on after the pause that
+ * follows, but is counted only here). A request that fails at once (a 4xx)
+ * or is interrupted is none of them.
+ */
+export const requests = Metric.counter("scrape_requests", {
+  description: "requests, by outcome: first try, retried ok, out of attempts",
+  incremental: true
+})
+
+/**
+ * Pauses taken, every request waiting, by cause (`cause` attribute):
+ * `waf-challenge`, `throttled`, `Retry-After` (one over the ceiling),
+ * `out of attempts`, or `session check` (a check after a pause failed).
+ */
+export const pauses = Metric.counter("scrape_pauses", { description: "pauses taken, by cause", incremental: true })
+
+/** Time paused, in ms: every pause's waits, held back by a `Retry-After` included. */
+export const pausedTime = Metric.counter("scrape_paused_ms", { description: "time paused, in ms", incremental: true })
+
+/** `Retry-After` hold-backs: every one a 429 or 503 asked for, whatever its length. */
+export const retryAfterHolds = Metric.counter("scrape_retry_after_holds", {
+  description: "Retry-After hold-backs",
+  incremental: true
+})
+
+/**
+ * The time held back by `Retry-After`, in ms: what each one adds past the
+ * holds already under way, so overlapping holds count once.
+ */
+export const heldTime = Metric.counter("scrape_retry_after_held_ms", {
+  description: "time held back by Retry-After, in ms",
+  incremental: true
+})
+
+/**
+ * Each read of the saved session when the run starts, by outcome (`outcome`
+ * attribute): `ok`, or `failed` (each failure read again after a pause, so
+ * the failures before an `ok` are its retries).
+ */
+export const sessionReads = Metric.counter("scrape_session_reads", {
+  description: "reads of the saved session at the run's start, by outcome: ok, failed",
+  incremental: true
+})
+
+/** Each session check after a pause, by outcome (`outcome` attribute): `ok` or `failed`. */
+export const sessionChecks = Metric.counter("scrape_session_checks", {
+  description: "session checks after a pause, by outcome: ok, failed",
+  incremental: true
+})
 
 /** The books in the `goodreads.json` the run wrote (CUE passed); 0 until it writes. */
 export const booksWritten = Metric.gauge("scrape_books_written", { description: "books in the goodreads.json written" })
 
-/** Uploads of `goodreads.json` done (`--publish`). */
-export const uploads = Metric.counter("scrape_uploads", {
-  description: "uploads of goodreads.json done",
+/**
+ * The output's steps, by outcome (`outcome` attribute): `validated` (CUE
+ * passed on the staged file), then `written` (renamed over the output).
+ */
+export const outputs = Metric.counter("scrape_outputs", {
+  description: "goodreads.json's steps done: validated, written",
+  incremental: true
+})
+
+/**
+ * A passing scrape's publish, by outcome (`outcome` attribute): `published`,
+ * `not published` (no `--publish`), or `upload failed`, with its `reason`
+ * (the upload's own words) as a second attribute.
+ */
+export const publishes = Metric.counter("scrape_publishes", {
+  description: "the publish, by outcome: published, not published, upload failed (with its reason)",
   incremental: true
 })
 
 /** How the run ended, as `run` decides it: `PASS`, `FAIL` or `STOPPED` (SIGINT or SIGTERM). */
 export const runEnds = Metric.frequency("scrape_run_ends", { description: "how the run ended: PASS, FAIL or STOPPED" })
 
-/** The failure that failed the run, by its message (`ScrapeError.message`). */
+/**
+ * The failure that failed the run, by its message (`ScrapeError.message`),
+ * with its `mode`, and its page as the `url` attribute if it has one.
+ */
 export const failures = Metric.frequency("scrape_failures", { description: "the run's failure, by its message" })
+
+/**
+ * Every rejected page kept: its page (`url` attribute), the failure mode it
+ * stands for (`mode`, `failureModeFor`), and the file it was kept in (`file`).
+ */
+export const rejectedKept = Metric.counter("scrape_rejected_kept", {
+  description: "rejected pages kept, by page and file",
+  incremental: true
+})
+
+/** `metric` incremented by 1, with `attributes`: a cause, an outcome. */
+export const increment = (metric: Metric.Metric<number, any>, attributes: Metric.Metric.AttributeSet) =>
+  Metric.update(Metric.withAttributes(metric, attributes), 1)
+
+/** One set of attributes a metric was updated with, and its count. */
+export type MetricCount = { readonly attributes: Metric.Metric.AttributeSet; readonly count: number }
+
+/**
+ * Each value of `metric`'s attributes it was updated with, with its count
+ * (a counter's count; a frequency's occurrences, summed), as the run's
+ * metrics stand now: for the metrics read by an attribute's value
+ * (`runs-log.ts`).
+ */
+export const metricCounts = (metric: Metric.Metric<any, any>) =>
+  Metric.snapshot.pipe(Effect.map((snapshots) =>
+    snapshots.flatMap((snapshot): Array<MetricCount> => {
+      if (snapshot.id !== metric.id) return []
+      const attributes = snapshot.attributes ?? {}
+      if (snapshot.type === "Counter") return [{ attributes, count: Number(snapshot.state.count) }]
+      if (snapshot.type === "Frequency") {
+        return [...snapshot.state.occurrences].map(([key, n]) => ({ attributes: { ...attributes, key }, count: n }))
+      }
+      return []
+    })
+  ))
+
+/** The count of `metric` updated with `attribute` equal to `value`, summed. */
+export const countOf = (counts: ReadonlyArray<MetricCount>, attribute: string, value: string) =>
+  counts.filter((c) => c.attributes[attribute] === value).reduce((sum, c) => sum + c.count, 0)
 
 /**
  * `attempt`, measured: its outcome and time go to the metrics, and one line

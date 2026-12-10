@@ -1,5 +1,23 @@
 import { Cause, Effect, Exit, FileSystem, Metric, Path } from "effect"
-import { attemptOutcomes, attemptTime, booksWritten, failures, pauses, runEnds, uploads } from "./monitoring.ts"
+import {
+  attemptOutcomes,
+  attemptTime,
+  booksWritten,
+  countOf,
+  failures,
+  heldTime,
+  type MetricCount,
+  metricCounts,
+  pausedTime,
+  pauses,
+  publishes,
+  rejectedKept,
+  requests,
+  retryAfterHolds,
+  runEnds,
+  sessionChecks,
+  sessionReads
+} from "./monitoring.ts"
 
 /**
  * `runs.log`: one block per run, appended, never pruned, read with `tail`.
@@ -12,15 +30,22 @@ import { attemptOutcomes, attemptTime, booksWritten, failures, pauses, runEnds, 
  * ```text
  * --- 2026-12-10 03:04Z → 03:26Z  PASS 22m 24s  1464 books  published
  * attempts  2965: ok 2943 · timeout 20 · waf-challenge 2
- * pauses    2
+ * requests  2943: first try 2921 · retried ok 22 · out of attempts 0
+ * pauses    2 (waf-challenge 2) · paused 2m 46s · Retry-After holds 0
+ * session   read first try · checks 2 ok, 0 failed
  * latency      p50      p95      max
  *   list     4.502s   6.066s   6.066s
  *   review   0.609s   1.014s  15.009s
  *   book     1.333s   1.778s   8.464s
  * ```
  *
- * Times in UTC; a line with no data is left out (no attempts: no
- * `attempts`, `pauses` or `latency`).
+ * Times in UTC; every count from the run's metrics (`monitoring.ts`). The
+ * header's publish is `published`, `not published` or `upload failed:
+ * <reason>`; a failed run adds `failure <message>` and, when the page
+ * that failed it was kept as a rejected page (same page, same failure
+ * mode), `rejected <file>`. A line with no
+ * data is left out (no attempts: no `attempts`, `requests`, `pauses` or
+ * `latency`; a session never read nor checked: no `session`).
  */
 
 /** How a run ended, as its block's header says it. */
@@ -54,6 +79,53 @@ const label = (name: string) => name.padEnd(10)
 /** `4.502s`: milliseconds as seconds, three decimals. */
 const seconds = (millis: number | undefined) => millis === undefined ? "-" : `${(millis / 1000).toFixed(3)}s`
 
+/** `n (a 2, b 1)`: the counts by `attribute`, most first, then by name; just `n` if none. */
+const byAttribute = (counts: ReadonlyArray<MetricCount>, attribute: string) => {
+  const totals = new Map<string, number>()
+  for (const { attributes, count } of counts) {
+    const value = attributes[attribute]
+    if (value !== undefined && count > 0) totals.set(value, (totals.get(value) ?? 0) + count)
+  }
+  const total = [...totals.values()].reduce((sum, n) => sum + n, 0)
+  const listed = [...totals].sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+  return total === 0 ? "0" : `${total} (${listed.map(([value, n]) => `${value} ${n}`).join(", ")})`
+}
+
+/**
+ * `pauses    2 (waf-challenge 2) · paused 2m 46s · Retry-After holds 1 · held 30s`:
+ * no time paused when no pause, no time held when no hold.
+ */
+const pausesLine = Effect.gen(function*() {
+  const taken = byAttribute(yield* metricCounts(pauses), "cause")
+  const holds = (yield* Metric.value(retryAfterHolds)).count
+  return [
+    `${label("pauses")}${taken}`,
+    ...(taken === "0" ? [] : [`paused ${took((yield* Metric.value(pausedTime)).count)}`]),
+    `Retry-After holds ${holds}`,
+    ...(holds === 0 ? [] : [`held ${took((yield* Metric.value(heldTime)).count)}`])
+  ].join(" · ")
+})
+
+/**
+ * `session   read first try · checks 2 ok, 0 failed`: the read at the
+ * start (`read first try`, `read after 2 retries`, `not read (1 failed)`),
+ * then the checks after pauses; none if the session was never read nor
+ * checked (a run on a session that needs none).
+ */
+const sessionLines = Effect.gen(function*() {
+  const reads = yield* metricCounts(sessionReads)
+  const [read, unread] = [countOf(reads, "outcome", "ok"), countOf(reads, "outcome", "failed")]
+  const checks = yield* metricCounts(sessionChecks)
+  const [ok, failed] = [countOf(checks, "outcome", "ok"), countOf(checks, "outcome", "failed")]
+  if (read + unread + ok + failed === 0) return []
+  const first = read + unread === 0
+    ? []
+    : read === 0
+    ? [`not read (${unread} failed)`]
+    : [unread === 0 ? "read first try" : `read after ${unread} ${unread === 1 ? "retry" : "retries"}`]
+  return [`${label("session")}${[...first, `checks ${ok} ok, ${failed} failed`].join(" · ")}`]
+})
+
 /**
  * The lines from the run's metrics: attempts by outcome (`ok` first, then the
  * most frequent), pauses, then each stage's attempt times (p50, p95, max).
@@ -65,9 +137,16 @@ const metricLines = Effect.gen(function*() {
   const ordered = outcomes.sort(([a, x], [b, y]) =>
     (a === "ok" ? -1 : 0) - (b === "ok" ? -1 : 0) || y - x || a.localeCompare(b)
   )
+  const byOutcome = yield* metricCounts(requests)
+  const firstTry = countOf(byOutcome, "outcome", "first try")
+  const retriedOk = countOf(byOutcome, "outcome", "retried ok")
+  const outOfAttempts = countOf(byOutcome, "outcome", "out of attempts")
   const lines = [
     `${label("attempts")}${attempts}: ${ordered.map(([outcome, n]) => `${outcome} ${n}`).join(" · ")}`,
-    `${label("pauses")}${(yield* Metric.value(pauses)).count}`
+    `${label("requests")}${
+      firstTry + retriedOk + outOfAttempts
+    }: first try ${firstTry} · retried ok ${retriedOk} · out of attempts ${outOfAttempts}`,
+    yield* pausesLine
   ]
   const rows: Array<string> = []
   for (const stage of ["list", "review", "book"]) {
@@ -76,8 +155,20 @@ const metricLines = Effect.gen(function*() {
     const at = (q: number) => time.quantiles.find(([quantile]) => quantile === q)?.[1]
     rows.push(`  ${stage.padEnd(6)}${[at(0.5), at(0.95), time.max].map((ms) => seconds(ms).padStart(9)).join("")}`)
   }
+  lines.push(...(yield* sessionLines))
   if (rows.length > 0) lines.push(`${"latency".padEnd(8)}${["p50", "p95", "max"].map((q) => q.padStart(8)).join(" ")}`)
   return [...lines, ...rows]
+})
+
+/**
+ * The publish: `published`, `upload failed: <reason>`, else (no
+ * `--publish`, or a run that never got that far) `not published`.
+ */
+const publishOutcome = Effect.gen(function*() {
+  const counts = yield* metricCounts(publishes)
+  if (countOf(counts, "outcome", "published") > 0) return "published"
+  const failed = counts.find((c) => c.attributes["outcome"] === "upload failed" && c.count > 0)
+  return failed === undefined ? "not published" : `upload failed: ${failed.attributes["reason"] ?? ""}`
 })
 
 /**
@@ -89,8 +180,24 @@ const outcomeOf = (exit: Exit.Exit<unknown, unknown>) =>
     const ends = (yield* Metric.value(runEnds)).occurrences
     if (ends.has("STOPPED")) return { outcome: "STOPPED" as const }
     if (ends.has("FAIL")) {
-      const failure = [...(yield* Metric.value(failures)).occurrences.keys()].join("; ")
-      return { outcome: "FAIL" as const, failure }
+      const failed = (yield* metricCounts(failures)).filter(({ count }) => count > 0)
+      // the newest page kept for the failure's page, standing for its mode
+      // (so not an earlier challenge on a page that failed otherwise);
+      // file names start with the time
+      const keyOf = (attributes: Metric.Metric.AttributeSet) => `${attributes["mode"]} ${attributes["url"]}`
+      const keys = new Set(
+        failed.filter(({ attributes }) => attributes["url"] !== undefined).map(({ attributes }) => keyOf(attributes))
+      )
+      const rejected = (yield* metricCounts(rejectedKept))
+        .filter(({ attributes, count }) => count > 0 && keys.has(keyOf(attributes)))
+        .map(({ attributes }) => attributes["file"] ?? "")
+        .sort()
+        .at(-1)
+      return {
+        outcome: "FAIL" as const,
+        failure: failed.map(({ attributes }) => attributes["key"]).join("; "),
+        rejected
+      }
     }
     if (ends.has("PASS")) return { outcome: "PASS" as const }
     if (Exit.isSuccess(exit)) return { outcome: "PASS" as const }
@@ -121,13 +228,14 @@ export const ended = Effect.fn("RunsLog.ended")(function*(
   target: Target,
   { start, end, exit }: { start: number; end: number; exit: Exit.Exit<unknown, unknown> }
 ) {
-  const { outcome, failure } = yield* outcomeOf(exit)
+  const { outcome, failure, rejected } = yield* outcomeOf(exit)
   const books = (yield* Metric.value(booksWritten)).value
-  const published = (yield* Metric.value(uploads)).count > 0 ? "published" : "not published"
+  const published = yield* publishOutcome
   const lines = [
     header(start, end, outcome, [...(books > 0 ? [`${books} books`] : []), published]),
     ...(yield* metricLines),
-    ...(failure === undefined ? [] : [`${label("failure")}${failure}`])
+    ...(failure === undefined ? [] : [`${label("failure")}${failure}`]),
+    ...(rejected === undefined ? [] : [`${label("rejected")}${rejected}`])
   ]
   yield* append(target, lines)
   return {

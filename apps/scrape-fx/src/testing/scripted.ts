@@ -2,7 +2,7 @@ import { Clock, ConfigProvider, Duration, Effect, Layer } from "effect"
 import { ScrapeError } from "../errors.ts"
 import { PageSource } from "../page-source.ts"
 import { RequestPolicy } from "../request-policy.ts"
-import { Session } from "../session.ts"
+import { type Credentials, Session } from "../session.ts"
 import { bookPage, countsOf, FIXTURE_USER, renderPage, reviewPage, type Row } from "./fake-goodreads.ts"
 
 /** How the scripted Goodreads answers `url`'s `attempt`th request (from 1). */
@@ -40,14 +40,17 @@ const FAR_SCHEDULE = "0 0 1 1 *"
 /**
  * A run's `RequestPolicy` over a scripted `PageSource`, under `env` as the
  * config (no rate cap and a far schedule unless `env` sets them), with a
- * `Session` whose check is `session` (by default, signed in); it records
- * when each request starts, the most in flight at once, and when the
- * session was checked.
+ * `Session` whose check is `session` (by default, signed in), or, given
+ * `read`, the session `read` returns, read as a run reads the saved one
+ * (`Session.fromReader`: its first read retried, each check a new read);
+ * it records when each request starts, the most in flight at once, and,
+ * with no `read`, when the session was checked.
  */
 export const scripted = (
   script: Script,
   env: Record<string, string> = {},
-  session: Effect.Effect<void, ScrapeError> = Effect.void
+  session: Effect.Effect<void, ScrapeError> = Effect.void,
+  read?: Effect.Effect<Credentials, ScrapeError>
 ) => {
   const starts: Array<{ url: string; at: number }> = []
   const checks: Array<number> = []
@@ -65,16 +68,13 @@ export const scripted = (
         }).pipe(Effect.ensuring(Effect.sync(() => (inFlight -= 1))))
     })
   )
-  const sessions = Layer.succeed(
-    Session,
-    Session.of({
-      check: Clock.currentTimeMillis.pipe(
-        Effect.flatMap((at) => Effect.sync(() => checks.push(at))),
-        Effect.andThen(session)
-      ),
-      headers: Effect.succeed({})
-    })
-  )
+  const checked = Clock.currentTimeMillis.pipe(Effect.flatMap((at) => Effect.sync(() => checks.push(at))))
+  const sessions = read === undefined
+    ? Layer.succeed(
+      Session,
+      Session.of({ check: checked.pipe(Effect.andThen(session)), headers: Effect.succeed({}) })
+    )
+    : Session.fromReader(read)
   const layer = RequestPolicy.layer.pipe(
     Layer.provide(source),
     Layer.provide(sessions),

@@ -3,6 +3,7 @@ import { Chromium, openGoodreads } from "./browser.ts"
 import * as config from "./config.ts"
 import { failureModeFor } from "./domain/page-state.ts"
 import { ScrapeError } from "./errors.ts"
+import { increment, sessionReads } from "./monitoring.ts"
 
 /**
  * The saved session's folder, `secrets/scrape-fx/` at the repository root
@@ -110,7 +111,11 @@ export class Session extends Context.Service<Session, {
                   : Effect.void
               )
             )
-        const first = yield* reading.pipe(Effect.retry({ schedule: Schedule.spaced(pauseLength), while: again }))
+        const first = yield* reading.pipe(
+          Effect.tap(() => increment(sessionReads, { outcome: "ok" })),
+          Effect.tapError(() => increment(sessionReads, { outcome: "failed" })),
+          Effect.retry({ schedule: Schedule.spaced(pauseLength), while: again })
+        )
         const current = yield* Ref.make(first)
         yield* Effect.logInfo("session: reusing the saved session")
         return Session.of({

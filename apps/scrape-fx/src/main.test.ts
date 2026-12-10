@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:f
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { requestSettings } from "./config.ts"
+import type { PageState } from "./domain/classify.ts"
 import { reviewPageUrl } from "./domain/review-check.ts"
 import { effectTest } from "./effect-test.ts"
 import { ScrapeError } from "./errors.ts"
@@ -14,9 +15,10 @@ import { type Flags, flags, run, withFlags, withPublisher } from "./main.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
 import { Publisher } from "./publisher.ts"
+import { RejectedPages } from "./rejected-pages.ts"
 import { RequestPolicy } from "./request-policy.ts"
 import * as RunLog from "./run-log.ts"
-import { Session } from "./session.ts"
+import { type Credentials, Session } from "./session.ts"
 import { FIXTURE_USER, realList } from "./testing/fake-goodreads.ts"
 import { failure, fakePages, type Script, scripted } from "./testing/scripted.ts"
 
@@ -43,16 +45,20 @@ const slowPages: Script = (url, attempt) => Effect.sleep("1 second").pipe(Effect
  * `run` with `flags` on `script`, logged to `dir/logs`, given an hour of
  * test time (or stopped after `stopAfter`), with its own metrics: its exit,
  * stdout, its own log file's lines, `runs.log`'s lines, and the scripted
- * Goodreads. The run log is set up (real files) before the clock moves.
+ * Goodreads, its session read by `read` if given (else a fake one). The run
+ * log is set up (real files) before the clock moves.
  */
 const logged = (
   script: Script,
-  flags: Partial<Flags> = {},
-  publisher = recording().layer,
-  stopAfter?: Duration.Input
+  { flags = {}, publisher = recording().layer, stopAfter, read }: {
+    flags?: Partial<Flags>
+    publisher?: Layer.Layer<Publisher>
+    stopAfter?: Duration.Input
+    read?: Effect.Effect<Credentials, ScrapeError>
+  } = {}
 ) =>
   Effect.gen(function*() {
-    const goodreads = scripted(script)
+    const goodreads = scripted(script, {}, Effect.void, read)
     const output = join(dir, "goodreads.json")
     const layer = Layer.mergeAll(
       goodreads.layer,
@@ -115,7 +121,8 @@ const having = (lines: ReadonlyArray<string>, text: string) => lines.filter((lin
 /** The block `runs.log` gets for one passing run on `list` at 1 s a page, a review page retried once. */
 const PASS_BLOCK = [
   "attempts  102: ok 101 · server-error 1",
-  "pauses    0",
+  "requests  101: first try 100 · retried ok 1 · out of attempts 0",
+  "pauses    0 · Retry-After holds 0",
   "latency      p50      p95      max",
   "  list     1.000s   1.000s   1.000s",
   "  review   1.000s   1.000s   1.000s",
@@ -175,6 +182,95 @@ effectTest(
     })
 )
 
+/** The line of `lines` that starts with `label`. */
+const line = (lines: ReadonlyArray<string>, label: string) => lines.find((l) => l.startsWith(`${label} `))
+
+effectTest(
+  "requests: one retried then ok, one out of attempts (6 failures, a pause, then ok) and the rest on the first try",
+  () =>
+    Effect.gen(function*() {
+      const OUT = reviewPageUrl(list[5]!.id)
+      const RETRIED = reviewPageUrl(list[6]!.id)
+      const { result, runs } = yield* logged((url, attempt) =>
+        (url === OUT && attempt <= 6) || (url === RETRIED && attempt === 1)
+          ? failure("server-error")
+          : fakePages(list)(url, attempt)
+      )
+      expect(result._tag).toBe("Success")
+      expect(line(runs, "attempts")).toBe("attempts  108: ok 101 · server-error 7")
+      expect(line(runs, "requests")).toBe("requests  101: first try 99 · retried ok 1 · out of attempts 1")
+    })
+)
+
+/** The book id of a book page's URL, if it is one. */
+const bookOf = (url: string) => /\/book\/show\/(\d+)/.exec(url)?.[1]
+
+effectTest(
+  "pauses: a WAF challenge and throttling (10 temporary failures in a row) show by cause, with the time paused and the session checks",
+  () =>
+    Effect.gen(function*() {
+      const CHALLENGED = reviewPageUrl(list[20]!.id)
+      // the first 3 book pages, in flight together, fail their first 4
+      // attempts: the 10th failure in a row is throttling
+      const FAILING = new Set(list.slice(0, 3).map((row) => row.bookId))
+      const { result, runs } = yield* logged((url, attempt) =>
+        (url === CHALLENGED && attempt === 1)
+          ? failure("waf-challenge")
+          : FAILING.has(bookOf(url) ?? "") && attempt <= 4
+          ? failure("server-error")
+          : slowPages(url, attempt)
+      )
+      expect(result._tag).toBe("Success")
+      expect(line(runs, "pauses")).toBe(
+        "pauses    2 (throttled 1, waf-challenge 1) · paused 2m 40s · Retry-After holds 0"
+      )
+      expect(line(runs, "session")).toBe("session   checks 2 ok, 0 failed")
+    })
+)
+
+effectTest(
+  "Retry-After: each is a hold-back with the time it held; one over 60 s is also a pause, by its cause",
+  () =>
+    Effect.gen(function*() {
+      const HELD = reviewPageUrl(list[5]!.id)
+      const LONG = list[5]!.bookId
+      // a 30 s hold, then, once the reviews are done, a 120 s one: a pause until it ends
+      const { result, runs } = yield* logged((url, attempt) =>
+        url === HELD && attempt === 1
+          ? failure("too-many-requests", { retryAfter: 30 })
+          : bookOf(url) === LONG && attempt === 1
+          ? failure("too-many-requests", { retryAfter: 120 })
+          : fakePages(list)(url, attempt)
+      )
+      expect(result._tag).toBe("Success")
+      expect(line(runs, "pauses")).toBe(
+        "pauses    1 (Retry-After 1) · paused 2m 0s · Retry-After holds 2 · held 2m 30s"
+      )
+    })
+)
+
+effectTest(
+  "session: read on the first try, or after a retry (the home page timed out, read again after a pause), with its checks",
+  () =>
+    Effect.gen(function*() {
+      const signedIn = Effect.succeed({ cookie: "a=1", userAgent: "Chrome" })
+      const first = yield* logged(fakePages(list), { read: signedIn })
+      expect(line(first.runs, "session")).toBe("session   read first try · checks 0 ok, 0 failed")
+      yield* Effect.promise(() => rm(join(dir, "logs"), { recursive: true }))
+      let reads = 0
+      const timedOutOnce = Effect.suspend(() =>
+        reads++ === 0
+          ? Effect.fail(new ScrapeError({ step: "login", mode: "error", detail: "goto: Timeout 20000ms exceeded." }))
+          : signedIn
+      )
+      const { result, runs } = yield* logged(fakePages(list), { read: timedOutOnce })
+      expect(result._tag).toBe("Success")
+      expect(line(runs.slice(first.runs.length - 1), "session")).toBe(
+        "session   read after 1 retry · checks 0 ok, 0 failed"
+      )
+    })
+)
+
 effectTest(
   "a pause and a failure are shown: the pause's trouble, then FAIL with the failure, named",
   () =>
@@ -195,7 +291,9 @@ effectTest(
       expect(runs[0]).toMatch(header("FAIL", "  not published"))
       expect(runs.slice(1)).toEqual([
         "attempts  33: ok 29 · interrupted 2 · http-error 1 · waf-challenge 1",
-        "pauses    1",
+        "requests  29: first try 28 · retried ok 1 · out of attempts 0",
+        "pauses    1 (waf-challenge 1) · paused 1m 20s · Retry-After holds 0",
+        "session   checks 1 ok, 0 failed",
         "latency      p50      p95      max",
         "  list     1.000s   1.000s   1.000s",
         "  review   1.000s   1.000s   1.000s",
@@ -214,7 +312,7 @@ effectTest(
   "a run interrupted (SIGINT or SIGTERM) writes a STOPPED block with the counts it had, at warning level; nothing written",
   () =>
     Effect.gen(function*() {
-      const { result, stdout, runs, written } = yield* logged(slowPages, {}, recording().layer, "5 seconds")
+      const { result, stdout, runs, written } = yield* logged(slowPages, { stopAfter: "5 seconds" })
       expect(result._tag).toBe("Failure")
       expect(written).toBe(false)
       expect(having(stdout, "interrupted (SIGINT or SIGTERM): nothing written")).toHaveLength(1)
@@ -222,7 +320,8 @@ effectTest(
       // the list page, then 4 s of review pages, 3 at a time: 12 done, 3 stopped
       expect(runs.slice(1)).toEqual([
         "attempts  16: ok 13 · interrupted 3",
-        "pauses    0",
+        "requests  13: first try 13 · retried ok 0 · out of attempts 0",
+        "pauses    0 · Retry-After holds 0",
         "latency      p50      p95      max",
         "  list     1.000s   1.000s   1.000s",
         "  review   1.000s   1.000s   1.000s",
@@ -264,6 +363,53 @@ effectTest(
     })
 )
 
+effectTest(
+  "a failed run on a rejected page names, after its failure, the file that page was kept in; not another page's",
+  () =>
+    Effect.gen(function*() {
+      const CHALLENGED = reviewPageUrl(list[20]!.id)
+      const SIGNED_OUT = reviewPageUrl(list[30]!.id)
+      const rejected = yield* Effect.service(RejectedPages).pipe(
+        Effect.provide(RejectedPages.layer(join(dir, "rejected")).pipe(Layer.provide(BunServices.layer)))
+      )
+      // each a 200 that is not a usable page, kept as PageSource keeps it, then failed
+      const rejectedPage = (url: string, kind: PageState) =>
+        rejected.keep({ url, kind, body: `<html>${kind}</html>` }).pipe(
+          Effect.andThen(
+            Effect.fail(new ScrapeError({ step: "pages", mode: kind, detail: `the page is ${kind}`, url }))
+          )
+        )
+      const { result, runs } = yield* logged((url, attempt) =>
+        url === CHALLENGED && attempt === 1
+          ? rejectedPage(url, "waf-challenge")
+          : url === SIGNED_OUT
+          ? rejectedPage(url, "signed-out")
+          : slowPages(url, attempt)
+      )
+      expect(result._tag).toBe("Failure")
+      const kept = (yield* Effect.promise(() => readdir(join(dir, "rejected")))).sort()
+      expect(kept).toHaveLength(2)
+      const signedOut = kept.find((name) => name.includes("-signed-out-"))!
+      expect(runs.slice(-3)).toEqual([
+        `failure   pages signed-out: the page is signed-out (${SIGNED_OUT})`,
+        `rejected  ${join(dir, "rejected", signedOut)}`,
+        ""
+      ])
+      // the same page challenged once (kept), then failed otherwise: no rejected line
+      yield* Effect.promise(() => rm(join(dir, "logs"), { recursive: true }))
+      const again = yield* logged((url, attempt) =>
+        url === SIGNED_OUT && attempt === 1
+          ? rejectedPage(url, "waf-challenge")
+          : url === SIGNED_OUT
+          ? Effect.fail(new ScrapeError({ step: "pages", mode: "http-error", detail: "status 404", url }))
+          : slowPages(url, attempt)
+      )
+      const block = again.runs.slice(runs.length - 1)
+      expect(line(block, "failure")).toBe(`failure   pages http-error: status 404 (${SIGNED_OUT})`)
+      expect(line(block, "rejected")).toBeUndefined()
+    })
+)
+
 effectTest("runs.log has the Goodreads user redacted, as stdout and the run's log", () =>
   Effect.gen(function*() {
     const { runs } = yield* logged((url, attempt) =>
@@ -281,14 +427,14 @@ effectTest(
   () =>
     Effect.gen(function*() {
       const publisher = recording()
-      const first = yield* logged(fakePages(list), { publish: true }, publisher.layer)
+      const first = yield* logged(fakePages(list), { flags: { publish: true }, publisher: publisher.layer })
       expect(first.result._tag).toBe("Success")
       expect(having(first.stdout, "--publish yes")).toHaveLength(1)
       expect(having(first.stdout, "message=\"published to s3://bucket/goodreads.json\"")).toHaveLength(1)
       expect(first.runs[0]).toMatch(header("PASS", "  50 books  published"))
       // the same goodreads.json again: uploaded again (each run its own log)
       yield* Effect.promise(() => rm(join(dir, "logs"), { recursive: true }))
-      yield* logged(fakePages(list), { publish: true }, publisher.layer)
+      yield* logged(fakePages(list), { flags: { publish: true }, publisher: publisher.layer })
       const output = join(dir, "goodreads.json")
       expect(publisher.uploads).toEqual([{ path: output, books: 50 }, { path: output, books: 50 }])
     })
@@ -300,26 +446,24 @@ effectTest("--publish: a failed run uploads nothing", () =>
     const publisher = recording()
     const { result } = yield* logged(
       (url, attempt) => url === BROKEN ? failure("http-error") : fakePages(list)(url, attempt),
-      { publish: true },
-      publisher.layer
+      { flags: { publish: true }, publisher: publisher.layer }
     )
     expect(result._tag).toBe("Failure")
     expect(publisher.uploads).toEqual([])
   }))
 
 effectTest(
-  "--publish: a failed upload fails the run, named in its FAIL; goodreads.json stays written",
+  "--publish: a failed upload after a good write fails the run, upload failed in its header and named in its failure; goodreads.json stays written",
   () =>
     Effect.gen(function*() {
       const { result, stdout, written } = yield* logged(
         fakePages(list),
-        { publish: true },
-        recording("Access Denied").layer
+        { flags: { publish: true }, publisher: recording("Access Denied").layer }
       )
       expect(result._tag).toBe("Failure")
       expect(written).toBe(true)
       const fail = messages(having(stdout, "level=ERROR"))
-      expect(fail[0]).toMatch(header("FAIL", "  50 books  not published"))
+      expect(fail[0]).toMatch(header("FAIL", "  50 books  upload failed: Access Denied"))
       expect(fail.at(-1)).toBe("failure   publish upload-failed: Access Denied")
       expect(having(stdout, "PASS")).toEqual([])
     })
@@ -328,7 +472,7 @@ effectTest(
 effectTest("without --publish, nothing is uploaded", () =>
   Effect.gen(function*() {
     const publisher = recording()
-    const { result, stdout, runs } = yield* logged(fakePages(list), {}, publisher.layer)
+    const { result, stdout, runs } = yield* logged(fakePages(list), { publisher: publisher.layer })
     expect(result._tag).toBe("Success")
     expect(publisher.uploads).toEqual([])
     expect(having(stdout, "published to")).toEqual([])

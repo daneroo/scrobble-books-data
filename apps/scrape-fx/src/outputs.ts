@@ -3,6 +3,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process"
 import type { Goodreads } from "./domain/goodreads.ts"
 import { cueFailureDetail, serialize } from "./domain/outputs.ts"
 import { domain, ScrapeError } from "./errors.ts"
+import { increment, outputs } from "./monitoring.ts"
 
 /** The CUE schema for `goodreads.json`, the repo's (`cue/check-goodreads.cue`). */
 export const GOODREADS_CUE = `${import.meta.dir}/../../../cue/check-goodreads.cue`
@@ -56,7 +57,9 @@ export class Outputs extends Context.Service<Outputs, {
           const staged = yield* fs.makeTempFileScoped({ directory: dir, prefix: ".goodreads-", suffix: ".json" })
           yield* fs.writeFileString(staged, text)
           yield* vet(staged)
+          yield* increment(outputs, { outcome: "validated" })
           yield* fs.rename(staged, path)
+          yield* increment(outputs, { outcome: "written" })
         }, (effect) =>
           effect.pipe(
             Effect.scoped,

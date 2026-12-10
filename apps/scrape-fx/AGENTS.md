@@ -44,10 +44,15 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   (`src/runs-log.ts`, called only from the run log layer `src/run-log.ts`;
   append-only, never pruned), also logged, so stdout and the run's log end
   with the same lines: start → end (UTC), `PASS`, `FAIL` or `STOPPED`
-  (SIGINT, SIGTERM), time, books written, `published` or `not published`;
-  `attempts` by outcome; `pauses`; the latency table (p50, p95, max per
-  stage, in seconds); on `FAIL`, its `failure`. A line with no data is left
-  out. A `scrape.log` left in `logs/` by a run that did not end gets a
+  (SIGINT, SIGTERM), time, books written, `published`, `not published` or
+  `upload failed: <reason>`; `attempts` by outcome; `requests` (first try,
+  retried ok, out of attempts); `pauses` by cause, time paused, `Retry-After`
+  hold-backs and time held; `session` (first read, checks after pauses); the
+  latency table (p50, p95, max per stage, in seconds); on `FAIL`, its
+  `failure` and the `rejected` page kept for it, if any. Each count is an
+  Effect metric (`src/monitoring.ts`), updated where the request policy, the
+  session, the output, the rejected pages or the run decides it. A line
+  with no data is left out. A `scrape.log` left in `logs/` by a run that did not end gets a
   `DID NOT END` block (its start, last write, last line) from the next run,
   before that log is archived as `-interrupted`; a `runs.log` that cannot
   be written is said and never stops a run. Every rejected page (a

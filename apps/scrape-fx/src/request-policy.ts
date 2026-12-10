@@ -15,7 +15,16 @@ import {
 import { RateLimiter } from "effect/persistence"
 import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
-import { measured, pauses } from "./monitoring.ts"
+import {
+  heldTime,
+  increment,
+  measured,
+  pausedTime,
+  pauses,
+  requests,
+  retryAfterHolds,
+  sessionChecks
+} from "./monitoring.ts"
 import { PageSource } from "./page-source.ts"
 import { Session } from "./session.ts"
 
@@ -32,14 +41,32 @@ const isTemporary = (error: ScrapeError) => TEMPORARY.has(error.mode)
  */
 const PAUSES: ReadonlySet<string> = new Set(["waf-challenge", "throttled", "paused", ...TEMPORARY])
 
-/** `error`, with `detail` instead of its own, and `mode` if given. */
-const restated = (error: ScrapeError, detail: string, mode = error.mode) =>
+/**
+ * `error`, with `detail` instead of its own, and `mode` if given; its
+ * `retryAfter` kept only if `keepRetryAfter` (a pause's cause, `causeOf`).
+ */
+const restated = (error: ScrapeError, detail: string, mode = error.mode, keepRetryAfter = false) =>
   new ScrapeError({
     step: error.step,
     mode,
     detail,
-    ...(error.url === undefined ? {} : { url: error.url })
+    ...(error.url === undefined ? {} : { url: error.url }),
+    ...(keepRetryAfter && error.retryAfter !== undefined ? { retryAfter: error.retryAfter } : {})
   })
+
+/**
+ * Why a pause is taken, as `runs.log` counts it: a `waf-challenge`,
+ * `throttled` (temporary failures in a row, too many retries), a
+ * `Retry-After` over the ceiling (`throttled` with its `retryAfter`), or a
+ * request `out of attempts`. A failed session check's own pause is
+ * `session check` (`paused`).
+ */
+const causeOf = (trouble: ScrapeError) =>
+  trouble.mode === "throttled"
+    ? (trouble.retryAfter === undefined ? "throttled" : "Retry-After")
+    : isTemporary(trouble)
+    ? "out of attempts"
+    : trouble.mode
 
 /** Temporary failures counted since the run's start or its last pause. */
 const NO_FAILURES = { retries: 0, inARow: 0 }
@@ -149,8 +176,12 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
         Effect.gen(function*() {
           const { retryAfter } = error
           if (retryAfter !== undefined) {
-            const until = (yield* Clock.currentTimeMillis) + Duration.toMillis(retryAfter)
-            yield* Ref.update(holdUntil, (held) => Math.max(held, until))
+            const now = yield* Clock.currentTimeMillis
+            const until = now + Duration.toMillis(retryAfter)
+            const before = yield* Ref.getAndUpdate(holdUntil, (held) => Math.max(held, until))
+            // a hold-back, and the time it adds to the holds under way
+            yield* Metric.update(retryAfterHolds, 1)
+            yield* Metric.update(heldTime, Math.max(0, until - Math.max(before, now)))
           }
           if (retryAfter !== undefined && Duration.isGreaterThan(retryAfter, settings.retryAfterCeiling)) {
             return restated(
@@ -158,7 +189,8 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
               `${error.detail}: asked to wait ${Duration.format(retryAfter)}, more than ${
                 Duration.format(settings.retryAfterCeiling)
               }`,
-              "throttled"
+              "throttled",
+              true
             )
           }
           if (!isTemporary(error)) return error
@@ -166,8 +198,10 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
           return yield* counted(error)
         }).pipe(Effect.flatMap(Effect.fail))
 
-      const attempt = (url: string) =>
+      /** One attempt; `tried` runs as it starts, once it is ready (no pause, its turn). */
+      const attempt = (url: string, tried: Effect.Effect<void>) =>
         ready(url).pipe(
+          Effect.andThen(tried),
           Effect.andThen(
             measured(
               url,
@@ -198,23 +232,38 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
         )
       )
 
-      /** One request's attempts: temporary failures retried alone, with the backoff. */
-      const attempts = (url: string) =>
-        attempt(url).pipe(
+      /**
+       * One request's attempts: temporary failures retried alone, with the
+       * backoff; `outOfAttempts` runs when the last one fails so.
+       */
+      const attempts = (url: string, tried: Effect.Effect<void>, outOfAttempts: Effect.Effect<void>) =>
+        attempt(url, tried).pipe(
           Effect.retry({ schedule: backoff, times: settings.attempts - 1, while: isTemporary }),
+          Effect.tapError((error) => isTemporary(error) ? outOfAttempts : Effect.void),
           Effect.mapError((error) =>
             isTemporary(error) ? restated(error, `${error.detail}, after ${settings.attempts} attempts`) : error
           )
         )
+
+      /** Sleeps `ms` of a pause; the time slept, even cut short, goes to `pausedTime`. */
+      const pausing = (ms: number) =>
+        Clock.currentTimeMillis.pipe(Effect.flatMap((from) =>
+          Effect.sleep(Duration.millis(ms)).pipe(
+            Effect.ensuring(
+              Clock.currentTimeMillis.pipe(Effect.flatMap((to) => Metric.update(pausedTime, to - from)))
+            )
+          )
+        ))
 
       /**
        * The pause `trouble` asks for: every request waits `pauseLength`, or
        * until the hold-back if later (a `Retry-After`, even one that
        * arrives during the pause), then the session is checked; or, if it
        * would end after the next scheduled run, the run fails with
-       * `trouble`.
+       * `trouble`. Counted by `cause` (`causeOf`), with its time, and the
+       * check's outcome.
        */
-      const paused = (trouble: ScrapeError): Effect.Effect<void, ScrapeError> =>
+      const paused = (trouble: ScrapeError, cause: string): Effect.Effect<void, ScrapeError> =>
         Effect.gen(function*() {
           const pauseEnd = (yield* Clock.currentTimeMillis) + Duration.toMillis(settings.pauseLength)
           let started = false
@@ -234,25 +283,27 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
               yield* Effect.logWarning(`pause held back until ${new Date(end).toISOString()}: a Retry-After`)
             } else {
               started = true
-              yield* Metric.update(pauses, 1)
+              yield* increment(pauses, { cause })
               yield* Effect.logWarning(
                 `pause ${Duration.format(Duration.millis(end - now))} after ${trouble.mode}: ${trouble.detail}${
                   trouble.url === undefined ? "" : ` (${trouble.url})`
                 }`
               )
             }
-            yield* Effect.sleep(Duration.millis(end - now))
+            yield* pausing(end - now)
           }
           // a check that fails other than signed out (a challenged or unknown
           // home page, a load that timed out) is more trouble: another pause,
           // under the same bound; signed out fails the run at once
           const checked = yield* session.check.pipe(
+            Effect.tap(() => increment(sessionChecks, { outcome: "ok" })),
+            Effect.tapError(() => increment(sessionChecks, { outcome: "failed" })),
             Effect.as(true),
             Effect.catch((error) =>
               error.mode === "signed-out"
                 ? Effect.fail(error)
                 : Effect.logWarning(`session check failed: ${error.mode}: ${error.detail}`).pipe(
-                  Effect.andThen(paused(error)),
+                  Effect.andThen(paused(error, "session check")),
                   Effect.as(false)
                 )
             )
@@ -279,16 +330,32 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
           }
           const mine = yield* Deferred.make<void, ScrapeError>()
           const under = yield* Ref.modify(pause, (current) => [current, current ?? mine])
-          if (under === undefined) yield* paused(error).pipe(Deferred.into(mine))
+          if (under === undefined) yield* paused(error, causeOf(error)).pipe(Deferred.into(mine))
           yield* Deferred.await(under ?? mine)
           return true
         })
 
+      /** A request's outcome, counted once (`requests`). */
+      const requestOutcome = (outcome: "first try" | "retried ok" | "out of attempts") =>
+        increment(requests, { outcome })
+
       const get = Effect.fn("RequestPolicy.get")(function*(url: string) {
-        return yield* attempts(url).pipe(
+        // its attempts, across pauses, and whether it ran out of them: a
+        // request out of attempts is counted so once, then never again,
+        // even if it goes on after the pause and ends ok
+        let tries = 0
+        let ranOut = false
+        const outOfAttempts = Effect.suspend(() => {
+          if (ranOut) return Effect.void
+          ranOut = true
+          return requestOutcome("out of attempts")
+        })
+        const page = yield* attempts(url, Effect.sync(() => (tries += 1)), outOfAttempts).pipe(
           Effect.retry({ while: pausedFor }),
           (effect) => permits.withPermit(effect)
         )
+        if (!ranOut) yield* requestOutcome(tries === 1 ? "first try" : "retried ok")
+        return page
       })
 
       return RequestPolicy.of({ get })
