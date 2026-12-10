@@ -90,18 +90,31 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   holds back every request until the server's time, during a pause and after
   it; one over 60 s pauses for the longer of 80 s and the asked wait, or fails
   the run if that cannot end before the next scheduled run.
-- `bun run cron` (`src/cron.ts`, `--help`): runs `bun run scrape`, the same
-  options, as a child process at each fire time of `SCRAPE_SCHEDULE` (default
-  minute 4 of every second hour, UTC), no run at start; a fire time during a
-  run is logged and, by `SCRAPE_OVERRUN`, skipped (`postpone`, the default) or
-  stops the run for a new one (`stop`); SIGTERM stops the child (SIGTERM to its
-  process group, waited for), then the cron (exit 130).
+- `bun run cron` (`src/cron.ts`, `--help`): a run at each fire time of
+  `SCRAPE_SCHEDULE` (default minute 4 of every second hour, UTC), no run at
+  start. A run is three child processes (`ChildRun`, by name: `scrape` or
+  `monitor`): `bun run monitor before`, `bun run scrape` with the cron's
+  options, then `bun run monitor diff <exit code>`, only if the scrape ended
+  on its own (pass or fail). Each step's start and end (exit code, time
+  taken) is logged, and the run's end or stop. A monitor step is limited to
+  60 s (`MONITOR_LIMIT`; then SIGTERM, SIGKILL 10 s later); its failure,
+  non-zero exit or stop is logged and the run goes on. A fire time during a
+  run, in any step, is logged and, by `SCRAPE_OVERRUN`, skipped (`postpone`,
+  the default) or stops the run for a new one (`stop`); SIGTERM stops the
+  child (SIGTERM to its process group, waited for), then the cron (exit 130).
+  A stopped run gets no diff: the next run's covers its changes. Scrape and
+  monitor as separate Bun processes is today's shape (roadmap D5, P4). Tests:
+  `src/cron.test.ts`, a fake `ChildRun` on the test clock, and one real
+  process (`src/testing/cron-driver.ts`, its children `cron-child.ts` and
+  `cron-monitor.ts`).
 - `bun run monitor` (`src/monitor/`, `--help`, which fetches nothing): what
-  each run changed, one block per run appended to
-  `../../data/scrape-fx/changes.log` (append-only, never pruned). Its own
-  directory, importing nothing from the rest of scrape-fx (a test checks),
-  the data plain JSON keyed by `id` (`src/monitor/changes.ts`): removing it is
-  that directory and its lines in the cron. `before` deletes
+  each run changed (the cron runs it around each scrape), one block per run
+  appended to `../../data/scrape-fx/changes.log` (append-only, never
+  pruned). Its own directory, importing nothing from the rest of scrape-fx
+  (a test checks), the data plain JSON keyed by `id`
+  (`src/monitor/changes.ts`): removing it is that directory and its parts of
+  the cron (`src/cron.ts`: the `monitor` child and its two steps, and their
+  tests). `before` deletes
   `../../data/scrape-fx/monitor/before.json`, then takes the "before" from
   `beforeSource` (`src/monitor/monitor.ts`, the one function that chooses
   it, its doc comment why: the public S3 object by an anonymous GET,

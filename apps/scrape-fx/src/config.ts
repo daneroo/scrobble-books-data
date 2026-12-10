@@ -203,8 +203,9 @@ export const schedule = Config.schema(
  * - `postpone`: the running run goes on; the fire time is skipped, as the
  *   old app's cron skips it, so the next run is at the first fire time
  *   after the running one ends.
- * - `stop`: the running run is interrupted (its child gets SIGTERM, and is
- *   waited for), then the fire time's run starts.
+ * - `stop`: the running run, in whichever step (monitor before, scrape,
+ *   monitor diff), is interrupted (its child gets SIGTERM, and is waited
+ *   for), then the fire time's run starts. A stopped run gets no diff.
  *
  * Read when the cron starts; it governs the cron's `FiberHandle`, the one
  * running run: `postpone` leaves it as it is, `stop` clears it

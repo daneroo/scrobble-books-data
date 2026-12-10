@@ -322,10 +322,10 @@
     <main>
       <h1>ROADMAP.html</h1>
       <p class="sub">
-        <b>Roadmap: one Effect-idiomatic scraper.</b> Revision 2, 2026-12-09:
-        Sol's corrections applied, retire-early decided, summary first and
-        details after. Built on two reviews
-        (<code>scrape-fx-analysis-opus-5.5.html</code>,
+        <b>Roadmap: one Effect-idiomatic scraper.</b> Revision 5, 2026-12-10: P2
+        built (#103). Revision 2, 2026-12-09: Sol's corrections applied,
+        retire-early decided, summary first and details after. Built on two
+        reviews (<code>scrape-fx-analysis-opus-5.5.html</code>,
         <code>scrape-fx-analysis-sol-6.2.html</code>) and
         <code>ROADMAP-Sol-6.2.html</code>, all in <code>thoughts/</code> at
         commit <code>dba6308</code> and deleted after it. Written by Claude Opus
@@ -336,7 +336,7 @@
         ><a href="#phases">Phase details</a><a href="#target">Target</a
         ><a href="#evidence">Evidence</a><a href="#findings">Findings</a
         ><a href="#decisions">Decisions</a><a href="#risks">Risks</a
-        ><a href="#changes">Changes in rev. 2</a>
+        ><a href="#changes">Changes</a>
       </nav>
 
       <!-- ============================================================ -->
@@ -381,11 +381,12 @@
           <div class="body">
             Two human-readable logs: <code>runs.log</code> (how each run went:
             retries, pauses, session, publish) and <code>changes.log</code>
-            (what changed in the data). Plus a stale-data alarm.
+            (what changed in the data). The mirror's 48 h check stays the
+            stale-data backstop.
           </div>
           <div class="ready">
-            <b>Ready when</b>the two logs alone explain every run and every
-            <code>compare.log</code> entry.
+            <b>Ready when</b>each kind of run and block has a test, and 2–6 live
+            runs are each explained by their two blocks.
           </div>
         </div>
         <div class="step s3">
@@ -481,9 +482,9 @@
           <text x="312" y="82">2.2 runs.log: a block per run</text>
           <text x="312" y="100">2.3 monitor → changes.log</text>
           <text x="324" y="116">(per entry, by id, after each run)</text>
-          <text x="312" y="134">2.4 stale-data alarm</text>
-          <text x="312" y="196" fill="#6b3fa0">the two logs explain every</text>
-          <text x="312" y="212" fill="#6b3fa0">compare.log entry</text>
+          <text x="312" y="134">2.4 cron: before → scrape → diff</text>
+          <text x="312" y="196" fill="#6b3fa0">tests, then 2–6 live runs</text>
+          <text x="312" y="212" fill="#6b3fa0">explained by the two logs</text>
           <line
             x1="540"
             y1="125"
@@ -844,16 +845,21 @@
               </li>
               <li>
                 <b><code>runs.log</code></b
-                >: at the end of each run, scrape-fx appends one block. It
-                extends the summary it already logs, built from the metrics
-                above; failed and interrupted runs get a block too, with the
-                failure and its rejected page (P0.3).
-                <pre><code>--- 2026-12-09 21:03Z → 21:26Z  PASS 23m 4s  1464 books  published
-attempts  2140: ok 2101 · timeout 36 · 5xx 1 · waf 2
-requests  2940: first try 2905 · retried ok 33 · out of attempts 2
-pauses    2 (waf 2) · paused 2m 46s · Retry-After holds 0
+                >: at the end of each run, scrape-fx appends one block, built
+                from the metrics above; failed and stopped runs get a block too,
+                with the failure and its rejected page (P0.3). It replaces the
+                end-of-run summary lines, on stdout and in the run's own log
+                too. A run that died without ending gets a
+                <code>DID NOT END</code> block from the next run.
+                <pre><code>--- 2026-12-10 03:04Z → 03:26Z  PASS 22m 24s  1464 books  published
+attempts  2965: ok 2943 · timeout 20 · waf-challenge 2
+requests  2943: first try 2921 · retried ok 22 · out of attempts 0
+pauses    2 (waf-challenge 2) · paused 2m 46s · Retry-After holds 0
 session   read first try · checks 2 ok, 0 failed
-latency   list p50 4.4s p95 15s · review p50 587ms p95 1.2s · book p50 1.2s p95 1.6s</code></pre>
+latency      p50      p95      max
+  list     4.502s   6.066s   6.066s
+  review   0.609s   1.014s  15.009s
+  book     1.333s   1.778s   8.464s</code></pre>
               </li>
               <li>
                 <b><code>monitor</code> → <code>changes.log</code></b
@@ -863,16 +869,23 @@ latency   list p50 4.4s p95 15s · review p50 587ms p95 1.2s · book p50 1.2s p9
                 renamed).
                 <ul>
                   <li>
-                    <b>When:</b> the cron runs
-                    <code>bun run monitor</code> after each
-                    <code>bun run scrape</code> ends, with the scrape's exit
-                    code. No watcher container.
+                    <b>When:</b> each cron run is
+                    <code>bun run monitor before</code>, then
+                    <code>bun run scrape</code>, then
+                    <code>bun run monitor diff</code> with the scrape's exit
+                    code, only if the scrape ended on its own. Each is a child
+                    process; a monitor step is limited to 60 s and never stops
+                    the scrape. A run stopped (overrun, SIGTERM) gets no diff;
+                    the next run's covers its changes. No watcher container.
                   </li>
                   <li>
-                    <b>Against what:</b> the monitor keeps its own copy of the
-                    last <code>goodreads.json</code> it saw. Nothing is copied
-                    at the start of the run, and a failed run (file unchanged)
-                    still gets a block saying why.
+                    <b>Against what:</b> the “before” is the public S3 object,
+                    fetched at the start of each run: while both scrapers
+                    publish, it is the last good publish of either, and it works
+                    from a fresh deployment. It sits behind one function, so it
+                    can become a local copy once there is one writer. A failed
+                    scrape or a failed fetch still gets a one-line block saying
+                    why.
                   </li>
                   <li>
                     <b>What:</b> one block per run, entry by entry keyed by
@@ -885,7 +898,7 @@ latency   list p50 4.4s p95 15s · review p50 587ms p95 1.2s · book p50 1.2s p9
                     (<code>src/monitor/</code>). It imports nothing from the
                     scraper and diffs plain JSON generically, so it doesn't
                     depend on the schema either. Removing it is one directory
-                    and one line in the cron.
+                    and its lines in the cron.
                   </li>
                   <li>
                     <b>Never blocks a publish</b> (checks and CUE are the gate).
@@ -893,15 +906,22 @@ latency   list p50 4.4s p95 15s · review p50 587ms p95 1.2s · book p50 1.2s p9
                     removed, or one field changed on many entries.
                   </li>
                 </ul>
-                <pre><code>--- 2026-12-09 21:26Z vs 19:23Z · 1464 → 1464 books
-~ 9156036722 "Title": userReadingProgress 44% → 52%, userUpdatedAt …
-~ 9120484427 "Title": averageRating 3.3 → 3.2
-order: 1 moved (9156036722 4 → 1)</code></pre>
+                <pre><code>--- 2026-12-09 21:26Z  before: S3 2026-12-09 04:23Z, 1463 books → 1464 books
++ 9166991238 "Bitter Gold Hearts (Garrett P.…"
+~ 9156036722 "Sweet Silver Blues (Garrett P.…"
+	userRating 0 → 4
+	userShelf currently-reading → read
+	timeline 286 → 401 chars
+~ 8471400772 "Columbus Day (Expeditionary Fo…"
+	averageRating 4.3 → 4.2
+order: 1 moved
+	9156036722 "Sweet Silver Blues (Garrett P.…" 4 → 1</code></pre>
               </li>
               <li>
-                <b>Stale-data alarm</b> on the schedule's timescale. The
-                mirror's 48 h freshness check already fails the workflow and
-                GitHub sends mail; tighten it to a few missed runs (D6).
+                <b>The cron runs the monitor</b> around each scrape (the
+                <i>When</i> above). The stale-data alarm stays the mirror's 48 h
+                freshness check, which fails the workflow so GitHub sends mail:
+                a backstop, unchanged (D6).
               </li>
             </ol>
           </div>
@@ -920,9 +940,9 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
                 later, as a temporary experiment.
               </li>
               <li>
-                <code>monitor</code> as its own process follows today's cron
-                design. Whether scrape and monitor should be child processes at
-                all is open (D5, P4).
+                Scrape and <code>monitor</code> as separate Bun processes is
+                today's shape. One composite run of the two is the likely target
+                (D5, P4).
               </li>
               <li>
                 Dropped from revision 2: the JSON run record and the separate
@@ -931,10 +951,13 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
               </li>
             </ul>
             <div class="ready">
-              <b>Ready when</b>for a few days, <code>runs.log</code> and
-              <code>changes.log</code> alone explain every run (pass, fail,
-              interrupted, failed upload) and every <code>compare.log</code>
-              entry; the stale alarm is set.
+              <b>Ready when</b>each kind of run has a test of its
+              <code>runs.log</code> block (pass, fail, pauses, retries,
+              hold-backs, failed upload, stopped, did not end), each kind of
+              <code>changes.log</code> block has one, and the cron's order, no
+              diff for a stopped run and 60 s limit have one; then 2–6 live runs
+              after deployment, each explained by its two blocks, judged as they
+              come.
             </div>
           </div>
         </div>
@@ -1069,7 +1092,8 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
                 <b>Cron and processes</b> (D5): scrape and monitor as child
                 processes (today: a whole Bun process per run, mainly to contain
                 leaks), or as scoped fibers in one long-lived process; simplify
-                the overrun setting. To be revisited with evidence from
+                the overrun setting. One composite run of scrape and monitor is
+                the likely target. To be revisited with evidence from
                 <code>runs.log</code>; not decided.
               </li>
               <li>
@@ -1723,7 +1747,8 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
           </td>
           <td>
             Open. You doubt the per-run process strategy; revisit in P4 with
-            <code>runs.log</code> evidence.
+            <code>runs.log</code> evidence. Likely target: scrape and monitor as
+            one composite run (noted in #103).
           </td>
           <td>P4</td>
         </tr>
@@ -1733,7 +1758,10 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
           <td>
             Mirror's 48 h · a few missed runs · a check on <code>runs.log</code>
           </td>
-          <td>A few missed runs, once there is one writer.</td>
+          <td>
+            Decided (#103): the mirror's 48 h stays as a backstop. Better
+            alarming, off GitHub Actions, later.
+          </td>
           <td>P2</td>
         </tr>
         <tr>
@@ -1789,6 +1817,26 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
       </ul>
 
       <h2 id="changes">Changes</h2>
+      <h3>Revision 5 (P2 built, #103)</h3>
+      <ul>
+        <li>
+          P2 rewritten to #103: the monitor's “before” is the public S3 object,
+          fetched at each run's start, behind one function, replacing the
+          monitor's own copy; the cron's run is monitor before → scrape →
+          monitor diff; the <code>runs.log</code> and
+          <code>changes.log</code> samples are the built formats.
+        </li>
+        <li>
+          P2's “ready when” is the tests plus 2–6 live runs, judged as they
+          come, not days of logs checked against <code>compare.log</code>.
+        </li>
+        <li>
+          D6 decided: the mirror's 48 h stays as a backstop; “tighten it to a
+          few missed runs” dropped; better alarming, off GitHub Actions, later.
+          D5: one composite run of scrape and monitor noted as the likely
+          target.
+        </li>
+      </ul>
       <h3>Revision 4 (P1 decided, #98)</h3>
       <ul>
         <li>

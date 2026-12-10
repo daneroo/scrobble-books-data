@@ -58,10 +58,18 @@ data/  (or infra/scrape/data/)
   and the root `workspaces` glob, `apps/scrape`, leave it out): see
   `apps/scrape-fx/AGENTS.md`. Its own toolchain (TypeScript 7, oxlint, dprint)
   because ESLint (typescript-eslint) cannot run on TypeScript 7, the root's
-  linter. Its own sign-in: `bun run login` in `apps/scrape-fx/`, outside any
-  container, the only writer of the saved session `secrets/scrape-fx/auth.json`
-  (Playwright storage state), which every scrape-fx run reads, locally and in
-  Docker, and never writes; no browser profile
+  linter. Its cron's run is three child processes: `bun run monitor before` (the
+  public S3 object as the "before"), `bun run scrape`, then
+  `bun run monitor diff` with the scrape's exit code. Two append-only logs in
+  `data/scrape-fx/`, never pruned, read with `tail`: `runs.log`, one block per
+  scrape (how it went: outcome, publish, attempts, requests, pauses, session,
+  latency), written by the scraper; `changes.log`, one block per run that ended
+  on its own (what changed in the data, book by book), written by the monitor
+  (`src/monitor/`). Its own sign-in: `bun run login` in `apps/scrape-fx/`,
+  outside any container, the only writer of the saved session
+  `secrets/scrape-fx/auth.json` (Playwright storage state), which every
+  scrape-fx run reads, locally and in Docker, and never writes; no browser
+  profile
 - `apps/compare` — diffs the two apps' `goodreads.json` (the `compare` service
   below), on the root toolchain and `ci`
 - `cue/` — the schema check for the output, with an example:
@@ -111,11 +119,12 @@ data/  (or infra/scrape/data/)
   on, the Effect rewrite side by side: its own image
   (`apps/scrape-fx/Dockerfile`, allowlist
   `apps/scrape-fx/Dockerfile.dockerignore`), `bun run cron` in `apps/scrape-fx/`
-  an hour later (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), with `--publish`
-  (#95) to the same S3 object as `scrape`, on the saved session: the folder
-  `secrets/scrape-fx/` mounted read-only (why the folder: `compose.yaml`).
-  `compare` (#90): `apps/compare/compare.ts` on `scrape-fx`'s image, no network;
-  reads `data/scrape/` and `data/scrape-fx/`, and appends to
+  (each run: monitor before, scrape, monitor diff) an hour later
+  (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), with `--publish` (#95) to the same
+  S3 object as `scrape`, on the saved session: the folder `secrets/scrape-fx/`
+  mounted read-only (why the folder: `compose.yaml`). `compare` (#90):
+  `apps/compare/compare.ts` on `scrape-fx`'s image, no network; reads
+  `data/scrape/` and `data/scrape-fx/`, and appends to
   `data/compare/compare.log` a side-by-side diff of their `goodreads.json`
   whenever either changes (tested by the root `ci`). The secrets come read-only
   from `secrets/`; the containers' own profile and data, apart from local ones,
