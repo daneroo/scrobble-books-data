@@ -27,5 +27,11 @@
 - **Rejected page** (`scrape-fx`): a 200 answer that is not a usable page
   (unknown, signed out, or a challenge), whose body is kept across runs for
   analysis.
+- **Sign-in** (`scrape-fx`): a person signing in to Goodreads in a visible
+  browser run outside any container; closing the browser saves the saved
+  session.
+- **Saved session** (`scrape-fx`): a Goodreads session saved as a file by a
+  sign-in, its only writer; every run, in a container or not, reads it and never
+  changes it. The scraper never signs in.
 - **Reference run**: one run of the old scraper with `--save-pages`, whose pages
   and `goodreads.json` the new scraper must reproduce offline.
