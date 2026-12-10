@@ -5,8 +5,8 @@ import type { ScrapeError } from "./errors.ts"
  * What a run shows while it goes and at its end, through Effect's own
  * mechanisms: log lines (`Effect.log*`, each with its log spans' times:
  * `run=…ms`, `review=…ms`), the spans of `Effect.fn`, and the metrics
- * below, read for the summary at the end. Where the lines go (stdout, the
- * run's log file) is `run-log.ts`.
+ * below, read for the run's `runs.log` block at the end (`runs-log.ts`).
+ * Where the lines go (stdout, the run's log file) is `run-log.ts`.
  */
 
 /** A stage's progress is logged at most this often, as the old app's stdout. */
@@ -34,11 +34,26 @@ export const attemptTime = Metric.summary("scrape_attempt_ms", {
   description: "one attempt's time in ms, by stage",
   maxAge: "1 day",
   maxSize: 100_000,
-  quantiles: [0.5, 0.95, 0.99]
+  quantiles: [0.5, 0.95]
 })
 
 /** Pauses taken, every request waiting (a WAF challenge, throttling). */
 export const pauses = Metric.counter("scrape_pauses", { description: "pauses taken", incremental: true })
+
+/** The books in the `goodreads.json` the run wrote (CUE passed); 0 until it writes. */
+export const booksWritten = Metric.gauge("scrape_books_written", { description: "books in the goodreads.json written" })
+
+/** Uploads of `goodreads.json` done (`--publish`). */
+export const uploads = Metric.counter("scrape_uploads", {
+  description: "uploads of goodreads.json done",
+  incremental: true
+})
+
+/** How the run ended, as `run` decides it: `PASS`, `FAIL` or `STOPPED` (SIGINT or SIGTERM). */
+export const runEnds = Metric.frequency("scrape_run_ends", { description: "how the run ended: PASS, FAIL or STOPPED" })
+
+/** The failure that failed the run, by its message (`ScrapeError.message`). */
+export const failures = Metric.frequency("scrape_failures", { description: "the run's failure, by its message" })
 
 /**
  * `attempt`, measured: its outcome and time go to the metrics, and one line
@@ -99,30 +114,3 @@ export const stage = <A, B, E, R>(
     )
     return results
   }).pipe(Effect.scoped, Effect.withLogSpan(name))
-
-/**
- * The run's metrics, in lines: attempts by outcome, each stage's attempt
- * times (median, 95th and 99th percentile, slowest), pauses.
- */
-export const summary = Effect.gen(function*() {
-  const outcomes = (yield* Metric.value(attemptOutcomes)).occurrences
-  const attempts = [...outcomes.values()].reduce((sum, n) => sum + n, 0)
-  const lines = [
-    `attempts: ${attempts}${
-      attempts === 0 ? "" : ` (${[...outcomes].map(([outcome, n]) => `${outcome} ${n}`).join(", ")})`
-    }`
-  ]
-  for (const name of ["list", "review", "book"]) {
-    const time = yield* Metric.value(Metric.withAttributes(attemptTime, { stage: name }))
-    if (time.count === 0) continue
-    const at = (q: number) => time.quantiles.find(([quantile]) => quantile === q)?.[1]
-    const ms = (value: number | undefined) => value === undefined ? "-" : `${Math.round(value)} ms`
-    lines.push(
-      `${name} attempts: ${time.count}, median ${ms(at(0.5))}, p95 ${ms(at(0.95))}, p99 ${ms(at(0.99))}, slowest ${
-        ms(time.max)
-      }`
-    )
-  }
-  lines.push(`pauses: ${(yield* Metric.value(pauses)).count}`)
-  return lines
-})

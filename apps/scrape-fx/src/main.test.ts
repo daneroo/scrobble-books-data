@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test"
 import { ConfigProvider, Duration, Effect, Fiber, Layer, Metric, Option } from "effect"
 import { Command } from "effect/cli"
 import { TestClock, TestConsole } from "effect/testing"
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
+import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { requestSettings } from "./config.ts"
@@ -41,11 +41,16 @@ const slowPages: Script = (url, attempt) => Effect.sleep("1 second").pipe(Effect
 
 /**
  * `run` with `flags` on `script`, logged to `dir/logs`, given an hour of
- * test time, with its own metrics: its result, stdout, its one log file's
- * lines, and the scripted Goodreads. The run log is set up (real files)
- * before the clock moves.
+ * test time (or stopped after `stopAfter`), with its own metrics: its exit,
+ * stdout, its own log file's lines, `runs.log`'s lines, and the scripted
+ * Goodreads. The run log is set up (real files) before the clock moves.
  */
-const logged = (script: Script, flags: Partial<Flags> = {}, publisher = recording().layer) =>
+const logged = (
+  script: Script,
+  flags: Partial<Flags> = {},
+  publisher = recording().layer,
+  stopAfter?: Duration.Input
+) =>
   Effect.gen(function*() {
     const goodreads = scripted(script)
     const output = join(dir, "goodreads.json")
@@ -55,24 +60,30 @@ const logged = (script: Script, flags: Partial<Flags> = {}, publisher = recordin
       publisher
     )
     const result = yield* Effect.gen(function*() {
-      const fiber = yield* run({ ...DEFAULTS, ...flags }, FIXTURE_USER, layer, output).pipe(
-        Effect.result,
-        Effect.forkChild
-      )
-      yield* TestClock.adjust("1 hour")
-      return yield* Fiber.join(fiber)
+      const fiber = yield* run({ ...DEFAULTS, ...flags }, FIXTURE_USER, layer, output).pipe(Effect.forkChild)
+      if (stopAfter === undefined) yield* TestClock.adjust("1 hour")
+      else {
+        yield* TestClock.adjust(stopAfter)
+        yield* Fiber.interrupt(fiber)
+      }
+      return yield* Fiber.await(fiber)
     }).pipe(
       Effect.provide(
-        RunLog.layer({ dir: join(dir, "logs"), secrets: [FIXTURE_USER] }).pipe(Layer.provide(BunServices.layer))
+        RunLog.layer({ dir: join(dir, "logs"), runs: join(dir, "runs.log"), secrets: [FIXTURE_USER] }).pipe(
+          Layer.provide(BunServices.layer)
+        )
       ),
       Effect.provideService(Metric.MetricRegistry, new Map())
     )
     const stdout = (yield* TestConsole.logLines).map(String)
-    const logs = yield* Effect.promise(() => readdir(join(dir, "logs")))
+    const logs = (yield* Effect.promise(() => readdir(join(dir, "logs")))).filter((name) =>
+      !name.endsWith("-interrupted.log")
+    )
     expect(logs).toHaveLength(1)
     const file = yield* Effect.promise(() => readFile(join(dir, "logs", logs[0]!), "utf8"))
     const written = yield* Effect.promise(() => Bun.file(output).exists())
-    return { result, stdout, file: file.trimEnd().split("\n"), goodreads, written }
+    const runs = yield* Effect.promise(() => readFile(join(dir, "runs.log"), "utf8").catch(() => ""))
+    return { result, stdout, file: file.trimEnd().split("\n"), runs: runs.split("\n"), goodreads, written }
   }).pipe(Effect.provide(TestConsole.layer))
 
 /**
@@ -101,12 +112,36 @@ const recording = (error?: string) => {
 /** The lines with `text` in them. */
 const having = (lines: ReadonlyArray<string>, text: string) => lines.filter((line) => line.includes(text))
 
+/** The block `runs.log` gets for one passing run on `list` at 1 s a page, a review page retried once. */
+const PASS_BLOCK = [
+  "attempts  102: ok 101 · server-error 1",
+  "pauses    0",
+  "latency      p50      p95      max",
+  "  list     1.000s   1.000s   1.000s",
+  "  review   1.000s   1.000s   1.000s",
+  "  book     1.000s   1.000s   1.000s"
+]
+
+/**
+ * A block's header from the start of test time: its end and time taken are
+ * not pinned (the run log ends after the test's hour, or real I/O).
+ */
+const header = (outcome: string, rest = "") =>
+  new RegExp(`^--- 1970-01-01 00:00Z → \\d\\d:\\d\\dZ {2}${outcome} (\\d+h )?(\\d+m )?\\d+s${rest}$`)
+
+/** The `message="…"` of each logfmt line in `lines`. */
+const messages = (lines: ReadonlyArray<string>) =>
+  lines.map((line) => {
+    const message: unknown = JSON.parse(/message=("(?:[^"\\]|\\.)*")/.exec(line)?.[1] ?? "\"\"")
+    return String(message)
+  })
+
 effectTest(
-  "a passing run shows, live, its settings, each stage's start, progress every 10 s and end with its time, retries, the attempts' summary and PASS; its log file has every line and every attempt",
+  "a passing run shows, live, its settings, each stage's start, progress every 10 s and end with its time, retries, then its runs.log block; its log file has every line and every attempt",
   () =>
     Effect.gen(function*() {
       const RETRIED = reviewPageUrl(list[10]!.id)
-      const { result, stdout, file, written } = yield* logged((url, attempt) =>
+      const { result, stdout, file, runs, written } = yield* logged((url, attempt) =>
         url === RETRIED && attempt === 1 ? failure("server-error", { ms: 500 }) : slowPages(url, attempt)
       )
       expect(result._tag).toBe("Success")
@@ -120,13 +155,18 @@ effectTest(
       expect(having(stdout, "message=\"book: 50 pages in ")).toHaveLength(1)
       // the retry, named, with its page (the user redacted)
       expect(having(stdout, "level=WARN").join("\n")).toContain("server-error: status 503")
-      expect(having(stdout, "message=\"attempts: 102 (ok 101, server-error 1)\"")).toHaveLength(1)
-      expect(having(stdout, "message=\"review attempts: 51, median 1000 ms")).toHaveLength(1)
-      expect(having(stdout, "message=\"pauses: 0\"")).toHaveLength(1)
-      expect(having(stdout, "message=\"PASS in ")).toHaveLength(1)
       expect(having(stdout, "/review/list/[redacted]").length + having(stdout, FIXTURE_USER).length).toBe(0)
-      // every line has the run's time so far
-      expect(stdout.slice(0, -1).every((line) => / run=\d+ms/.test(line))).toBe(true)
+      // runs.log: one block, its header then the metrics
+      expect(runs.at(-1)).toBe("")
+      expect(runs[0]).toMatch(header("PASS", "  50 books  not published"))
+      expect(runs.slice(1, -1)).toEqual(PASS_BLOCK)
+      // the same lines end stdout (then where the log went), and the old summary is gone
+      const block = stdout.slice(-runs.length, -1)
+      expect(messages(block)).toEqual(runs.slice(0, -1))
+      expect(having(stdout, "attempts:").length + having(stdout, "PASS in ").length).toBe(0)
+      expect(having(stdout, "message=\"pauses:").length + having(stdout, "median").length).toBe(0)
+      // every line before the block has the run's time so far
+      expect(stdout.slice(0, -runs.length).every((line) => / run=\d+ms/.test(line))).toBe(true)
       // the file: stdout's lines (but where the log went), and one Debug line per attempt
       expect(file.filter((line) => !line.includes("level=DEBUG"))).toEqual(stdout.slice(0, -1))
       expect(having(file, "level=DEBUG")).toHaveLength(102)
@@ -141,7 +181,7 @@ effectTest(
     Effect.gen(function*() {
       const CHALLENGED = reviewPageUrl(list[20]!.id)
       const BROKEN = reviewPageUrl(list[30]!.id)
-      const { result, stdout, written } = yield* logged((url, attempt) =>
+      const { result, stdout, runs, written } = yield* logged((url, attempt) =>
         url === CHALLENGED && attempt === 1
           ? failure("waf-challenge")
           : url === BROKEN
@@ -151,13 +191,90 @@ effectTest(
       expect(result._tag).toBe("Failure")
       expect(written).toBe(false)
       expect(having(stdout, "message=\"pause 1m 20s after waf-challenge: status 202")).toHaveLength(1)
-      expect(having(stdout, "message=\"pauses: 1\"")).toHaveLength(1)
+      // runs.log: FAIL, no books, the pause counted, the failure named
+      expect(runs[0]).toMatch(header("FAIL", "  not published"))
+      expect(runs.slice(1)).toEqual([
+        "attempts  33: ok 29 · interrupted 2 · http-error 1 · waf-challenge 1",
+        "pauses    1",
+        "latency      p50      p95      max",
+        "  list     1.000s   1.000s   1.000s",
+        "  review   1.000s   1.000s   1.000s",
+        "failure   pages http-error: http-error",
+        ""
+      ])
+      // the block, at error level, ends stdout (then where the log went); no FAIL after …
       const fail = having(stdout, "level=ERROR")
-      expect(fail).toHaveLength(1)
-      expect(fail[0]).toContain("FAIL after ")
-      expect(fail[0]).toContain("pages http-error: http-error")
+      expect(messages(fail)).toEqual(runs.slice(0, -1))
+      expect(stdout.slice(-runs.length, -1)).toEqual(fail)
+      expect(having(stdout, "FAIL after ")).toEqual([])
     })
 )
+
+effectTest(
+  "a run interrupted (SIGINT or SIGTERM) writes a STOPPED block with the counts it had, at warning level; nothing written",
+  () =>
+    Effect.gen(function*() {
+      const { result, stdout, runs, written } = yield* logged(slowPages, {}, recording().layer, "5 seconds")
+      expect(result._tag).toBe("Failure")
+      expect(written).toBe(false)
+      expect(having(stdout, "interrupted (SIGINT or SIGTERM): nothing written")).toHaveLength(1)
+      expect(runs[0]).toBe("--- 1970-01-01 00:00Z → 00:00Z  STOPPED 5s  not published")
+      // the list page, then 4 s of review pages, 3 at a time: 12 done, 3 stopped
+      expect(runs.slice(1)).toEqual([
+        "attempts  16: ok 13 · interrupted 3",
+        "pauses    0",
+        "latency      p50      p95      max",
+        "  list     1.000s   1.000s   1.000s",
+        "  review   1.000s   1.000s   1.000s",
+        ""
+      ])
+      expect(messages(having(stdout, "level=WARN").slice(-runs.length + 1))).toEqual(runs.slice(0, -1))
+    })
+)
+
+effectTest(
+  "a scrape.log left by a run that did not end gets a DID NOT END block (its start, last write and last line) before the new run's own block",
+  () =>
+    Effect.gen(function*() {
+      const LAST = `timestamp=2026-12-04T12:30:04.250Z level=DEBUG fiber=#9 message="GET ${
+        reviewPageUrl(list[3]!.id)
+      }: ok in 612 ms" run=1199000ms`
+      yield* Effect.promise(async () => {
+        const live = join(dir, "logs", RunLog.LIVE_LOG)
+        await mkdir(join(dir, "logs"))
+        await writeFile(
+          live,
+          `timestamp=2026-12-04T12:10:05.000Z level=INFO fiber=#1 message="scrape-fx: -c 3 --rate 6" run=0ms\n${LAST}\n`
+        )
+        const at = new Date(Date.UTC(2026, 11, 4, 12, 30, 5))
+        await utimes(live, at, at)
+      })
+      const { result, stdout, runs } = yield* logged(fakePages(list))
+      expect(result._tag).toBe("Success")
+      expect(runs.slice(0, 2)).toEqual([
+        "--- 2026-12-04 12:10Z → 12:30Z  DID NOT END 20m 0s",
+        `last log  ${LAST}`
+      ])
+      expect(runs[2]).toMatch(header("PASS", "  50 books  not published"))
+      // said first, live and in the new run's log, then where the old log went
+      expect(messages(stdout.slice(0, 2))).toEqual(runs.slice(0, 2))
+      expect(stdout[2]).toContain("log: archived a run that did not end")
+      const files = yield* Effect.promise(() => readdir(join(dir, "logs")))
+      expect(files).toContain("scrape-until-2026-12-04T12-30-05Z-interrupted.log")
+    })
+)
+
+effectTest("runs.log has the Goodreads user redacted, as stdout and the run's log", () =>
+  Effect.gen(function*() {
+    const { runs } = yield* logged((url, attempt) =>
+      url.includes("/review/list/")
+        ? Effect.fail(new ScrapeError({ step: "pages", mode: "http-error", detail: "status 404", url }))
+        : fakePages(list)(url, attempt)
+    )
+    expect(runs.at(-2)).toStartWith("failure   ")
+    expect(runs.at(-2)).toContain("/review/list/[redacted]")
+    expect(runs.join("\n")).not.toContain(FIXTURE_USER)
+  }))
 
 effectTest(
   "--publish: a passing run uploads its goodreads.json, as written, and says where; every passing run, changed or not",
@@ -168,6 +285,7 @@ effectTest(
       expect(first.result._tag).toBe("Success")
       expect(having(first.stdout, "--publish yes")).toHaveLength(1)
       expect(having(first.stdout, "message=\"published to s3://bucket/goodreads.json\"")).toHaveLength(1)
+      expect(first.runs[0]).toMatch(header("PASS", "  50 books  published"))
       // the same goodreads.json again: uploaded again (each run its own log)
       yield* Effect.promise(() => rm(join(dir, "logs"), { recursive: true }))
       yield* logged(fakePages(list), { publish: true }, publisher.layer)
@@ -200,21 +318,21 @@ effectTest(
       )
       expect(result._tag).toBe("Failure")
       expect(written).toBe(true)
-      const fail = having(stdout, "level=ERROR")
-      expect(fail).toHaveLength(1)
-      expect(fail[0]).toContain("FAIL after ")
-      expect(fail[0]).toContain("publish upload-failed: Access Denied")
-      expect(having(stdout, "PASS in ")).toEqual([])
+      const fail = messages(having(stdout, "level=ERROR"))
+      expect(fail[0]).toMatch(header("FAIL", "  50 books  not published"))
+      expect(fail.at(-1)).toBe("failure   publish upload-failed: Access Denied")
+      expect(having(stdout, "PASS")).toEqual([])
     })
 )
 
 effectTest("without --publish, nothing is uploaded", () =>
   Effect.gen(function*() {
     const publisher = recording()
-    const { result, stdout } = yield* logged(fakePages(list), {}, publisher.layer)
+    const { result, stdout, runs } = yield* logged(fakePages(list), {}, publisher.layer)
     expect(result._tag).toBe("Success")
     expect(publisher.uploads).toEqual([])
-    expect(having(stdout, "published")).toEqual([])
+    expect(having(stdout, "published to")).toEqual([])
+    expect(runs[0]).toMatch(header("PASS", "  50 books  not published"))
   }))
 
 effectTest(
@@ -263,6 +381,7 @@ test("--help lists the options with the old app's defaults and the environment v
   }
   expect(text).toContain("strictly sequential. Overrides SCRAPE_CONCURRENCY; default 3.")
   expect(text).toContain("for no cap. Overrides SCRAPE_RATE; default 6.")
+  expect(text).toContain("data/scrape-fx/runs.log")
 })
 
 /** The options `bun run scrape` parses from `args`. */

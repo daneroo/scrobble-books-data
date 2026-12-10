@@ -40,8 +40,19 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   `../../data/scrape-fx/goodreads.json` (never the repo's), pages with
   `--save-pages` in `../../data/scrape-fx/pages/`, one log per run in
   `../../data/scrape-fx/logs/` (the last `SCRAPE_LOGS_KEPT`, default 100,
-  kept). Every rejected page (a 200 that is not a usable page: unknown, signed
-  out, or a WAF challenge) has its body written to
+  kept). Every run appends one block to `../../data/scrape-fx/runs.log`
+  (`src/runs-log.ts`, called only from the run log layer `src/run-log.ts`;
+  append-only, never pruned), also logged, so stdout and the run's log end
+  with the same lines: start → end (UTC), `PASS`, `FAIL` or `STOPPED`
+  (SIGINT, SIGTERM), time, books written, `published` or `not published`;
+  `attempts` by outcome; `pauses`; the latency table (p50, p95, max per
+  stage, in seconds); on `FAIL`, its `failure`. A line with no data is left
+  out. A `scrape.log` left in `logs/` by a run that did not end gets a
+  `DID NOT END` block (its start, last write, last line) from the next run,
+  before that log is archived as `-interrupted`; a `runs.log` that cannot
+  be written is said and never stops a run. Every rejected page (a
+  200 that is not a usable page: unknown, signed out, or a WAF challenge)
+  has its body written to
   `../../data/scrape-fx/rejected/<ISO time>-<kind>-<page>.html`
   (`src/rejected-pages.ts`), outside `pages/` and kept across runs, the last
   `SCRAPE_REJECTED_KEPT` (default 100); the run's log names each. Non-200

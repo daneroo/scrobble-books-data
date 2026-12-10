@@ -1,9 +1,10 @@
-import { Effect } from "effect"
+import { Effect, Metric } from "effect"
 import { fetchBookPages } from "./book-pages.ts"
 import { withBookFields } from "./domain/book-check.ts"
 import { warningLines, warningsOf } from "./domain/warnings.ts"
 import { domain } from "./errors.ts"
 import { fetchListPages } from "./list-pages.ts"
+import { booksWritten } from "./monitoring.ts"
 import { Outputs } from "./outputs.ts"
 import { fetchReviewPages } from "./review-pages.ts"
 
@@ -24,6 +25,7 @@ export const scrape = Effect.fn("scrape")(function*(user: string) {
   const books = yield* fetchBookPages(listItems)
   const items = yield* domain("checks", () => withBookFields(reviewed, books))
   yield* outputs.write(items)
+  yield* Metric.update(booksWritten, items.length)
   const warnings = yield* domain("checks", () => warningsOf(items))
   yield* Effect.forEach(warningLines(warnings), (line) => Effect.logWarning(line), { discard: true })
   return {

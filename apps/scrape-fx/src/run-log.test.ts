@@ -1,24 +1,30 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterEach, beforeEach, expect } from "bun:test"
-import { ConfigProvider, Effect, Layer } from "effect"
+import { ConfigProvider, Effect, Layer, Metric } from "effect"
 import { TestConsole } from "effect/testing"
-import { mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { effectTest } from "./effect-test.ts"
 import * as RunLog from "./run-log.ts"
 
+/** The logs directory, in a temp dir with `runs.log` beside it. */
+let root: string
 let dir: string
+let runs: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-logs-"))
+  root = await mkdtemp(join(tmpdir(), "scrape-fx-logs-"))
+  dir = join(root, "logs")
+  runs = join(root, "runs.log")
+  await mkdir(dir)
 })
 afterEach(async () => {
-  await rm(dir, { recursive: true, force: true })
+  await rm(root, { recursive: true, force: true })
 })
 
 /**
- * `body` with the run log in `dir`, `env` as the config; then what stdout
- * got, and the files in `dir`.
+ * `body` with the run log in `dir`, `env` as the config, its own metrics;
+ * then what stdout got, and the files in `dir`.
  */
 const logged = <A, E>(
   body: Effect.Effect<A, E>,
@@ -26,7 +32,10 @@ const logged = <A, E>(
   env: Record<string, string> = {}
 ) =>
   Effect.gen(function*() {
-    yield* body.pipe(Effect.provide(RunLog.layer({ dir, secrets })))
+    yield* body.pipe(
+      Effect.provide(RunLog.layer({ dir, runs, secrets })),
+      Effect.provideService(Metric.MetricRegistry, new Map())
+    )
     const stdout = (yield* TestConsole.logLines).map(String)
     const files = (yield* Effect.promise(() => readdir(dir))).sort()
     return { stdout, files }
@@ -47,10 +56,13 @@ const earlierLogs = (count: number) =>
     }
   })
 
+/** The lines with `text` in them. */
+const having = (lines: ReadonlyArray<string>, text: string) => lines.filter((line) => line.includes(text))
+
 const read = (name: string) => Effect.promise(() => readFile(join(dir, name), "utf8"))
 
 effectTest(
-  "stdout gets the lines from Info up; the log file every line, Debug included; at the end it is renamed with the end time and said",
+  "stdout gets the lines from Info up; the log file every line, Debug included, then the run's runs.log block; at the end it is renamed with the end time and said",
   () =>
     Effect.gen(function*() {
       const { stdout, files } = yield* logged(
@@ -63,7 +75,7 @@ effectTest(
       )
       expect(files).toEqual(["scrape-until-1970-01-01T00-00-00Z.log"])
       const lines = (yield* read(files[0]!)).trimEnd().split("\n")
-      expect(lines).toHaveLength(4)
+      expect(lines).toHaveLength(5)
       expect(lines[0]).toContain("level=INFO")
       expect(lines[0]).toContain("message=\"review 372/1457 5.8/s\"")
       expect(lines[0]).toContain("run=0ms")
@@ -71,11 +83,15 @@ effectTest(
       expect(lines[1]).toContain("ok in 612 ms")
       expect(lines[2]).toContain("level=WARN")
       expect(lines[3]).toContain("level=ERROR")
+      // the run's block: no metrics, so its header only
+      const BLOCK = "--- 1970-01-01 00:00Z → 00:00Z  PASS 0s  not published"
+      expect(lines[4]).toContain(`message="${BLOCK}"`)
+      expect(yield* Effect.promise(() => readFile(runs, "utf8"))).toBe(`${BLOCK}\n`)
       // stdout: the same lines but the Debug one, then where the log is
-      expect(stdout).toHaveLength(4)
+      expect(stdout).toHaveLength(5)
       expect(stdout.some((line) => line.includes("level=DEBUG"))).toBe(false)
-      expect(stdout.slice(0, 3)).toEqual([lines[0]!, lines[2]!, lines[3]!])
-      expect(stdout[3]).toContain(`log: ${join(dir, files[0]!)}`)
+      expect(stdout.slice(0, 4)).toEqual([lines[0]!, lines[2]!, lines[3]!, lines[4]!])
+      expect(stdout[4]).toContain(`log: ${join(dir, files[0]!)}`)
     })
 )
 
@@ -118,10 +134,40 @@ effectTest(
         "scrape-until-2026-12-04T12-30-05Z-interrupted.log"
       ])
       expect(yield* read("scrape-until-2026-12-04T12-30-05Z-interrupted.log")).toBe("a run that did not end\n")
-      expect(stdout[0]).toContain("log: archived a run that did not end")
+      // its block, appended to runs.log first, said first, then where it went
+      expect((yield* Effect.promise(() => readFile(runs, "utf8"))).split("\n").slice(0, 2)).toEqual([
+        "--- ? → 2026-12-04 12:30Z  DID NOT END",
+        "last log  a run that did not end"
+      ])
+      expect(stdout[0]).toContain("DID NOT END")
+      expect(stdout[2]).toContain("log: archived a run that did not end")
       expect(yield* read(files[0]!)).toContain("log: archived a run that did not end")
     })
 )
+
+effectTest(
+  "a runs.log that cannot be written stops neither the run nor the archiving of a leftover scrape.log; it is said",
+  () =>
+    Effect.gen(function*() {
+      yield* Effect.promise(async () => {
+        await mkdir(runs) // a directory where runs.log should be: every append fails
+        await writeFile(join(dir, RunLog.LIVE_LOG), "a run that did not end\n")
+      })
+      const { stdout, files } = yield* logged(Effect.logInfo("the next run"))
+      expect(files.some((name) => name.endsWith("-interrupted.log"))).toBe(true)
+      expect(having(stdout, "the next run")).toHaveLength(1)
+      expect(having(stdout, "runs.log: could not append")).toHaveLength(2)
+    })
+)
+
+effectTest("runs.log is only appended to: each run adds its block after the ones before", () =>
+  Effect.gen(function*() {
+    yield* Effect.promise(() => writeFile(runs, "an earlier block\n"))
+    yield* logged(Effect.logInfo("a run"))
+    yield* logged(Effect.logInfo("another run"))
+    const BLOCK = "--- 1970-01-01 00:00Z → 00:00Z  PASS 0s  not published"
+    expect(yield* Effect.promise(() => readFile(runs, "utf8"))).toBe(`an earlier block\n${BLOCK}\n${BLOCK}\n`)
+  }))
 
 effectTest("the Goodreads user is redacted on stdout and in the log file", () =>
   Effect.gen(function*() {

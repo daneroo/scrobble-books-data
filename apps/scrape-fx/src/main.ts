@@ -1,9 +1,9 @@
 import { BunRuntime, BunServices } from "@effect/platform-bun"
-import { Clock, Config, ConfigProvider, Duration, Effect, Layer, Option } from "effect"
+import { Config, ConfigProvider, Effect, Layer, Metric, Option } from "effect"
 import { Command, Flag } from "effect/cli"
 import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
-import { summary } from "./monitoring.ts"
+import { failures, runEnds, uploads } from "./monitoring.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
 import { Publisher } from "./publisher.ts"
@@ -27,6 +27,8 @@ export const PATHS = {
   pages: `${ROOT}/data/scrape-fx/pages`,
   /** One log per run, the last `SCRAPE_LOGS_KEPT` (default 100) kept. */
   logs: `${ROOT}/data/scrape-fx/logs`,
+  /** One block per run (`runs-log.ts`), appended, never pruned. */
+  runs: `${ROOT}/data/scrape-fx/runs.log`,
   /** Rejected pages' bodies, kept across runs: the last `SCRAPE_REJECTED_KEPT` (default 100). */
   rejected: `${ROOT}/data/scrape-fx/rejected`
 }
@@ -135,8 +137,9 @@ const inEffect = (flags: Pick<Flags, "concurrency" | "rate">) =>
   })
 
 /**
- * One run, logged: the settings, then `scrape` for `user` on `layer`; its
- * result (`PASS` or `FAIL`, named) and the run's metrics (`summary`). It
+ * One run, logged: the settings, then `scrape` for `user` on `layer`. How
+ * it ends goes to the metrics (`PASS`, `FAIL` with its failure, `STOPPED`;
+ * an upload done), which the run log layer's `runs.log` block shows. It
  * fails, so the process exits 1, on any failure: no `GOODREADS_USER`, the
  * session, the scrape, or, with `--publish`, the upload (after the passing
  * scrape: `goodreads.json` stays written).
@@ -147,7 +150,6 @@ export const run = Effect.fn("run")(function*<R>(
   layer: Layer.Layer<RequestPolicy | Outputs | Publisher, ScrapeError | Config.ConfigError, R>,
   output = PATHS.output
 ) {
-  const start = yield* Clock.currentTimeMillis
   const yesNo = (value: boolean) => (value ? "yes" : "no")
   yield* Effect.logInfo(
     `scrape-fx: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}, --save-pages ${
@@ -167,6 +169,7 @@ export const run = Effect.fn("run")(function*<R>(
       if (flags.publish) {
         const publisher = yield* Publisher
         const where = yield* publisher.publish(output)
+        yield* Metric.update(uploads, 1)
         yield* Effect.logInfo(`published to ${where}`)
       }
       return result
@@ -182,20 +185,19 @@ export const run = Effect.fn("run")(function*<R>(
       )
     )
   }).pipe(
-    Effect.onInterrupt(() => Effect.logWarning("interrupted (SIGINT or SIGTERM): nothing written")),
+    Effect.onInterrupt(() =>
+      Effect.logWarning("interrupted (SIGINT or SIGTERM): nothing written").pipe(
+        Effect.andThen(Metric.update(runEnds, "STOPPED"))
+      )
+    ),
     Effect.result
   )
-  const took = Duration.format(Duration.millis((yield* Clock.currentTimeMillis) - start))
-  for (const line of yield* summary) yield* Effect.logInfo(line)
   if (outcome._tag === "Failure") {
-    const error = outcome.failure
-    yield* Effect.logError(`FAIL after ${took}: ${error.message}`)
-    return yield* error
+    yield* Metric.update(failures, outcome.failure.message)
+    yield* Metric.update(runEnds, "FAIL")
+    return yield* outcome.failure
   }
-  const { books, pages, reviewPages, bookPages } = outcome.success
-  yield* Effect.logInfo(
-    `PASS in ${took}: ${books} books from ${pages} list pages, ${reviewPages} review pages and ${bookPages} book pages; wrote ${output}`
-  )
+  yield* Metric.update(runEnds, "PASS")
   return outcome.success
 }, Effect.withLogSpan("run"))
 
@@ -208,14 +210,14 @@ export const command = Command.make("scrape", flags, (flags) =>
   })).pipe(
     // the run's loggers, for the whole run: stdout, and its log file
     Command.provide(Layer.unwrap(Effect.gen(function*() {
-      return RunLog.layer({ dir: PATHS.logs, secrets: [yield* goodreadsUser] })
+      return RunLog.layer({ dir: PATHS.logs, runs: PATHS.runs, secrets: [yield* goodreadsUser] })
     }))),
     Command.withDescription(
       `Uses the saved Goodreads session, secrets/scrape-fx/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run bun run login in apps/scrape-fx/), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape-fx/goodreads.json (not the repo's, which is the old app's), checked by CUE first. Any failure is named, exits 1, and leaves that file as it was.
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the run can still end before the next scheduled run.
 
-Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses, timings and failures; data/scrape-fx/logs/ gets one log per run with every line (each attempt's included), the last SCRAPE_LOGS_KEPT (default 100) kept. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape-fx/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
+Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses and failures; data/scrape-fx/logs/ gets one log per run with every line (each attempt's included), the last SCRAPE_LOGS_KEPT (default 100) kept. Every run, passing, failed or stopped (SIGINT, SIGTERM), ends with its block, appended to data/scrape-fx/runs.log (kept forever, never pruned) and logged, so on stdout and in its log too: start and end (UTC), PASS, FAIL or STOPPED, time taken, books written, published or not; attempts by outcome; pauses; each stage's latency (p50, p95, max); a failure's message. A run that finds a scrape.log left by one that did not end first appends a DID NOT END block for it: its start, last write and last log line. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape-fx/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
     )
   )
 

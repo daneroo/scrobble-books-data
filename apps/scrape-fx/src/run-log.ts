@@ -1,5 +1,6 @@
 import { Clock, Effect, FileSystem, Layer, Logger, LogLevel, Option, Path, References } from "effect"
 import * as config from "./config.ts"
+import * as RunsLog from "./runs-log.ts"
 
 /** The log of the run under way, in the logs directory. */
 export const LIVE_LOG = "scrape.log"
@@ -52,10 +53,18 @@ export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string, kept: num
  *   default 100) files in `dir` are deleted. A `scrape.log` a run left without ending is renamed
  *   `scrape-until-<its last write>-interrupted.log` first, and said.
  *
+ * `runs` (`runs.log`, `runs-log.ts`) gets one block per run, never pruned:
+ * when the layer ends (pass, fail, SIGINT or SIGTERM), the run's block,
+ * also logged (so in the run's log, before it is archived); when it starts
+ * on a `scrape.log` left behind, that run's `DID NOT END` block first, also
+ * logged.
+ *
  * With `References.MinimumLogLevel` at `Debug` (`layer` sets it), so the
  * `Debug` lines reach the file.
  */
-export const layer = ({ dir, secrets = [] }: { dir: string; secrets?: ReadonlyArray<string> }) =>
+export const layer = (
+  { dir, runs, secrets = [] }: { dir: string; runs: string; secrets?: ReadonlyArray<string> }
+) =>
   Layer.effect(
     Logger.CurrentLoggers,
     Effect.gen(function*() {
@@ -69,14 +78,24 @@ export const layer = ({ dir, secrets = [] }: { dir: string; secrets?: ReadonlyAr
         if (LogLevel.isGreaterThanOrEqualTo(options.logLevel, "Info")) stdout.log(options)
       })
 
+      const start = yield* Clock.currentTimeMillis
+      const target = { file: runs, redact }
       yield* fs.makeDirectory(dir, { recursive: true })
       const live = paths.join(dir, LIVE_LOG)
-      let interrupted: string | undefined
+      let interrupted: { archived: string; block: ReadonlyArray<string> } | undefined
       if (yield* fs.exists(live)) {
         const info = yield* fs.stat(live)
         const lastWrite = Option.match(info.mtime, { onNone: () => 0, onSome: (d) => d.getTime() })
-        interrupted = paths.join(dir, `scrape-until-${fileTime(lastWrite)}-interrupted.log`)
-        yield* fs.rename(live, interrupted)
+        // runs.log never stops a run: a block it cannot get is said instead
+        const block = yield* fs.readFileString(live).pipe(
+          Effect.flatMap((text) => RunsLog.didNotEnd(target, { text, lastWrite })),
+          Effect.catch((e) =>
+            Effect.succeed([`runs.log: could not append the block of a run that did not end: ${e.message}`])
+          )
+        )
+        const archived = paths.join(dir, `scrape-until-${fileTime(lastWrite)}-interrupted.log`)
+        yield* fs.rename(live, archived)
+        interrupted = { archived, block }
       }
       // registered before the file logger, so it runs after the logger's
       // last flush (finalizers run last in, first out)
@@ -92,10 +111,21 @@ export const layer = ({ dir, secrets = [] }: { dir: string; secrets?: ReadonlyAr
       )
       const file = yield* Logger.toFile(text, live)
       const loggers = new Set([fromInfo, file])
-      if (interrupted !== undefined) {
-        yield* Effect.logWarning(`log: archived a run that did not end: ${interrupted}`).pipe(
-          Effect.provideService(Logger.CurrentLoggers, loggers)
+      const logged = Effect.provideService(Logger.CurrentLoggers, loggers)
+      // registered after the file logger, so it runs before the logger's
+      // last flush: the block is in the run's log
+      yield* Effect.addFinalizer((exit) =>
+        Effect.gen(function*() {
+          const { lines, level } = yield* RunsLog.ended(target, { start, end: yield* Clock.currentTimeMillis, exit })
+          for (const line of lines) yield* Effect.logWithLevel(level)(line)
+        }).pipe(
+          Effect.catch((e) => Effect.logError(`runs.log: could not append the run's block: ${e.message}`)),
+          logged
         )
+      )
+      if (interrupted !== undefined) {
+        yield* Effect.forEach(interrupted.block, (line) => Effect.logWarning(line), { discard: true }).pipe(logged)
+        yield* Effect.logWarning(`log: archived a run that did not end: ${interrupted.archived}`).pipe(logged)
       }
       return loggers
     })
