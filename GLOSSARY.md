@@ -12,7 +12,8 @@
   one public S3 object, after every passing run, changed or not. A failed run
   never publishes. The scrape itself never touches git.
 - **Mirror**: the copy of the published `goodreads.json` committed to this repo,
-  refreshed from the S3 object on a schedule, outside the scrape.
+  refreshed from the S3 object on a schedule, outside the scrape. A backstop
+  record, never relied on to be current; checked against the CUE schema only.
 - **Restart**: one more pass of the whole run, after a pass fails on a WAF
   challenge or on too many retries; it reads back the pages this run already
   fetched. At most 100, 60 s apart.

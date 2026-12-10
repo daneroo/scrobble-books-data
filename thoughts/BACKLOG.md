@@ -26,3 +26,9 @@ here. Promote an idea to a GitHub issue, then delete the line.
       `run.test.ts`: 84 tests, each a full run against the fake Goodreads. Make
       them faster (shared runs, smaller fake lists) without losing what they
       check.
+- [ ] shared-tooling — one shared source for the tooling configs (dprint,
+      markdownlint, tsconfig, oxlint, VS Code settings) that each repo's stubs
+      extend, perhaps with the CI assembly (prosodio has a similar idea). And
+      `.config/` instead of the root: tested 2026-12-10, dprint 0.66.1 and
+      0.66.3 apply `excludes` from `.config/` only as `../` patterns, against
+      its docs; markdownlint-cli2 works there with `--config`.
