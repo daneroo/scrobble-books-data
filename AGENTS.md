@@ -57,7 +57,10 @@ data/  (or infra/scrape/data/)
   and the root `workspaces` glob, `apps/scrape`, leave it out): see
   `apps/scrape-fx/AGENTS.md`. Its own toolchain (TypeScript 7, oxlint, dprint)
   because ESLint (typescript-eslint) cannot run on TypeScript 7, the root's
-  linter
+  linter. Its own sign-in: `bun run login` in `apps/scrape-fx/`, outside any
+  container, the only writer of the saved session `secrets/scrape-fx/auth.json`
+  (Playwright storage state), which every scrape-fx run reads, locally and in
+  Docker, and never writes; no browser profile
 - `apps/compare` — diffs the two apps' `goodreads.json` (the `compare` service
   below), on the root toolchain and `ci`
 - `cue/` — the schema check for the output, with an example:
@@ -69,10 +72,10 @@ data/  (or infra/scrape/data/)
   `bun run ci`)
 - `bun run scrape` — the single entry point of the scraper; options in
   `bun run scrape --help`
-- `bun run login` — local, or in `just docker-login`'s desktop: a visible
-  browser on `secrets/browser-profile/` at the Goodreads home page, left to the
-  user; on close it prints "signed in" or "signed out"; the scraper never signs
-  in. `--help` opens no browser
+- `bun run login` — the old app's sign-in, local, or in `just docker-login`'s
+  desktop: a visible browser on `secrets/browser-profile/` at the Goodreads home
+  page, left to the user; on close it prints "signed in" or "signed out"; the
+  scraper never signs in. `--help` opens no browser
 - `bun run cron` — runs `bun run scrape` (same options) as a child at minute 4
   of every second hour, UTC; no run at start; a fire time during a run is
   skipped and logged; SIGTERM stops the child, then cron
@@ -93,14 +96,13 @@ data/  (or infra/scrape/data/)
   `secrets/S3.env`; `verify.sh` overwrites the public object with the repo's
   `goodreads.json`. Agents never run setup or teardown
 - `Justfile` — Docker only (the bun scripts are for local): `just docker-start`
-  (builds and starts every service), `docker-logs`, `docker-stop` (every
-  service; one service: `docker compose -f infra/scrape/compose.yaml …`),
-  `docker-fx-profile` (copies the container's profile for `scrape-fx`),
-  `docker-login` (`login` until Enter), `docker-pins` (both Dockerfiles' images
-  are pinned as `tag@sha256:…`, the same pins, the tag the intent; it checks
-  each against its tag, says when the two files differ, and how to update); the
-  one way to operate `infra/scrape/compose.yaml`; README.md's "Usage" points to
-  it
+  (builds and starts every service; refuses when `secrets/scrape-fx/` is
+  missing), `docker-logs`, `docker-stop` (every service; one service:
+  `docker compose -f infra/scrape/compose.yaml …`), `docker-login` (the old
+  app's `login` until Enter), `docker-pins` (both Dockerfiles' images are pinned
+  as `tag@sha256:…`, the same pins, the tag the intent; it checks each against
+  its tag, says when the two files differ, and how to update); the one way to
+  operate `infra/scrape/compose.yaml`; README.md's "Usage" points to it
 - `infra/scrape/` — `compose.yaml`: four services. `scrape`, always on,
   `bun run cron --publish`; `login`, behind a profile, a desktop on port 5800
   for `bun run login`; both on one image (`apps/scrape/Dockerfile`, its build
@@ -109,14 +111,14 @@ data/  (or infra/scrape/data/)
   (`apps/scrape-fx/Dockerfile`, allowlist
   `apps/scrape-fx/Dockerfile.dockerignore`), `bun run cron` in `apps/scrape-fx/`
   an hour later (`SCRAPE_SCHEDULE` `4 1-23/2 * * *`, UTC), with `--publish`
-  (#95) to the same S3 object as `scrape`. `compare` (#90):
-  `apps/compare/compare.ts` on `scrape-fx`'s image, no network; reads
-  `data/scrape/` and `data/scrape-fx/`, and appends to
+  (#95) to the same S3 object as `scrape`, on the saved session: the folder
+  `secrets/scrape-fx/` mounted read-only (why the folder: `compose.yaml`).
+  `compare` (#90): `apps/compare/compare.ts` on `scrape-fx`'s image, no network;
+  reads `data/scrape/` and `data/scrape-fx/`, and appends to
   `data/compare/compare.log` a side-by-side diff of their `goodreads.json`
   whenever either changes (tested by the root `ci`). The secrets come read-only
-  from `secrets/`; the containers' own profiles and data, apart from local ones,
-  are `infra/scrape/secrets/browser-profile/` (`scrape`),
-  `infra/scrape/secrets/browser-profile-fx/` (a copy, never shared) and
+  from `secrets/`; the containers' own profile and data, apart from local ones,
+  are `infra/scrape/secrets/browser-profile/` (`scrape` and `login`) and
   `infra/scrape/data/` (gitignored)
 - `docs/` — lasting reference (agents, ADRs)
 - `docs/goodreads-schema.html` — the `goodreads.json` schema, field by field

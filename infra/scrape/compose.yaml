@@ -46,9 +46,10 @@ services:
     volumes:
       - ../../secrets/GOODREADS.env:/app/secrets/GOODREADS.env:ro
       - ../../secrets/S3.env:/app/secrets/S3.env:ro
-      # a copy of scrape's profile (just docker-fx-profile): Chromium locks a
-      # profile it opens, so two containers cannot share one
-      - ./secrets/browser-profile-fx:/app/secrets/browser-profile
+      # the saved session (auth.json, written only by bun run login in
+      # apps/scrape-fx/, outside any container): the folder, not the file, so
+      # a new sign-in (renamed over auth.json) reaches the next run
+      - ../../secrets/scrape-fx:/app/secrets/scrape-fx:ro
       - ./data/scrape-fx:/app/data/scrape-fx
     entrypoint: ["bun", "run", "cron", "--publish"]
     environment:

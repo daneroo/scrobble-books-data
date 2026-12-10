@@ -86,11 +86,11 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   (`S3.env` read-only), an hour after the old app (`SCRAPE_SCHEDULE`
   `4 1-23/2 * * *`); `/app` is the repo root, so `data/scrape-fx/` is
   `../../infra/scrape/data/scrape-fx/` on the host (rejected pages in its
-  `rejected/`). The session is the saved session file at
-  `/app/secrets/scrape-fx/auth.json`, which the service does not mount yet
-  (#102); the old container's profile copy,
-  `../../infra/scrape/secrets/browser-profile-fx/` (`just docker-fx-profile`),
-  is no longer read by this code. Beside it, the temporary
+  `rejected/`). The session is the saved session, `../../secrets/scrape-fx/`
+  mounted read-only at `/app/secrets/scrape-fx/` (#102): the folder, not the
+  file, so a new `bun run login`, renamed over `auth.json`, reaches the next
+  scheduled run without a restart; no profile, no copy. Sign-in stays outside
+  any container (the image keeps its GUI base until P3). Beside it, the temporary
   `compare` service (`../compare/`, on this image) appends a diff of the two
   apps' `goodreads.json` to `../../infra/scrape/data/compare/compare.log`
   whenever either changes. Operated through the root `Justfile`:

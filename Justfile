@@ -1,8 +1,10 @@
 # The scrapers in Docker (infra/scrape/compose.yaml): scrape, scrape-fx and
 # compare. Needs only docker and just on the host; local, without Docker: the
-# bun scripts in package.json. The containers' own profiles and data, apart
-# from local ones: infra/scrape/secrets/ and infra/scrape/data/<app>/. One
-# service: docker compose -f infra/scrape/compose.yaml <command> <service>.
+# bun scripts in package.json. The containers' own profile (scrape and login)
+# and data, apart from local ones: infra/scrape/secrets/ and
+# infra/scrape/data/<app>/; scrape-fx reads the local saved session,
+# secrets/scrape-fx/, read-only. One service:
+# docker compose -f infra/scrape/compose.yaml <command> <service>.
 
 compose := "docker compose -f infra/scrape/compose.yaml"
 
@@ -13,13 +15,15 @@ export GROUP_ID := `id -g`
 # List the recipes
 default:
     @just --list --unsorted
-    @echo "Local, without Docker: bun run login, bun run publish (bun run scrape --help)"
+    @echo "Local, without Docker: bun run login, bun run publish (bun run scrape --help); scrape-fx signs in with bun run login in apps/scrape-fx/"
 
 # Build the images and start every service: scrape, scrape-fx, compare
 docker-start: mounts
     #!/usr/bin/env bash
     set -euo pipefail
-    [ -n "$(ls -A infra/scrape/secrets/browser-profile-fx 2>/dev/null)" ] || { echo "no profile copy for scrape-fx: run just docker-fx-profile first" >&2; exit 1; }
+    # scrape-fx's saved session folder, mounted read-only (else Docker creates
+    # it root-owned); a missing auth.json in it fails scrape-fx's runs as signed out
+    [ -d secrets/scrape-fx ] || { echo "missing secrets/scrape-fx/: run bun run login in apps/scrape-fx/" >&2; exit 1; }
     {{ compose }} up -d --build
 
 # Follow every service's output (each run's full log: infra/scrape/data/<app>/logs/)
@@ -30,17 +34,7 @@ docker-logs:
 docker-stop:
     {{ compose }} stop
 
-# Copy scrape's signed-in profile for scrape-fx (its own, never shared); only while scrape-fx is stopped and scrape is between runs
-docker-fx-profile: mounts
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [ -n "$({{ compose }} ps -q --status running scrape-fx)" ]; then echo "scrape-fx is running: just docker-stop first" >&2; exit 1; fi
-    rm -rf infra/scrape/secrets/browser-profile-fx
-    # Chromium's lock files name the container that holds them: not copied
-    rsync -a --exclude 'Singleton*' infra/scrape/secrets/browser-profile/ infra/scrape/secrets/browser-profile-fx/
-    echo "copied to infra/scrape/secrets/browser-profile-fx/"
-
-# Sign in, when runs fail as signed-out: a desktop at port 5800, until Enter
+# Sign in for scrape (the old app), when its runs fail as signed-out: a desktop at port 5800, until Enter
 docker-login: mounts
     #!/usr/bin/env bash
     set -euo pipefail

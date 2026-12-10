@@ -50,14 +50,16 @@ A bun workspace.
 
 ## Usage
 
-Use bun for local, just for Docker. Each keeps its own browser profile and data.
-The scraper never signs in: when runs fail as signed-out, run the login again.
+Use bun for local, just for Docker. The scrapers never sign in: when runs fail
+as signed-out, run that app's login again.
 
 ```bash
 bun run setup     # bun install, then the pinned Chromium
 
 bun run login     # local: sign in by hand
 bun run publish   # local: scrape to data/scrape/, then upload goodreads.json to S3
+
+(cd apps/scrape-fx && bun run login)  # scrape-fx, outside any container: secrets/scrape-fx/auth.json, read locally and in Docker (mounted read-only)
 
 just              # Docker: list the recipes (docker-start, docker-login, ...)
 ```
