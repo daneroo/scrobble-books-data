@@ -40,6 +40,24 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   bodies stay unread. `--publish` (#95): after every passing run, changed or
   not, uploads that file to the old app's S3 object (`src/publisher.ts`); a
   failed run uploads nothing, a failed upload fails the run.
+- `bun run login` (`src/login.ts`, `--help`): the sign-in, outside any
+  container, on any machine with a screen; the only writer of the session
+  folder `../../secrets/scrape-fx/` (mode 700; files mode 600; `auth.json`
+  the saved session). It checks `auth.json` headless, as a run reads it:
+  signed in, "signed in, nothing to do", exit 0, no browser; challenged or
+  anything else it cannot tell, exit 1, no browser. Signed out or missing: a
+  visible Chromium at the home page (`signIn` in `src/browser.ts`), preloaded
+  with the old `auth.json` if any, until its window is closed; the storage
+  state (IndexedDB included; if the browser quit or crashed first, the last
+  in-memory snapshot: cookies, taken after every page load and every 5 s,
+  with the old file's origins) is saved as `auth.<UTC time>-pending.json`,
+  checked headless, renamed by what it shows (`-signed-in`, `-signed-out`,
+  `-waf-challenge`…), and only signed in renamed to `auth.json` (atomic);
+  otherwise kept as a failed file, the last 5 kept. Prints the status only,
+  never the session; exit 0 signed in or out, 1 when a check could not tell
+  or the sign-in failed.
+  Agents never run `login` itself, only `--help`; tests use a temp folder and
+  the fake browser. The old app's `bun run login` (root) is separate.
 - Settings: every number from the environment, documented in `src/config.ts`
   (`SCRAPE_CONCURRENCY`, `SCRAPE_RATE`, …, `SCRAPE_LOGS_KEPT`,
   `SCRAPE_REJECTED_KEPT`). `-c` or `--rate`, when given, wins over

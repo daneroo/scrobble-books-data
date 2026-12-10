@@ -1,4 +1,5 @@
-import { Context, Duration, Effect, Layer, Option, Ref, Schedule, Schema } from "effect"
+import { Context, Duration, Effect, Fiber, Layer, Option, Queue, Ref, Schedule, Schema, Stream } from "effect"
+import { readFile } from "node:fs/promises"
 import * as playwright from "playwright"
 import { classifyPage, type PageState, type PageView } from "./domain/classify.ts"
 
@@ -24,6 +25,21 @@ export interface Tab {
   readonly cookies: (url: string) => Effect.Effect<ReadonlyArray<Cookie>, BrowserError>
   /** The context's storage state (Playwright's, IndexedDB included), as a saved session holds it. */
   readonly storageState: Effect.Effect<unknown, BrowserError>
+  /**
+   * The storage state as far as it can be read without opening a page: the
+   * context's cookies now, with the origins (local storage, IndexedDB) of
+   * the saved session it was opened on. A full read (`storageState`) opens
+   * a helper page for every saved origin no window shows: in a visible
+   * browser, a tab.
+   */
+  readonly snapshot: Effect.Effect<unknown, BrowserError>
+  /** One element for every page load (`load`, a main-frame navigation) in any page of the context, from now on. */
+  readonly loads: Stream.Stream<void>
+  /**
+   * Waits until a person has closed every window of the context (the
+   * first, and any it opened), or the browser is gone.
+   */
+  readonly closed: Effect.Effect<void>
   /** Closes the context and its page; never fails. */
   readonly close: Effect.Effect<void>
 }
@@ -32,10 +48,13 @@ export interface Tab {
 export interface Browser {
   /** The browser's own User-Agent, from a blank page. */
   readonly userAgent: Effect.Effect<string, BrowserError>
-  /** A fresh context with one page, on the saved session file `sessionFile` (none: no session), sending `userAgent`. */
+  /**
+   * A fresh context with one page, on the saved session file `sessionFile`
+   * (none: no session), sending `userAgent` (none: the browser's own).
+   */
   readonly newTab: (options: {
     readonly sessionFile: string | undefined
-    readonly userAgent: string
+    readonly userAgent: string | undefined
   }) => Effect.Effect<Tab, BrowserError>
   /** Closes the browser, and every context left open; never fails. */
   readonly close: Effect.Effect<void>
@@ -90,12 +109,15 @@ const browserOf = (browser: playwright.Browser): Browser => ({
     call("context", async () => {
       const context = await browser.newContext({
         ...(sessionFile === undefined ? {} : { storageState: sessionFile }),
-        userAgent
+        ...(userAgent === undefined ? {} : { userAgent })
       })
       try {
+        // the saved session's origins, for snapshots
+        const saved: unknown = sessionFile === undefined ? {} : JSON.parse(await readFile(sessionFile, "utf8"))
+        const origins = typeof saved === "object" && saved !== null && "origins" in saved ? saved.origins : []
         const page = await context.newPage()
         page.setDefaultTimeout(Duration.toMillis(STEP_DEADLINE))
-        return tabOf(context, page)
+        return tabOf(context, page, origins)
       } catch (e) {
         await context.close()
         throw e
@@ -104,7 +126,7 @@ const browserOf = (browser: playwright.Browser): Browser => ({
   close: closing("close browser", () => browser.close())
 })
 
-const tabOf = (context: playwright.BrowserContext, page: playwright.Page): Tab => ({
+const tabOf = (context: playwright.BrowserContext, page: playwright.Page, origins: unknown): Tab => ({
   // the HTML, not every ad and image ("load"): `settle` then waits for the
   // signed-in or signed-out marker (the old app's "load" timed out at 20 s
   // in 11 of its 126 runs)
@@ -112,6 +134,49 @@ const tabOf = (context: playwright.BrowserContext, page: playwright.Page): Tab =
   view: call("view", async () => ({ url: page.url(), html: await page.content() })),
   cookies: (url) => call("cookies", () => context.cookies(url)),
   storageState: call("storage state", () => context.storageState({ indexedDB: true })),
+  snapshot: call("snapshot", async () => ({ cookies: await context.cookies(), origins })),
+  loads: Stream.callback<void>((queue) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const loaded = () => {
+          Queue.offerUnsafe(queue, undefined)
+        }
+        const navigated = (frame: playwright.Frame) => {
+          if (frame.parentFrame() === null) loaded()
+        }
+        const watch = (p: playwright.Page) => p.on("load", loaded).on("framenavigated", navigated)
+        context.on("page", watch)
+        for (const p of context.pages()) watch(p)
+        return { loaded, navigated, watch }
+      }),
+      ({ loaded, navigated, watch }) =>
+        Effect.sync(() => {
+          context.off("page", watch)
+          for (const p of context.pages()) p.off("load", loaded).off("framenavigated", navigated)
+        })
+    )
+  ),
+  // the old app's `allWindowsClosed`: the context outlives its pages, so
+  // its storage state can still be read once the last window is closed
+  closed: Effect.callback<void>((resume) => {
+    const done = () => resume(Effect.void)
+    const check = () => {
+      if (context.pages().length === 0) done()
+    }
+    const watch = (p: playwright.Page) => p.on("close", check)
+    const browser = context.browser()
+    context.on("page", watch)
+    for (const p of context.pages()) watch(p)
+    context.on("close", done)
+    browser?.on("disconnected", done)
+    check()
+    return Effect.sync(() => {
+      context.off("page", watch)
+      for (const p of context.pages()) p.off("close", check)
+      context.off("close", done)
+      browser?.off("disconnected", done)
+    })
+  }),
   close: closing("close context", () => context.close())
 })
 
@@ -157,6 +222,53 @@ const settle = Effect.fnUntraced(function*(tab: Tab, url: string) {
     Effect.timeoutOption(SETTLE_DEADLINE)
   )
   return Option.isSome(done) ? done.value : yield* Ref.get(seen)
+})
+
+/** How often a sign-in snapshots its session while its window is open, besides after every page load. */
+const SNAPSHOT_EVERY = Duration.seconds(5)
+
+/**
+ * A sign-in: Goodreads' home page in a fresh visible Chromium, on the saved
+ * session file `sessionFile` (none: no session), left to a person until
+ * they close its window; then the context's storage state (IndexedDB
+ * included), to save as a saved session. The browser is the scope's:
+ * closed when it closes, a stop included.
+ *
+ * While the window is open, a snapshot (`Tab.snapshot`), kept in memory
+ * only, is taken after every page load and every `SNAPSHOT_EVERY`. If the
+ * browser is gone before the final read (quit, or crashed), the last
+ * snapshot is the state (`fromSnapshot`); with none, the sign-in fails.
+ */
+export const signIn = Effect.fn("signIn")(function*(options: { readonly sessionFile?: string }) {
+  const chromium = yield* Chromium
+  const browser = yield* Effect.acquireRelease(chromium.launch({ headless: false }), (b) => b.close)
+  // the visible browser's own User-Agent: no probe, which would open a window
+  const tab = yield* Effect.acquireRelease(
+    browser.newTab({ sessionFile: options.sessionFile, userAgent: undefined }),
+    (t) => t.close
+  )
+  const last = yield* Ref.make(Option.none<unknown>())
+  const snap = tab.snapshot.pipe(Effect.flatMap((s) => Ref.set(last, Option.some(s))), Effect.ignore)
+  const snapshots = yield* Effect.forkScoped(
+    Effect.all([
+      tab.loads.pipe(Stream.runForEach(() => snap)),
+      snap.pipe(Effect.repeat(Schedule.spaced(SNAPSHOT_EVERY)))
+    ], { concurrency: 2, discard: true })
+  )
+  // a load that fails or is slow shows in the window: the person decides
+  yield* tab.goto(HOME).pipe(withDeadline("goto"), Effect.ignore)
+  yield* tab.closed
+  yield* Fiber.interrupt(snapshots)
+  return yield* tab.storageState.pipe(
+    Effect.map((state) => ({ state, fromSnapshot: false })),
+    Effect.catchTag("BrowserError", (e) =>
+      Ref.get(last).pipe(
+        Effect.flatMap(Option.match({
+          onNone: () => Effect.fail(e),
+          onSome: (state) => Effect.succeed({ state, fromSnapshot: true })
+        }))
+      ))
+  )
 })
 
 /** Goodreads' home page in Chromium, open on a saved session, while the scope is open. */
