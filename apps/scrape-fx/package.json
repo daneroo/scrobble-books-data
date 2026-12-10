@@ -8,6 +8,7 @@
     "scrape": "bun --env-file=../../secrets/GOODREADS.env --env-file=../../secrets/S3.env src/main.ts",
     "cron": "bun src/cron.ts",
     "login": "bun src/login.ts",
+    "monitor": "bun src/monitor/monitor.ts",
     "setup": "sh -c 'bun install \"$@\" && bun run browser:install' setup",
     "browser:install": "playwright install chromium --no-shell $(command -v apt-get >/dev/null && echo --with-deps)",
     "test": "bun test",

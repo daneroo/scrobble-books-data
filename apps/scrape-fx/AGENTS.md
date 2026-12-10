@@ -96,6 +96,28 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   run is logged and, by `SCRAPE_OVERRUN`, skipped (`postpone`, the default) or
   stops the run for a new one (`stop`); SIGTERM stops the child (SIGTERM to its
   process group, waited for), then the cron (exit 130).
+- `bun run monitor` (`src/monitor/`, `--help`, which fetches nothing): what
+  each run changed, one block per run appended to
+  `../../data/scrape-fx/changes.log` (append-only, never pruned). Its own
+  directory, importing nothing from the rest of scrape-fx (a test checks),
+  the data plain JSON keyed by `id` (`src/monitor/changes.ts`): removing it is
+  that directory and its lines in the cron. `before` deletes
+  `../../data/scrape-fx/monitor/before.json`, then takes the "before" from
+  `beforeSource` (`src/monitor/monitor.ts`, the one function that chooses
+  it, its doc comment why: the public S3 object by an anonymous GET,
+  `MONITOR_BEFORE_URL`, default the mirror's object, at most 30 s) into it,
+  where it came from (`S3 <Last-Modified>`, or why it failed) in
+  `before.meta.json`; a failed fetch or a document that is not a list of
+  entries with an `id` keeps no `before.json` and exits 1. `diff <exit-code>`
+  appends `scrape failed (exit N): no new data`, `no before: <why>`,
+  `no changes`, or the block: header (time, the before's source, book counts),
+  `WARN:` lines (more than 10 added or removed, one field changed on more
+  than 50 books; also logged as warnings, never stopping anything), `+`, `~`
+  with each changed field (`old → new`; a list, an object or a string over
+  80 characters as its JSON's length) in the new file's order, then `-`,
+  then `order: N moved` (the books outside a longest common subsequence of
+  the two orders, 1-based positions). Tests: `src/monitor/monitor.test.ts`, on
+  a temp data directory with a fake "before" source.
 - Docker (#90): `Dockerfile` (build context the repo root, allowlist
   `Dockerfile.dockerignore`; the old image's pins and Chromium), the service
   `scrape-fx` in `../../infra/scrape/compose.yaml`: `bun run cron --publish`
