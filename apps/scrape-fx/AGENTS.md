@@ -26,10 +26,23 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   `secrets/S3.env`; writes
   `../../data/scrape-fx/goodreads.json` (never the repo's), pages with
   `--save-pages` in `../../data/scrape-fx/pages/`, one log per run in
-  `../../data/scrape-fx/logs/` (last 100 kept). `--publish` (#95): after every
-  passing run, changed or not, uploads that file to the old app's S3 object
-  (`src/publisher.ts`); a failed run uploads nothing, a failed upload fails
-  the run.
+  `../../data/scrape-fx/logs/` (the last `SCRAPE_LOGS_KEPT`, default 100,
+  kept). Every rejected page (a 200 that is not a usable page: unknown, signed
+  out, or a WAF challenge) has its body written to
+  `../../data/scrape-fx/rejected/<ISO time>-<kind>-<page>.html`
+  (`src/rejected-pages.ts`), outside `pages/` and kept across runs, the last
+  `SCRAPE_REJECTED_KEPT` (default 100); the run's log names each. Non-200
+  bodies stay unread. `--publish` (#95): after every passing run, changed or
+  not, uploads that file to the old app's S3 object (`src/publisher.ts`); a
+  failed run uploads nothing, a failed upload fails the run.
+- Settings: every number from the environment, documented in `src/config.ts`
+  (`SCRAPE_CONCURRENCY`, `SCRAPE_RATE`, …, `SCRAPE_LOGS_KEPT`,
+  `SCRAPE_REJECTED_KEPT`). `-c` or `--rate`, when given, wins over
+  `SCRAPE_CONCURRENCY` or `SCRAPE_RATE`, which win over the defaults (3, 6);
+  `cron` passes its child only the flags it was given. Every `Retry-After`
+  holds back every request until the server's time, during a pause and after
+  it; one over 60 s pauses for the longer of 80 s and the asked wait, or fails
+  the run if that cannot end before the next scheduled run.
 - `bun run cron` (`src/cron.ts`, `--help`): runs `bun run scrape`, the same
   options, as a child process at each fire time of `SCRAPE_SCHEDULE` (default
   minute 4 of every second hour, UTC), no run at start; a fire time during a
@@ -41,7 +54,8 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   `scrape-fx` in `../../infra/scrape/compose.yaml`: `bun run cron --publish`
   (`S3.env` read-only), an hour after the old app (`SCRAPE_SCHEDULE`
   `4 1-23/2 * * *`); `/app` is the repo root, so `data/scrape-fx/` is
-  `../../infra/scrape/data/scrape-fx/` on the host, and the session is a copy of
+  `../../infra/scrape/data/scrape-fx/` on the host (rejected pages in its
+  `rejected/`), and the session is a copy of
   the old container's profile, `../../infra/scrape/secrets/browser-profile-fx/`
   (`just docker-fx-profile`), never the live one. Beside it, the temporary
   `compare` service (`../compare/`, on this image) appends a diff of the two

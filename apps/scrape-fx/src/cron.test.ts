@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { ConfigProvider, type Duration, Effect, Fiber, Layer, Logger } from "effect"
+import { ConfigProvider, type Duration, Effect, Fiber, Layer, Logger, Option } from "effect"
 import { TestClock } from "effect/testing"
 import { ChildRun, cron, scrapeArgs } from "./cron.ts"
 import { effectTest } from "./effect-test.ts"
@@ -72,7 +72,12 @@ effectTest(
   "no run at start; a run at minute 4 of every second hour, UTC, with the options passed through",
   () =>
     Effect.gen(function*() {
-      const args = scrapeArgs({ publish: false, savePages: true, concurrency: 2, rate: "0.5" })
+      const args = scrapeArgs({
+        publish: false,
+        savePages: true,
+        concurrency: Option.some(2),
+        rate: Option.some("0.5")
+      })
       const { fiber, runs, lines } = yield* start({ args, took: () => "20 minutes" })
       expect(runs).toEqual([])
       expect(lines).toEqual([
@@ -92,6 +97,26 @@ effectTest(
       yield* Fiber.interrupt(fiber)
     })
 )
+
+test("the child gets only the flags the cron was given: -c or --rate left out stays out, so its environment applies", () => {
+  const none = { concurrency: Option.none(), rate: Option.none() }
+  expect(scrapeArgs({ publish: false, savePages: false, ...none })).toEqual([])
+  expect(scrapeArgs({ publish: true, savePages: false, ...none })).toEqual(["--publish"])
+  expect(scrapeArgs({ publish: false, savePages: false, concurrency: Option.some(1), rate: Option.none() })).toEqual([
+    "--concurrency",
+    "1"
+  ])
+  expect(scrapeArgs({ publish: false, savePages: false, concurrency: Option.none(), rate: Option.some("none") }))
+    .toEqual(["--rate", "none"])
+})
+
+test("cron --help names the environment variable each flag overrides, and runs nothing", async () => {
+  const help = Bun.spawn([process.execPath, "src/cron.ts", "--help"], { cwd: `${import.meta.dir}/..`, stdout: "pipe" })
+  const text = await new Response(help.stdout).text()
+  expect(await help.exited).toBe(0)
+  expect(text).toContain("Overrides SCRAPE_CONCURRENCY; default 3.")
+  expect(text).toContain("Overrides SCRAPE_RATE; default 6.")
+})
 
 effectTest(
   "overrun postpone (the default): a fire time during a run is skipped and logged; the next run is at the next fire time after it ends",

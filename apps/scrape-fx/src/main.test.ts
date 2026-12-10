@@ -1,6 +1,6 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterEach, beforeEach, expect, test } from "bun:test"
-import { ConfigProvider, Duration, Effect, Fiber, Layer, Metric } from "effect"
+import { ConfigProvider, Duration, Effect, Fiber, Layer, Metric, Option } from "effect"
 import { Command } from "effect/cli"
 import { TestClock, TestConsole } from "effect/testing"
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
@@ -34,7 +34,7 @@ afterEach(async () => {
 /** The first 50 rows of the full list: one list page, 101 requests in all. */
 const list = realList().slice(0, 50)
 
-const DEFAULTS: Flags = { publish: false, savePages: false, concurrency: 3, rate: "none" }
+const DEFAULTS: Flags = { publish: false, savePages: false, concurrency: Option.some(3), rate: Option.some("none") }
 
 /** Each page after 1 s of test time, so a stage takes long enough to show its progress. */
 const slowPages: Script = (url, attempt) => Effect.sleep("1 second").pipe(Effect.andThen(fakePages(list)(url, attempt)))
@@ -254,36 +254,70 @@ effectTest(
     })
 )
 
-test("--help lists the options with the old app's defaults, and runs nothing", async () => {
+test("--help lists the options with the old app's defaults and the environment variable each overrides, and runs nothing", async () => {
   const help = Bun.spawn([process.execPath, "src/main.ts", "--help"], { cwd: `${import.meta.dir}/..`, stdout: "pipe" })
   const text = await new Response(help.stdout).text()
   expect(await help.exited).toBe(0)
   for (const option of ["--publish", "--save-pages", "--concurrency, -c integer", "--rate string"]) {
     expect(text).toContain(option)
   }
-  expect(text).toContain("strictly sequential. Default 3.")
-  expect(text).toContain("for no cap. Default 6.")
+  expect(text).toContain("strictly sequential. Overrides SCRAPE_CONCURRENCY; default 3.")
+  expect(text).toContain("for no cap. Overrides SCRAPE_RATE; default 6.")
 })
 
+/** The options `bun run scrape` parses from `args`. */
+const parsed = (args: ReadonlyArray<string>) =>
+  Effect.gen(function*() {
+    const seen: Array<Flags> = []
+    const probe = Command.make("scrape", flags, (given) => Effect.sync(() => seen.push(given)))
+    yield* Command.runWith(probe, { version: "0" })(args).pipe(Effect.provide(BunServices.layer))
+    return seen[0]!
+  })
+
+/** The request settings a run reads for `args` on the command line and `env` as its environment. */
+const settingsFor = (args: ReadonlyArray<string>, env: Record<string, string> = {}) =>
+  Effect.gen(function*() {
+    const given = yield* parsed(args)
+    return yield* requestSettings.pipe(
+      Effect.provide(withFlags(given).pipe(Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(env)))))
+    )
+  })
+
+effectTest("precedence: -c and --rate given beat SCRAPE_CONCURRENCY and SCRAPE_RATE", () =>
+  Effect.gen(function*() {
+    const env = { SCRAPE_CONCURRENCY: "5", SCRAPE_RATE: "2", SCRAPE_REQUEST_TIMEOUT: "20 seconds" }
+    const settings = yield* settingsFor(["-c", "1", "--rate", "0.5"], env)
+    expect(settings.concurrency).toBe(1)
+    expect(settings.rate).toBe(0.5)
+    // every other setting stays the environment's
+    expect(Duration.toMillis(settings.requestTimeout)).toBe(20_000)
+    expect((yield* settingsFor(["--rate", "none"], env)).rate).toBe("none")
+  }))
+
+effectTest("precedence: with no flag, SCRAPE_CONCURRENCY and SCRAPE_RATE are used", () =>
+  Effect.gen(function*() {
+    const settings = yield* settingsFor([], { SCRAPE_CONCURRENCY: "5", SCRAPE_RATE: "2" })
+    expect(settings.concurrency).toBe(5)
+    expect(settings.rate).toBe(2)
+    // one flag given, the other from the environment
+    const mixed = yield* settingsFor(["-c", "1"], { SCRAPE_CONCURRENCY: "5", SCRAPE_RATE: "2" })
+    expect([mixed.concurrency, mixed.rate]).toEqual([1, 2])
+  }))
+
 effectTest(
-  "-c and --rate set the request policy's concurrency and rate, over the environment; the other settings stay its",
+  "precedence: with neither a flag nor the environment, the defaults: -c 3, --rate 6",
   () =>
     Effect.gen(function*() {
-      const env = ConfigProvider.layer(
-        ConfigProvider.fromUnknown({ SCRAPE_CONCURRENCY: "5", SCRAPE_RATE: "2", SCRAPE_REQUEST_TIMEOUT: "20 seconds" })
-      )
-      const settings = yield* requestSettings.pipe(
-        Effect.provide(withFlags({ concurrency: 1, rate: "0.5" }).pipe(Layer.provide(env)))
-      )
-      expect(settings.concurrency).toBe(1)
-      expect(settings.rate).toBe(0.5)
-      expect(Duration.toMillis(settings.requestTimeout)).toBe(20_000)
-      const none = yield* requestSettings.pipe(Effect.provide(withFlags({ concurrency: 3, rate: "none" })))
-      expect(none.rate).toBe("none")
-      const bad = yield* Effect.flip(requestSettings.pipe(Effect.provide(withFlags({ concurrency: 3, rate: "fast" }))))
-      expect(bad._tag).toBe("ConfigError")
+      const settings = yield* settingsFor([])
+      expect([settings.concurrency, settings.rate]).toEqual([3, 6])
     })
 )
+
+effectTest("a bad --rate is a ConfigError when the settings are read", () =>
+  Effect.gen(function*() {
+    const bad = yield* Effect.flip(settingsFor(["--rate", "fast"]))
+    expect(bad._tag).toBe("ConfigError")
+  }))
 
 effectTest("a bad --rate fails the run as bad-config, before any request", () =>
   Effect.gen(function*() {
@@ -297,15 +331,21 @@ effectTest("a bad --rate fails the run as bad-config, before any request", () =>
       RequestPolicy.layer.pipe(Layer.provide(source), Layer.provide(Session.none)),
       Outputs.layer({ path: output }).pipe(Layer.provide(BunServices.layer)),
       recording().layer
-    ).pipe(Layer.provide(withFlags({ concurrency: 3, rate: "fast" })))
-    const error = yield* Effect.flip(run({ ...DEFAULTS, rate: "fast" }, FIXTURE_USER, layer, output))
+    ).pipe(Layer.provide(withFlags({ concurrency: Option.none(), rate: Option.some("fast") })))
+    const error = yield* Effect.flip(run({ ...DEFAULTS, rate: Option.some("fast") }, FIXTURE_USER, layer, output))
     expect(error).toMatchObject({ step: "setup", mode: "bad-config" })
     expect(requested).toEqual([])
   }))
 
-test("with no options, the command line gives the old app's defaults: no --publish, no --save-pages, -c 3, --rate 6", async () => {
-  const seen: Array<unknown> = []
-  const probe = Command.make("scrape", flags, (given) => Effect.sync(() => seen.push(given)))
-  await Command.runWith(probe, { version: "0" })([]).pipe(Effect.provide(BunServices.layer), Effect.runPromise)
-  expect(seen).toEqual([{ publish: false, savePages: false, concurrency: 3, rate: "6" }])
-})
+effectTest(
+  "with no options, the command line gives no --publish, no --save-pages, and no -c or --rate",
+  () =>
+    Effect.gen(function*() {
+      expect(yield* parsed([])).toEqual({
+        publish: false,
+        savePages: false,
+        concurrency: Option.none(),
+        rate: Option.none()
+      })
+    })
+)

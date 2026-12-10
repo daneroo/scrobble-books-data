@@ -358,8 +358,8 @@
             rejected page.
           </div>
           <div class="ready">
-            <b>Ready when</b>each has a test; one real rejected page has been
-            kept.
+            <b>Ready when</b>each has a test; the wait for a real rejected page
+            is in D4.
           </div>
         </div>
         <div class="step s1">
@@ -701,8 +701,9 @@
               </li>
             </ul>
             <div class="ready">
-              <b>Ready when</b>each has a TestClock test, and a real rejected
-              page has been kept and looked at (it feeds decision D4).
+              <b>Ready when</b>each has a test (TestClock for the timing ones).
+              A real rejected page is not needed: waiting for one, and what to
+              do with it, is decision D4.
             </div>
           </div>
         </div>
@@ -1704,7 +1705,13 @@ order: 1 moved (9156036722 4 → 1)</code></pre>
           <td>D4</td>
           <td>An unknown 200 page</td>
           <td>Fail closed (today) · pause and retry once</td>
-          <td>Look at one kept page first.</td>
+          <td>
+            Waiting for a real page. When a scrape-fx run's log names a file in
+            <code>rejected/</code>, copy it into <code>apps/scrape-fx/</code>
+            as a test fixture, read it, decide, and add a test. If none has
+            shown up by P4.1 (typed errors), decide then from whatever has been
+            kept.
+          </td>
           <td>P0/P4</td>
         </tr>
         <tr>

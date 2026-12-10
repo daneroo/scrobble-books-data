@@ -1,5 +1,5 @@
 import { BunRuntime, BunServices } from "@effect/platform-bun"
-import { Clock, Config, ConfigProvider, Duration, Effect, Layer } from "effect"
+import { Clock, Config, ConfigProvider, Duration, Effect, Layer, Option } from "effect"
 import { Command, Flag } from "effect/cli"
 import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
@@ -7,6 +7,7 @@ import { summary } from "./monitoring.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
 import { Publisher } from "./publisher.ts"
+import { RejectedPages } from "./rejected-pages.ts"
 import { RequestPolicy } from "./request-policy.ts"
 import * as RunLog from "./run-log.ts"
 import { scrape } from "./scrape.ts"
@@ -24,11 +25,18 @@ export const PATHS = {
   output: `${ROOT}/data/scrape-fx/goodreads.json`,
   /** The pages, with `--save-pages`: beside `output`, as `bun run reference` reads a saved run. */
   pages: `${ROOT}/data/scrape-fx/pages`,
-  /** One log per run, the last 100 kept. */
-  logs: `${ROOT}/data/scrape-fx/logs`
+  /** One log per run, the last `SCRAPE_LOGS_KEPT` (default 100) kept. */
+  logs: `${ROOT}/data/scrape-fx/logs`,
+  /** Rejected pages' bodies, kept across runs: the last `SCRAPE_REJECTED_KEPT` (default 100). */
+  rejected: `${ROOT}/data/scrape-fx/rejected`
 }
 
-/** The options of `bun run scrape`, with the old app's defaults (`apps/scrape/src/cli.ts`). */
+/**
+ * The options of `bun run scrape`, with the old app's defaults
+ * (`apps/scrape/src/cli.ts`). `-c` and `--rate` are optional: given, each
+ * overrides its environment variable (`withFlags`); left out, the
+ * environment's value is used, else the default (`config.ts`).
+ */
 export const flags = {
   publish: Flag.Boolean("publish").pipe(
     Flag.withDescription(
@@ -45,36 +53,38 @@ export const flags = {
   concurrency: Flag.Int("concurrency").pipe(
     Flag.withAlias("c"),
     Flag.withDescription(
-      `Requests in flight at most; 1 is strictly sequential. Default ${config.DEFAULT_CONCURRENCY}.`
+      `Requests in flight at most; 1 is strictly sequential. Overrides SCRAPE_CONCURRENCY; default ${config.DEFAULT_CONCURRENCY}.`
     ),
-    Flag.withDefault(config.DEFAULT_CONCURRENCY)
+    Flag.optional
   ),
   rate: Flag.String("rate").pipe(
     Flag.withDescription(
-      `The maximum number of requests started per second (e.g. 2, or 0.5 for one every 2 s), or "none" for no cap. Default ${config.DEFAULT_RATE}.`
+      `The maximum number of requests started per second (e.g. 2, or 0.5 for one every 2 s), or "none" for no cap. Overrides SCRAPE_RATE; default ${config.DEFAULT_RATE}.`
     ),
-    Flag.withDefault(String(config.DEFAULT_RATE))
+    Flag.optional
   )
 }
 
 export type Flags = {
   readonly publish: boolean
   readonly savePages: boolean
-  readonly concurrency: number
-  readonly rate: string
+  /** `-c`, if given. */
+  readonly concurrency: Option.Option<number>
+  /** `--rate`, if given. */
+  readonly rate: Option.Option<string>
 }
 
 /**
  * What a real run runs on: Goodreads, signed in with the saved session
  * (read when built: signed out, the run fails before any request), its
- * pages also saved with `--save-pages`; the request policy with `-c` and
+ * rejected pages kept in `PATHS.rejected`, its pages also saved with
+ * `--save-pages`; the request policy with `-c` and
  * `--rate` over the other settings (`config.ts`, from the environment);
  * `goodreads.json` at `output`; with `--publish`, the S3 upload.
  */
 export const live = (flags: Flags, output = PATHS.output) => {
-  const pages = flags.savePages
-    ? PageSource.saving(PATHS.pages).pipe(Layer.provide(PageSource.live))
-    : PageSource.live
+  const fetched = PageSource.live.pipe(Layer.provide(RejectedPages.layer(PATHS.rejected)))
+  const pages = flags.savePages ? PageSource.saving(PATHS.pages).pipe(Layer.provide(fetched)) : fetched
   return withPublisher(
     flags.publish,
     Layer.mergeAll(
@@ -93,17 +103,36 @@ export const live = (flags: Flags, output = PATHS.output) => {
 export const withPublisher = <A, E, R>(publish: boolean, layer: Layer.Layer<A, E, R>) =>
   publish ? layer.pipe(Layer.provideMerge(Publisher.s3())) : Layer.merge(layer, Publisher.none)
 
+/** The settings `-c` and `--rate` stand for, only those given. */
+const flagSettings = (flags: Pick<Flags, "concurrency" | "rate">) =>
+  ConfigProvider.fromUnknown({
+    ...Option.match(flags.concurrency, { onNone: () => ({}), onSome: (c) => ({ SCRAPE_CONCURRENCY: String(c) }) }),
+    ...Option.match(flags.rate, { onNone: () => ({}), onSome: (rate) => ({ SCRAPE_RATE: rate }) })
+  })
+
 /**
- * The config, `-c` and `--rate` over `SCRAPE_CONCURRENCY` and `SCRAPE_RATE`;
- * every other setting as it was (by default, the environment). A bad
- * `--rate` fails the run as a `ConfigError` when its request policy is
+ * The config, each of `-c` and `--rate` given over `SCRAPE_CONCURRENCY` and
+ * `SCRAPE_RATE`; a flag left out leaves its variable, else its default, in
+ * effect; every other setting as it was (by default, the environment). A
+ * bad `--rate` fails the run as a `ConfigError` when its request policy is
  * built, before any request.
  */
 export const withFlags = (flags: Pick<Flags, "concurrency" | "rate">) =>
-  ConfigProvider.layerAdd(
-    ConfigProvider.fromUnknown({ SCRAPE_CONCURRENCY: String(flags.concurrency), SCRAPE_RATE: flags.rate }),
-    { asPrimary: true }
-  )
+  ConfigProvider.layerAdd(flagSettings(flags), { asPrimary: true })
+
+/**
+ * `-c 3 --rate 6`: the concurrency and rate in effect, as `withFlags` makes
+ * them over the current config; a bad value is said, and fails the run
+ * when its request policy is built.
+ */
+const inEffect = (flags: Pick<Flags, "concurrency" | "rate">) =>
+  Effect.gen(function*() {
+    const provider = ConfigProvider.orElse(flagSettings(flags), yield* ConfigProvider.ConfigProvider)
+    return yield* Config.all({ concurrency: config.concurrency, rate: config.rate }).parse(provider).pipe(
+      Effect.map(({ concurrency, rate }) => `-c ${concurrency} --rate ${rate}`),
+      Effect.orElseSucceed(() => "-c or --rate: a bad value")
+    )
+  })
 
 /**
  * One run, logged: the settings, then `scrape` for `user` on `layer`; its
@@ -121,7 +150,7 @@ export const run = Effect.fn("run")(function*<R>(
   const start = yield* Clock.currentTimeMillis
   const yesNo = (value: boolean) => (value ? "yes" : "no")
   yield* Effect.logInfo(
-    `scrape-fx: -c ${flags.concurrency} --rate ${flags.rate}, --publish ${yesNo(flags.publish)}, --save-pages ${
+    `scrape-fx: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}, --save-pages ${
       yesNo(flags.savePages)
     }; goodreads.json: ${output}`
   )
@@ -184,9 +213,9 @@ export const command = Command.make("scrape", flags, (flags) =>
     Command.withDescription(
       `Uses the Goodreads session saved by bun run login (secrets/browser-profile/; it never signs in), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape-fx/goodreads.json (not the repo's, which is the old app's), checked by CUE first. Any failure is named, exits 1, and leaves that file as it was.
 
-A WAF challenge or throttling pauses every request for 80 s, checks the session, then goes on from memory, as long as the run can still end before the next scheduled run.
+A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the run can still end before the next scheduled run.
 
-Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses, timings and failures; data/scrape-fx/logs/ gets one log per run with every line (each attempt's included), the last ${RunLog.LOGS_KEPT} kept. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts), -c and --rate over SCRAPE_CONCURRENCY and SCRAPE_RATE.`
+Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses, timings and failures; data/scrape-fx/logs/ gets one log per run with every line (each attempt's included), the last SCRAPE_LOGS_KEPT (default 100) kept. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape-fx/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
     )
   )
 

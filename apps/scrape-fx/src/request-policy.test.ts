@@ -460,7 +460,7 @@ effectTest(
 )
 
 effectTest(
-  "throttling, a Retry-After over 60 s: every request pauses for 80 s (not the asked wait), then goes on",
+  "throttling, a Retry-After over 60 s but under 80 s: every request pauses for 80 s, the longer, then goes on",
   () => {
     const goodreads = scripted((url, attempt) =>
       url === URL_A && attempt === 1 ? failure("too-many-requests", { retryAfter: 61 }) : page()
@@ -472,6 +472,108 @@ effectTest(
         expect(results.map((result) => result._tag)).toEqual(["Success", "Success"])
         expect(goodreads.sessionChecks()).toEqual([80_000])
         expect(goodreads.startsOf(URL_A)).toEqual([0, 80_000])
+      })
+    )
+  }
+)
+
+effectTest(
+  "a Retry-After over the ceiling (200 s) pauses every request until the server's time, not 80 s, then the session is checked",
+  () => {
+    // as above, but b's answer at 100 ms is a 429 asking for 200 s: held until 200.1 s
+    const durations: Record<string, number> = { [URL_A]: 50, [URL_C]: 200, [URL_D]: 1_000, [URL_E]: 10, [URL_F]: 10 }
+    const goodreads = scripted((url, attempt) =>
+      url === URL_B && attempt === 1
+        ? failure("too-many-requests", { retryAfter: 200, ms: 100 })
+        : page(durations[url] ?? 10)
+    )
+    return onPolicy(
+      goodreads,
+      Effect.gen(function*() {
+        const results = yield* getAll([URL_A, URL_B, URL_C, URL_D, URL_E, URL_F])
+        expect(results.map((result) => result._tag)).toEqual(Array(6).fill("Success"))
+        expect(startsBetween(goodreads, 100, 200_100)).toEqual([])
+        expect(goodreads.sessionChecks()).toEqual([200_100])
+        expect(goodreads.startsOf(URL_B)).toEqual([0, 200_100])
+        expect(goodreads.startsOf(URL_E)).toEqual([200_100])
+        expect(goodreads.startsOf(URL_F)).toEqual([200_100])
+      })
+    )
+  }
+)
+
+effectTest(
+  "a long Retry-After whose pause cannot end before the next scheduled run fails the run with the throttling, though 80 s would fit",
+  () => {
+    // the next run at 00:04 UTC, 240 s after the start; a 429 at 0 asks for
+    // 250 s: an 80 s pause would fit, the server's time does not
+    const goodreads = scripted(
+      (url, attempt) => url === URL_A && attempt === 1 ? failure("too-many-requests", { retryAfter: 250 }) : page(),
+      { SCRAPE_SCHEDULE: "4 */2 * * *" }
+    )
+    return onPolicy(
+      goodreads,
+      Effect.gen(function*() {
+        const results = yield* getAll([URL_A])
+        expect(failedWith(results[0]!)).toMatchObject({
+          mode: "throttled",
+          detail:
+            "status 429: asked to wait 4m 10s, more than 1m; no pause: it would end at 1970-01-01T00:04:10.000Z, after the next scheduled run at 1970-01-01T00:04:00.000Z"
+        })
+        expect(goodreads.startsOf(URL_A)).toEqual([0])
+        expect(goodreads.sessionChecks()).toEqual([])
+      })
+    )
+  }
+)
+
+effectTest(
+  "a Retry-After within the ceiling that arrives during a pause holds back every attempt, the session check included, until the server's time",
+  () => {
+    // a's challenge at 100 ms pauses until 80.1 s; b, in flight, answers at
+    // 10 s with a 429 asking for 85 s: held until 95 s
+    const goodreads = scripted((url, attempt) =>
+      url === URL_A && attempt === 1
+        ? failure("waf-challenge", { ms: 100 })
+        : url === URL_B && attempt === 1
+        ? failure("too-many-requests", { retryAfter: 85, ms: 10_000 })
+        : page()
+    )
+    return onPolicy(
+      goodreads,
+      Effect.gen(function*() {
+        const results = yield* getAll([URL_A, URL_B])
+        expect(results.map((result) => result._tag)).toEqual(["Success", "Success"])
+        expect(startsBetween(goodreads, 100, 95_000)).toEqual([])
+        expect(goodreads.sessionChecks()).toEqual([95_000])
+        expect(goodreads.startsOf(URL_A)).toEqual([0, 95_000])
+        expect(goodreads.startsOf(URL_B)).toEqual([0, 95_000])
+      })
+    )
+  }
+)
+
+effectTest(
+  "a Retry-After over the ceiling that arrives during a pause joins it and holds back every attempt until the server's time",
+  () => {
+    // a's challenge at 100 ms pauses until 80.1 s; b answers at 10 s with a
+    // 429 asking for 140 s: held until 150 s, one pause, one session check
+    const goodreads = scripted((url, attempt) =>
+      url === URL_A && attempt === 1
+        ? failure("waf-challenge", { ms: 100 })
+        : url === URL_B && attempt === 1
+        ? failure("too-many-requests", { retryAfter: 140, ms: 10_000 })
+        : page()
+    )
+    return onPolicy(
+      goodreads,
+      Effect.gen(function*() {
+        const results = yield* getAll([URL_A, URL_B])
+        expect(results.map((result) => result._tag)).toEqual(["Success", "Success"])
+        expect(startsBetween(goodreads, 100, 150_000)).toEqual([])
+        expect(goodreads.sessionChecks()).toEqual([150_000])
+        expect(goodreads.startsOf(URL_A)).toEqual([0, 150_000])
+        expect(goodreads.startsOf(URL_B)).toEqual([0, 150_000])
       })
     )
   }

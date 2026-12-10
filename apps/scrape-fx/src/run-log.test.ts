@@ -1,6 +1,6 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterEach, beforeEach, expect } from "bun:test"
-import { Effect, Layer } from "effect"
+import { ConfigProvider, Effect, Layer } from "effect"
 import { TestConsole } from "effect/testing"
 import { mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -16,14 +16,36 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-/** `body` with the run log in `dir`; then what stdout got, and the files in `dir`. */
-const logged = <A, E>(body: Effect.Effect<A, E>, secrets: ReadonlyArray<string> = []) =>
+/**
+ * `body` with the run log in `dir`, `env` as the config; then what stdout
+ * got, and the files in `dir`.
+ */
+const logged = <A, E>(
+  body: Effect.Effect<A, E>,
+  secrets: ReadonlyArray<string> = [],
+  env: Record<string, string> = {}
+) =>
   Effect.gen(function*() {
     yield* body.pipe(Effect.provide(RunLog.layer({ dir, secrets })))
     const stdout = (yield* TestConsole.logLines).map(String)
     const files = (yield* Effect.promise(() => readdir(dir))).sort()
     return { stdout, files }
-  }).pipe(Effect.provide(Layer.merge(TestConsole.layer, BunServices.layer)))
+  }).pipe(
+    Effect.provide(
+      Layer.mergeAll(TestConsole.layer, BunServices.layer, ConfigProvider.layer(ConfigProvider.fromUnknown(env)))
+    )
+  )
+
+/** `count` earlier logs in `dir`, an hour apart, the oldest first: `scrape-until-old-000.log`… */
+const earlierLogs = (count: number) =>
+  Effect.promise(async () => {
+    for (let i = 0; i < count; i++) {
+      const name = join(dir, `scrape-until-old-${String(i).padStart(3, "0")}.log`)
+      await writeFile(name, `run ${i}\n`)
+      const at = new Date(Date.UTC(2026, 0, 1) + i * 3_600_000)
+      await utimes(name, at, at)
+    }
+  })
 
 const read = (name: string) => Effect.promise(() => readFile(join(dir, name), "utf8"))
 
@@ -57,24 +79,27 @@ effectTest(
     })
 )
 
-effectTest("only the last 100 logs are kept: the oldest go when a run ends", () =>
+effectTest("only the last 100 logs are kept by default: the oldest go when a run ends", () =>
   Effect.gen(function*() {
-    // 105 earlier logs, an hour apart, the oldest first
-    yield* Effect.promise(async () => {
-      for (let i = 0; i < 105; i++) {
-        const name = join(dir, `scrape-until-old-${String(i).padStart(3, "0")}.log`)
-        await writeFile(name, `run ${i}\n`)
-        const at = new Date(Date.UTC(2026, 0, 1) + i * 3_600_000)
-        await utimes(name, at, at)
-      }
-    })
+    yield* earlierLogs(105)
     const { files } = yield* logged(Effect.logInfo("a run"))
-    expect(files).toHaveLength(RunLog.LOGS_KEPT)
+    expect(files).toHaveLength(100)
     expect(files).toContain("scrape-until-1970-01-01T00-00-00Z.log")
     // 106 logs: the 6 oldest are gone
     const kept = files.filter((name) => name.startsWith("scrape-until-old-"))
     expect(kept).toHaveLength(99)
     expect(kept[0]).toBe("scrape-until-old-006.log")
+  }))
+
+effectTest("SCRAPE_LOGS_KEPT sets how many logs are kept", () =>
+  Effect.gen(function*() {
+    yield* earlierLogs(5)
+    const { files } = yield* logged(Effect.logInfo("a run"), [], { SCRAPE_LOGS_KEPT: "3" })
+    expect(files).toEqual([
+      "scrape-until-1970-01-01T00-00-00Z.log",
+      "scrape-until-old-003.log",
+      "scrape-until-old-004.log"
+    ])
   }))
 
 effectTest(

@@ -46,7 +46,7 @@ Each app writes only to `data/<app>/`: the repo's `data/` locally,
 ```text
 data/  (or infra/scrape/data/)
   scrape/      goodreads.json, logs/, pages/ during a run
-  scrape-fx/   goodreads.json, logs/
+  scrape-fx/   goodreads.json, logs/, rejected/ (kept across runs)
   compare/     compare.log (Docker only)
   reference/   saved test pages (local only)
 ```

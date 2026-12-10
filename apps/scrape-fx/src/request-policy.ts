@@ -141,12 +141,17 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
         })
 
       /**
-       * A `Retry-After` up to the ceiling holds back every start; a longer
-       * one is `throttled`. Any other temporary failure is counted.
+       * Any `Retry-After` holds back every start until the server's time,
+       * whatever its length; a longer one than the ceiling is also
+       * `throttled`. Any other temporary failure is counted.
        */
       const onFailure = (error: ScrapeError) =>
         Effect.gen(function*() {
           const { retryAfter } = error
+          if (retryAfter !== undefined) {
+            const until = (yield* Clock.currentTimeMillis) + Duration.toMillis(retryAfter)
+            yield* Ref.update(holdUntil, (held) => Math.max(held, until))
+          }
           if (retryAfter !== undefined && Duration.isGreaterThan(retryAfter, settings.retryAfterCeiling)) {
             return restated(
               error,
@@ -155,10 +160,6 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
               }`,
               "throttled"
             )
-          }
-          if (retryAfter !== undefined) {
-            const until = (yield* Clock.currentTimeMillis) + Duration.toMillis(retryAfter)
-            yield* Ref.update(holdUntil, (held) => Math.max(held, until))
           }
           if (!isTemporary(error)) return error
           yield* Effect.logWarning(`${error.mode}: ${error.detail}${error.url === undefined ? "" : ` (${error.url})`}`)
@@ -207,29 +208,41 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
         )
 
       /**
-       * The pause `trouble` asks for: every request waits `pauseLength`, then
-       * the session is checked; or, if it would end after the next scheduled
-       * run, the run fails with `trouble`.
+       * The pause `trouble` asks for: every request waits `pauseLength`, or
+       * until the hold-back if later (a `Retry-After`, even one that
+       * arrives during the pause), then the session is checked; or, if it
+       * would end after the next scheduled run, the run fails with
+       * `trouble`.
        */
       const paused = (trouble: ScrapeError): Effect.Effect<void, ScrapeError> =>
         Effect.gen(function*() {
-          const now = yield* Clock.currentTimeMillis
-          const end = now + Duration.toMillis(settings.pauseLength)
-          if (end > nextRun) {
-            return yield* restated(
-              trouble,
-              `${trouble.detail}; no pause: it would end at ${
-                new Date(end).toISOString()
-              }, after the next scheduled run at ${new Date(nextRun).toISOString()}`
-            )
+          const pauseEnd = (yield* Clock.currentTimeMillis) + Duration.toMillis(settings.pauseLength)
+          let started = false
+          while (true) {
+            const now = yield* Clock.currentTimeMillis
+            const end = Math.max(pauseEnd, yield* Ref.get(holdUntil))
+            if (end <= now) break
+            if (end > nextRun) {
+              return yield* restated(
+                trouble,
+                `${trouble.detail}; no pause: it would end at ${
+                  new Date(end).toISOString()
+                }, after the next scheduled run at ${new Date(nextRun).toISOString()}`
+              )
+            }
+            if (started) {
+              yield* Effect.logWarning(`pause held back until ${new Date(end).toISOString()}: a Retry-After`)
+            } else {
+              started = true
+              yield* Metric.update(pauses, 1)
+              yield* Effect.logWarning(
+                `pause ${Duration.format(Duration.millis(end - now))} after ${trouble.mode}: ${trouble.detail}${
+                  trouble.url === undefined ? "" : ` (${trouble.url})`
+                }`
+              )
+            }
+            yield* Effect.sleep(Duration.millis(end - now))
           }
-          yield* Metric.update(pauses, 1)
-          yield* Effect.logWarning(
-            `pause ${Duration.format(settings.pauseLength)} after ${trouble.mode}: ${trouble.detail}${
-              trouble.url === undefined ? "" : ` (${trouble.url})`
-            }`
-          )
-          yield* Effect.sleep(settings.pauseLength)
           // a check that fails other than signed out (a challenged or unknown
           // home page, a load that timed out) is more trouble: another pause,
           // under the same bound; signed out fails the run at once

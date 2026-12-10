@@ -64,6 +64,15 @@ test("the environment overrides them", () => {
   expect(Duration.toMillis(settings.retryAfterCeiling)).toBe(120_000)
 })
 
+test("the retention settings default to 100 each, and the environment overrides them", () => {
+  const retention = (env: Record<string, string>) =>
+    Effect.runSync(config.retentionSettings.parse(ConfigProvider.fromEnv({ env })))
+  expect(retention({})).toEqual({ logsKept: 100, rejectedKept: 100 })
+  expect(retention({ SCRAPE_LOGS_KEPT: "5", SCRAPE_REJECTED_KEPT: "7" })).toEqual({ logsKept: 5, rejectedKept: 7 })
+  expect(() => retention({ SCRAPE_LOGS_KEPT: "0" })).toThrow()
+  expect(() => retention({ SCRAPE_REJECTED_KEPT: "many" })).toThrow()
+})
+
 test("the rate may be none: no cap", () => {
   expect(read({ SCRAPE_RATE: "none" }).rate).toBe("none")
 })

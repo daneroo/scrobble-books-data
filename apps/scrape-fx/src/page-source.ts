@@ -4,6 +4,7 @@ import { classifyPage } from "./domain/classify.ts"
 import { pageFileName } from "./domain/page-files.ts"
 import { failureModeFor } from "./domain/page-state.ts"
 import { ScrapeError } from "./errors.ts"
+import { RejectedPages } from "./rejected-pages.ts"
 import { Session } from "./session.ts"
 
 /**
@@ -29,14 +30,18 @@ export class PageSource extends Context.Service<PageSource, {
    * one cancellable call, so interrupting `get` (a timeout) aborts the
    * transport's signal at either stage. Any other status has its body
    * cancelled, unread, so the connection is released; a 429 or 503 carries
-   * its `Retry-After` (seconds or an HTTP date, as a wait from now). It
-   * starts no timer itself: the deadline is the caller's.
+   * its `Retry-After` (seconds or an HTTP date, as a wait from now). A
+   * rejected page, a 200 that is not a usable page (a challenge, or with
+   * `signedIn` any not signed in), is given to `rejected` (by default, not
+   * kept) before it fails. It starts no timer itself: the deadline is the
+   * caller's.
    */
   static readonly fromFetch = (
     send: (url: string, init: RequestInit) => Promise<Response>,
-    { headers = Effect.succeed({}), signedIn = false }: {
+    { headers = Effect.succeed({}), signedIn = false, rejected = { keep: () => Effect.void } }: {
       headers?: Effect.Effect<Record<string, string>>
       signedIn?: boolean
+      rejected?: Pick<RejectedPages["Service"], "keep">
     } = {}
   ) =>
     Layer.succeed(
@@ -65,6 +70,7 @@ export class PageSource extends Context.Service<PageSource, {
           const { status, body } = answer
           const state = body === undefined ? undefined : classifyPage({ url, status, html: body })
           if (body !== undefined && state !== "waf-challenge" && (!signedIn || state === "signed-in")) return body
+          if (body !== undefined) yield* rejected.keep({ url, kind: state ?? "unknown", body })
           if (body !== undefined && state !== "waf-challenge") {
             return yield* new ScrapeError({
               step: "pages",
@@ -103,11 +109,16 @@ export class PageSource extends Context.Service<PageSource, {
   /**
    * Goodreads, signed in: `fetch`, with the run's `Session` (its cookie and
    * User-Agent on every request, as it is after the last check); only a
-   * signed-in 200 is a page.
+   * signed-in 200 is a page; any other 200 is kept by `RejectedPages`.
    */
   static readonly live = Layer.unwrap(Effect.gen(function*() {
     const session = yield* Session
-    return PageSource.fromFetch((url, init) => fetch(url, init), { headers: session.headers, signedIn: true })
+    const rejected = yield* RejectedPages
+    return PageSource.fromFetch((url, init) => fetch(url, init), {
+      headers: session.headers,
+      signedIn: true,
+      rejected
+    })
   }))
 
   /**

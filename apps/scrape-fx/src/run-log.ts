@@ -1,10 +1,5 @@
 import { Clock, Effect, FileSystem, Layer, Logger, LogLevel, Option, Path, References } from "effect"
-
-/**
- * The run's logs: the last 100 are kept, about 8 days at a run every two
- * hours, as the old app's (`apps/scrape/src/logs.ts`).
- */
-export const LOGS_KEPT = 100
+import * as config from "./config.ts"
 
 /** The log of the run under way, in the logs directory. */
 export const LIVE_LOG = "scrape.log"
@@ -25,10 +20,10 @@ export const redactor = (secrets: ReadonlyArray<string>) => {
 }
 
 /**
- * Deletes every file in `dir` but the last `LOGS_KEPT`, newest by
- * modification time (then by name).
+ * Deletes every file in `dir` but the last `kept`, newest by modification
+ * time (then by name).
  */
-export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string) {
+export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string, kept: number) {
   const fs = yield* FileSystem.FileSystem
   const paths = yield* Path.Path
   const names = yield* fs.readDirectory(dir)
@@ -38,7 +33,7 @@ export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string) {
     ))
   const newestFirst = [...files].sort((a, b) => b.mtime - a.mtime || b.name.localeCompare(a.name))
   yield* Effect.forEach(
-    newestFirst.slice(LOGS_KEPT),
+    newestFirst.slice(kept),
     (file) => fs.remove(paths.join(dir, file.name), { recursive: true, force: true }),
     { discard: true }
   )
@@ -52,8 +47,9 @@ export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string) {
  *   pauses, timings and failures, live (`docker logs`);
  * - to `dir/scrape.log`, every level, the per-attempt `Debug` lines
  *   included (`Logger.toFile`). When the layer ends, the file is flushed,
- *   renamed `scrape-until-<end>.log`, and all but the last 100 files in
- *   `dir` are deleted. A `scrape.log` a run left without ending is renamed
+ *   renamed `scrape-until-<end>.log`, and all but the last
+ *   `SCRAPE_LOGS_KEPT` (`config.logsKept`, read when the layer is built,
+ *   default 100) files in `dir` are deleted. A `scrape.log` a run left without ending is renamed
  *   `scrape-until-<its last write>-interrupted.log` first, and said.
  *
  * With `References.MinimumLogLevel` at `Debug` (`layer` sets it), so the
@@ -65,6 +61,7 @@ export const layer = ({ dir, secrets = [] }: { dir: string; secrets?: ReadonlyAr
     Effect.gen(function*() {
       const fs = yield* FileSystem.FileSystem
       const paths = yield* Path.Path
+      const kept = yield* config.logsKept
       const redact = redactor(secrets)
       const text = Logger.map(Logger.formatLogFmt, redact)
       const stdout = Logger.withConsoleLog(text)
@@ -87,7 +84,7 @@ export const layer = ({ dir, secrets = [] }: { dir: string; secrets?: ReadonlyAr
         Effect.gen(function*() {
           const archived = paths.join(dir, `scrape-until-${fileTime(yield* Clock.currentTimeMillis)}.log`)
           yield* fs.rename(live, archived)
-          yield* pruneLogs(dir)
+          yield* pruneLogs(dir, kept)
           yield* Effect.logInfo(`log: ${archived}`).pipe(
             Effect.provideService(Logger.CurrentLoggers, new Set([fromInfo]))
           )

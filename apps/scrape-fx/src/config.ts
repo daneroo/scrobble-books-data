@@ -19,10 +19,11 @@ import { Config, Cron, Duration, Result, Schema } from "effect"
  *
  * Over it, the run's: throttling (a `Retry-After` over `retryAfterCeiling`,
  * `failuresInARow` temporary failures in a row, more than `retriesBeforePause`
- * retries) or a WAF challenge pauses every request for `pauseLength`; the
- * session is checked, then every request not yet done starts again with
- * fresh attempts, the one that met the trouble included. A pause is taken
- * only if it ends before the next run of `schedule`; otherwise the run fails.
+ * retries) or a WAF challenge pauses every request for `pauseLength`, or
+ * until the hold-back if later; the session is checked, then every request
+ * not yet done starts again with fresh attempts, the one that met the
+ * trouble included. A pause is taken only if it ends before the next run of
+ * `schedule`; otherwise the run fails.
  */
 
 /**
@@ -109,14 +110,16 @@ export const backoffJitter = Config.schema(
 ).pipe(Config.withDefault(0.25))
 
 /**
- * The longest `Retry-After` waited out: 60 s.
+ * The longest `Retry-After` waited out without a pause: 60 s.
  *
- * A 429 or 503 with a `Retry-After` up to this holds back every attempt
- * start (a shared `Ref`, read after each turn under `rate`) until that time;
- * a longer one is throttling: the request's failure becomes `throttled`,
- * which the per-request `Effect.retry`'s `while` refuses and the pause's
- * accepts, so every request pauses for `pauseLength` (not the asked wait).
- * The hold-back itself has no number of its own: its length is the server's.
+ * Every 429 or 503 with a `Retry-After`, whatever its length, holds back
+ * every attempt start (a shared `Ref`, read after each turn under `rate`)
+ * until the server's time, during a pause and after it; never resume
+ * early. One longer than this is also throttling: the request's failure
+ * becomes `throttled`, which the per-request `Effect.retry`'s `while`
+ * refuses and the pause's accepts, so every request pauses for the longer
+ * of `pauseLength` and the asked wait. The hold-back itself has no number
+ * of its own: its length is the server's.
  */
 export const retryAfterCeiling = Config.Duration("SCRAPE_RETRY_AFTER_CEILING").pipe(
   Config.withDefault(Duration.seconds(60))
@@ -161,7 +164,8 @@ export const retriesBeforePause = Config.schema(
  *
  * Passed to `Effect.sleep` by the request that met the trouble, inside the
  * `while` of the pause's `Effect.retry` (the outer one, around the
- * per-request retries); every other request, at its next attempt start,
+ * per-request retries), and longer if the `Retry-After` hold-back ends
+ * later, even one set during the pause; every other request, at its next attempt start,
  * waits on the same pause (`Deferred.await`) instead of starting. After it,
  * the session is checked once, then every waiting request starts again
  * with fresh `attempts`, the one that met the trouble included, each
@@ -178,7 +182,8 @@ export const pauseLength = Config.Duration("SCRAPE_PAUSE_LENGTH").pipe(
  *
  * Parsed with `Cron.parse`; `Cron.next` of the run's start, when its
  * request policy is built, is the bound on pauses: a pause is taken only
- * if it ends by then (`now + pauseLength`); otherwise the run fails with
+ * if it ends by then (`now + pauseLength`, or the hold-back if later, also
+ * when a `Retry-After` during the pause moves it); otherwise the run fails with
  * the trouble that asked for it, leaving `goodreads.json` as it was. So a
  * run pauses as often as it can still end before the next one (about 70
  * pauses in 2 hours), never past it.
@@ -210,6 +215,36 @@ export const schedule = Config.schema(
  * reaches it.
  */
 export const overrun = Config.Literals(["postpone", "stop"], "SCRAPE_OVERRUN").pipe(Config.withDefault("postpone"))
+
+/**
+ * Run logs kept: 100, about 8 days at a run every two hours, as the old
+ * app's (`apps/scrape/src/logs.ts`).
+ *
+ * Read when a run's log is set up (`RunLog.layer`, `run-log.ts`); when the
+ * run ends, its log is archived, then every file in `data/scrape-fx/logs/`
+ * but the newest this many is deleted (`pruneLogs`).
+ */
+export const logsKept = Config.schema(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)), "SCRAPE_LOGS_KEPT")
+  .pipe(Config.withDefault(100))
+
+/**
+ * Rejected pages kept: 100. A rejected page is a 200 that is not a usable
+ * page (unknown, signed out, or a WAF challenge sent as a 200); its body
+ * is written to `data/scrape-fx/rejected/`, outside `pages/`, kept across
+ * runs.
+ *
+ * Read when a run's rejected-page store is set up (`RejectedPages.layer`,
+ * `rejected-pages.ts`); after each page is written, every file in that
+ * folder but the newest this many (by name, which starts with the time) is
+ * deleted.
+ */
+export const rejectedKept = Config.schema(
+  Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)),
+  "SCRAPE_REJECTED_KEPT"
+).pipe(Config.withDefault(100))
+
+/** How much a run keeps across runs: its logs and its rejected pages. */
+export const retentionSettings = Config.all({ logsKept, rejectedKept })
 
 /** What `bun run cron` reads when it starts (`cron.ts`). */
 export const cronSettings = Config.all({ schedule, overrun })
