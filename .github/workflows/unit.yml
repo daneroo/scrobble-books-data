@@ -14,13 +14,16 @@ jobs:
         with:
           version: v0.17.1
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      # bun install (the one workspace, one lockfile), then the pinned
+      # Playwright's Chromium with its system libraries
+      - name: Install dependencies and Chromium
+        run: bun run setup --frozen-lockfile
 
-      - name: Report versions
+      - name: Report versions and browsers
         run: |
           echo "bun: $(bun --version)"
           cue version
+          bun run browser:list
 
       - name: Run the ci gate
         run: bun run ci

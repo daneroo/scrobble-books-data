@@ -30,11 +30,10 @@ object; `mirror-scrape-s3.yml` commits that object to `main` as the root
 
 ## Quality
 
-- `bun run ci` — after every edit, before every commit, at the root and in
-  `apps/scrape/` (its own, until P3's toolchain change). The root's: format
-  check (Prettier), ESLint, markdownlint, `tsc`, CUE on the example files; the
-  app's: `apps/scrape/AGENTS.md`
-- `bun run fmt` — fix formatting when `ci` fails (in the same folder)
+- `bun run ci` — after every edit, before every commit, at the root (the only
+  one): format check (dprint), oxlint, markdownlint, `tsc` (TypeScript 7, with
+  the Effect language service), `bun test` (the app's), CUE on the example file
+- `bun run fmt` — fix formatting and the lint fixes it can when `ci` fails
 
 ## Layout
 
@@ -75,12 +74,10 @@ old app's browser profiles (`secrets/browser-profile/`,
 `infra/scrape/secrets/browser-profile/`). The old app is the tag `old-scraper`;
 the rollback steps are on #109.
 
-- `apps/scrape` — the scraper, in Effect, an independent project (its own
-  lockfile, tooling, `ci` and workflow `unit-fx.yml`; the root tools leave it
-  out): see `apps/scrape/AGENTS.md`. Its own toolchain (TypeScript 7, oxlint,
-  dprint) because ESLint (typescript-eslint) cannot run on TypeScript 7, the
-  root's linter. Its cron's run is three child processes:
-  `bun run monitor before` (the public S3 object as the "before"),
+- `apps/scrape` — the scraper, in Effect, the one app of the bun workspace (its
+  own `package.json` and scripts; the lockfile, toolchain, `ci` and workflow are
+  the root's): see `apps/scrape/AGENTS.md`. Its cron's run is three child
+  processes: `bun run monitor before` (the public S3 object as the "before"),
   `bun run scrape`, then `bun run monitor diff` with the scrape's exit code. Two
   append-only logs in `data/scrape/`, never pruned, read with `tail`:
   `runs.log`, one block per scrape (how it went: outcome, publish, attempts,
@@ -95,8 +92,8 @@ the rollback steps are on #109.
 - `.github/workflows/` — `mirror-scrape-s3.yml` (at minute 40 of every second
   hour, and by hand: fetches the S3 object, fails when its `Last-Modified` is
   over 48 hours old or it fails its CUE check, commits it to `main` as
-  `Latest book data <Last-Modified>` if it changed), `unit.yml` (CI: the root's
-  `bun run ci`), `unit-fx.yml` (CI: the app's `bun run ci`)
+  `Latest book data <Last-Modified>` if it changed), `unit.yml` (CI:
+  `bun run setup`, then `bun run ci`)
 - Operator commands at the root, each forwarding to the app's script of the same
   name (run in `apps/scrape/`, so path arguments are relative to it), each with
   `--help`:
@@ -111,8 +108,8 @@ the rollback steps are on #109.
     `SCRAPE_SCHEDULE` (default minute 4 of every second hour, UTC)
   - `bun run monitor` — `before` / `diff`, appending to `changes.log`
   - `bun run reference` — the scraper offline on a saved run, byte for byte
-- `bun run setup` — `bun install` at the root, then the app's `setup`:
-  `bun install` and the pinned Playwright's Chromium (`--no-shell`), with
+- `bun run setup` — the app's `setup`: `bun install` (the whole workspace, one
+  lockfile) and the pinned Playwright's Chromium (`--no-shell`), with
   `--with-deps` where `apt-get` exists (Docker, CI); never `bunx playwright`
 - `infra/s3/` — scripts the user runs (`im-dan` AWS profile) to set up, check,
   show and tear down the S3 bucket and its write-only app user; setup writes

@@ -6,21 +6,26 @@
 # mounted at run time, never copied in. The layout is the repo's, so the paths
 # in src/ (secrets/, data/scrape/, cue/ at the root) hold: /app is the root.
 
-# bun's own Debian image, the version of apps/scrape/package.json's
+# bun's own Debian image, the version of the root package.json's
 # packageManager. Pinned as tag@sha256: the tag is the intent, Docker uses the
 # sha256. Check them with `just docker-pins`.
 FROM oven/bun:1.4.4-debian@sha256:93d5032fe06d163427822dc1598f420363759bb18155c9cc90eb1be05a64a19e
 
 # cue: a run checks goodreads.json with `cue vet` before writing it; the
-# version unit-fx.yml uses
+# version unit.yml uses
 COPY --from=cuelang/cue:0.17.1@sha256:520f883dcc92642389b3b75e8befe4e5a233a1aa903a8c846c4a3b338b202635 /usr/bin/cue /usr/local/bin/cue
 
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
+# The root workspace: its package.json and the one lockfile, with the app's
+# package.json
+WORKDIR /app
+COPY package.json bun.lock ./
+COPY apps/scrape/package.json apps/scrape/
 WORKDIR /app/apps/scrape
-COPY apps/scrape/package.json apps/scrape/bun.lock ./
-# bun run setup: bun install, then the pinned Playwright's Chromium, with its
-# system libraries (apt); never `bunx playwright`
+# bun run setup: bun install (the workspace's, without the root's dev
+# toolchain), then the pinned Playwright's Chromium, with its system libraries
+# (apt); never `bunx playwright`
 RUN bun run setup --frozen-lockfile --production && \
     chmod -R a+rX /ms-playwright && \
     rm -rf /var/lib/apt/lists/*

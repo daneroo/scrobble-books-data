@@ -33,13 +33,13 @@ Browse the data in the browser (flatgithub.com is gone):
 
 ## Layout
 
-- `apps/scrape` — the logged-in scraper, in Effect (its own toolchain and `ci`,
-  until P3 moves them to the root)
+- `apps/scrape` — the logged-in scraper, in Effect, the one app of the bun
+  workspace (the toolchain and `ci` are the root's)
 - `cue/` — the CUE schema for `goodreads.json` (`check-goodreads.cue`), with an
   example file
 - `.github/workflows/` — `mirror-scrape-s3.yml` (commits the S3 object to `main`
   if it changed; fails when it is over 48 hours old, or fails its CUE check),
-  `unit.yml` and `unit-fx.yml` (CI: `bun run ci`, at the root and in the app)
+  `unit.yml` (CI: `bun run ci`)
 - `Justfile` — the Docker recipes (`just` lists them)
 - `infra/` — `scrape/` (the Docker deployment: compose file, data, archive),
   `s3/` (the S3 bucket's scripts)
@@ -65,17 +65,16 @@ just              # Docker: list the recipes (docker-start, docker-logs, ...)
 
 ```bash
 bun install
-bun run ci       # the gate: format check, ESLint, markdownlint, tsc, CUE
-(cd apps/scrape && bun run ci)  # the app's gate: oxlint, dprint, tsc, bun test
-bun run fmt      # fix formatting when ci fails
+bun run ci       # the gate: dprint check, oxlint, markdownlint, tsc, bun test, CUE
+bun run fmt      # fix formatting (and the lint fixes it can) when ci fails
 bun run outdated # dependency updates (bun run outdated:fix to apply)
 bun run git:log  # scrape commits per day
 
 bun run scrape --help  # the scraper: the single entry point
 ```
 
-Prettier and the linters skip the vendored agent skills and the published data
-files.
+dprint and the linters skip the vendored agent skills, the lockfiles, the saved
+Goodreads pages (`apps/scrape/fixtures/`) and the published data files.
 
 ## Testing GitHub Actions locally
 

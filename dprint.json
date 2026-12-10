@@ -1,0 +1,41 @@
+{
+  "$schema": "https://dprint.dev/schemas/v0.json",
+  "incremental": false,
+  "indentWidth": 2,
+  "lineWidth": 120,
+  "newLineKind": "lf",
+  "typescript": {
+    "semiColons": "asi",
+    "quoteStyle": "alwaysDouble",
+    "trailingCommas": "never",
+    "operatorPosition": "maintain",
+    "arrowFunction.useParentheses": "force"
+  },
+  "markdown": {
+    "lineWidth": 80,
+    "textWrap": "always",
+    "wrapCodeSpans": false
+  },
+  "markup": {
+    "printWidth": 80
+  },
+  "yaml": {
+    "printWidth": 80
+  },
+  "excludes": [
+    ".agents/",
+    ".claude/skills/",
+    "**/skills-lock.json",
+    "**/bun.lock",
+    "apps/*/fixtures/",
+    "goodreads*.json",
+    "cue/*-example.json"
+  ],
+  "plugins": [
+    "https://plugins.dprint.dev/typescript-0.93.4.wasm",
+    "https://plugins.dprint.dev/json-0.21.1.wasm",
+    "https://plugins.dprint.dev/markdown-0.31.1.wasm",
+    "https://plugins.dprint.dev/g-plane/markup_fmt-v0.28.0.wasm",
+    "https://plugins.dprint.dev/g-plane/pretty_yaml-v0.6.0.wasm"
+  ]
+}

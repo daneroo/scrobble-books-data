@@ -8,7 +8,7 @@
   "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
   "extends": ["./node_modules/@effect/tsgo/oxlint-presets/recommended.json"],
   "plugins": ["typescript", "import", "oxc", "eslint", "unicorn", "node", "effecttsgo"],
-  "ignorePatterns": ["**/.*", "node_modules", "bun.lock"],
+  "ignorePatterns": ["**/.*", "**/node_modules", "bun.lock", "data/**", "apps/*/fixtures/**"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -77,8 +77,8 @@
   "overrides": [
     {
       // Copied from the old app (tag old-scraper) as is (its casts included); see
-      // ../../thoughts/ROADMAP.html (P4)
-      "files": ["src/domain/**", "src/testing/**"],
+      // thoughts/ROADMAP.html (P4)
+      "files": ["apps/scrape/src/domain/**", "apps/scrape/src/testing/**"],
       "rules": { "typescript/no-unsafe-type-assertion": "off" }
     },
     {
