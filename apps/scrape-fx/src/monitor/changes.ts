@@ -50,14 +50,29 @@ export const parse = (text: string): { entries: ReadonlyArray<Entry> } | { reaso
   return { entries }
 }
 
+/**
+ * `text` on one line: line breaks and other control characters escaped
+ * (`\n`, `\r`, `\t`, else `\u0007`), so a value never breaks a line;
+ * backslashes are left as they are.
+ */
+const oneLine = (text: string) =>
+  Array.from(text, (c) => {
+    const code = c.codePointAt(0)!
+    if (c === "\n") return "\\n"
+    if (c === "\r") return "\\r"
+    if (c === "\t") return "\\t"
+    const control = code < 0x20 || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029
+    return control ? `\\u${code.toString(16).padStart(4, "0")}` : c
+  }).join("")
+
 const idOf = (entry: Entry) => String(entry["id"])
 
 /** `9156036722 "Sweet Silver Blues (Garrett P.…"`: the id, the title cut at 30 characters. */
 const named = (entry: Entry) => {
   const value = entry["title"]
   const title = Array.from(typeof value === "string" ? value : value === undefined ? "" : JSON.stringify(value))
-  return `${idOf(entry)} "${
-    title.length > TITLE_LENGTH ? `${title.slice(0, TITLE_LENGTH).join("")}…` : title.join("")
+  return `${oneLine(idOf(entry))} "${
+    oneLine(title.length > TITLE_LENGTH ? `${title.slice(0, TITLE_LENGTH).join("")}…` : title.join(""))
   }"`
 }
 
@@ -74,9 +89,12 @@ const same = (a: unknown, b: unknown): boolean => {
 const isLong = (value: unknown) =>
   (value !== null && typeof value === "object") || (typeof value === "string" && value.length > LONG_STRING)
 
-/** A field's value as shown: a string as is (empty: `""`), else its JSON; absent: `(none)`. */
+/**
+ * A field's value as shown: a string as is (empty: `""`), its control
+ * characters escaped (`oneLine`), else its JSON; absent: `(none)`.
+ */
 const shown = (value: unknown) =>
-  value === undefined ? "(none)" : typeof value === "string" && value !== "" ? value : JSON.stringify(value)
+  value === undefined ? "(none)" : typeof value === "string" && value !== "" ? oneLine(value) : JSON.stringify(value)
 
 /**
  * `userShelf currently-reading → read`; when either side is long, only the
@@ -84,10 +102,10 @@ const shown = (value: unknown) =>
  */
 const fieldLine = (field: string, old: unknown, now: unknown) =>
   isLong(old) || isLong(now)
-    ? `\t${field} ${old === undefined ? "(none)" : JSON.stringify(old).length} → ${
+    ? `\t${oneLine(field)} ${old === undefined ? "(none)" : JSON.stringify(old).length} → ${
       now === undefined ? "(none)" : JSON.stringify(now).length
     } chars`
-    : `\t${field} ${shown(old)} → ${shown(now)}`
+    : `\t${oneLine(field)} ${shown(old)} → ${shown(now)}`
 
 /** The fields that differ, in `now`'s order, then those only in `old`; never `id`. */
 const changedFields = (old: Entry, now: Entry) =>

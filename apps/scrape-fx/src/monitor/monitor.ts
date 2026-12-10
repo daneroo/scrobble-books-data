@@ -10,7 +10,8 @@ import { changes, parse } from "./changes.ts"
  * - `before`, at the run's start: deletes the last "before", then takes a
  *   new one from `beforeSource` into `monitor/before.json`.
  * - `diff <exit-code>`, after the scrape ends on its own: appends the run's
- *   block, comparing the scrape's `goodreads.json` with `before.json`.
+ *   block, comparing the scrape's `goodreads.json` with `before.json`, then
+ *   deletes `before.json`, so it is never used twice.
  *
  * It treats the data as plain JSON keyed by `id` (`changes.ts`) and imports
  * nothing from the rest of scrape-fx: removing it is deleting this directory
@@ -160,33 +161,45 @@ const entriesOf = (file: string) =>
  *   or `no changes`
  *
  * An unreadable `goodreads.json` is said in the block and fails the step.
+ * Then, whatever the block, `before.json` and its meta file are deleted, so
+ * a later diff whose `before` never ran says no before, never reusing this
+ * one.
  */
 export const diff = Effect.fn("Monitor.diff")(function*(dataDir: string, exit: number) {
   const fs = yield* FileSystem.FileSystem
   const at = files(yield* Path.Path, dataDir)
-  const header = `--- ${minute(yield* Clock.currentTimeMillis)}`
-  if (exit !== 0) return yield* append(at.changes, [`${header}  scrape failed (exit ${exit}): no new data`])
-  const meta = yield* fs.readFileString(at.meta).pipe(
-    Effect.flatMap(Schema.decodeEffect(MetaJson)),
-    Effect.orElseSucceed(() => ({ from: undefined, failed: undefined }))
+  const block = Effect.gen(function*() {
+    const header = `--- ${minute(yield* Clock.currentTimeMillis)}`
+    if (exit !== 0) return yield* append(at.changes, [`${header}  scrape failed (exit ${exit}): no new data`])
+    const meta = yield* fs.readFileString(at.meta).pipe(
+      Effect.flatMap(Schema.decodeEffect(MetaJson)),
+      Effect.orElseSucceed(() => ({ from: undefined, failed: undefined }))
+    )
+    const old = yield* entriesOf(at.before)
+    if ("reason" in old || meta.from === undefined) {
+      const why = meta.failed ??
+        ("reason" in old && old.reason !== "missing" ? `before.json: ${old.reason}` : undefined) ??
+        "no before.json (the before step did not end)"
+      return yield* append(at.changes, [`${header}  no before: ${why}`])
+    }
+    const now = yield* entriesOf(at.output)
+    if ("reason" in now) {
+      const reason = `goodreads.json: ${now.reason}`
+      yield* append(at.changes, [`${header}  no new data: ${reason}`])
+      return yield* new MonitorFailed({ reason })
+    }
+    const counts = `before: ${meta.from}, ${old.entries.length} books → ${now.entries.length} books`
+    const { warnings, lines } = changes(old.entries, now.entries)
+    if (warnings.length + lines.length === 0) return yield* append(at.changes, [`${header}  ${counts}  no changes`])
+    return yield* append(at.changes, [`${header}  ${counts}`, ...warnings, ...lines])
+  })
+  return yield* block.pipe(
+    Effect.ensuring(
+      Effect.forEach([at.before, at.pending, at.meta], (file) => fs.remove(file, { force: true }).pipe(Effect.ignore), {
+        discard: true
+      })
+    )
   )
-  const old = yield* entriesOf(at.before)
-  if ("reason" in old || meta.from === undefined) {
-    const why = meta.failed ??
-      ("reason" in old && old.reason !== "missing" ? `before.json: ${old.reason}` : undefined) ??
-      "no before.json (the before step did not end)"
-    return yield* append(at.changes, [`${header}  no before: ${why}`])
-  }
-  const now = yield* entriesOf(at.output)
-  if ("reason" in now) {
-    const reason = `goodreads.json: ${now.reason}`
-    yield* append(at.changes, [`${header}  no new data: ${reason}`])
-    return yield* new MonitorFailed({ reason })
-  }
-  const counts = `before: ${meta.from}, ${old.entries.length} books → ${now.entries.length} books`
-  const { warnings, lines } = changes(old.entries, now.entries)
-  if (warnings.length + lines.length === 0) return yield* append(at.changes, [`${header}  ${counts}  no changes`])
-  return yield* append(at.changes, [`${header}  ${counts}`, ...warnings, ...lines])
 })
 
 /** Logs a step's failure (`<step>: <why>`, exit 1): the process reports none itself. */
@@ -223,7 +236,7 @@ export const command = (
         ({ exit }) => diff(dataDir, exit).pipe(reported("diff"))
       ).pipe(
         Command.withDescription(
-          "After the scrape ends on its own: appends one block to data/scrape-fx/changes.log. A non-zero exit code: \"scrape failed (exit N): no new data\". No before.json: \"no before: <why>\". Otherwise data/scrape-fx/goodreads.json against before.json: \"no changes\", or a header (time, the before's source and Last-Modified, book counts), WARN: lines first (more than 10 books added or removed, or one field changed on more than 50 books; also logged as warnings, never stopping anything), + added and ~ changed (each changed field on its own line, old → new; a list, an object or a string over 80 characters only as its length) in the new file's order, then - removed, titles cut at 30 characters, then \"order: N moved\" for books that moved relative to the others, with their old and new positions."
+          "After the scrape ends on its own: appends one block to data/scrape-fx/changes.log. A non-zero exit code: \"scrape failed (exit N): no new data\". No before.json: \"no before: <why>\". Otherwise data/scrape-fx/goodreads.json against before.json: \"no changes\", or a header (time, the before's source and Last-Modified, book counts), WARN: lines first (more than 10 books added or removed, or one field changed on more than 50 books; also logged as warnings, never stopping anything), + added and ~ changed (each changed field on its own line, old → new; a list, an object or a string over 80 characters only as its length) in the new file's order, then - removed, titles cut at 30 characters, then \"order: N moved\" for books that moved relative to the others, with their old and new positions. Line breaks and other control characters in titles and values are escaped (\\n). Then, whatever the block, deletes before.json, so a diff with no before step since says no before."
         )
       )
     ])

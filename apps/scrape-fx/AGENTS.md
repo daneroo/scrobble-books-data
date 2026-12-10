@@ -47,15 +47,17 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   (SIGINT, SIGTERM), time, books written, `published`, `not published` or
   `upload failed: <reason>`; `attempts` by outcome; `requests` (first try,
   retried ok, out of attempts); `pauses` by cause, time paused, `Retry-After`
-  hold-backs and time held; `session` (first read, checks after pauses); the
+  hold-backs and time held; `session` (first read, checks after pauses; shown
+  even when the run ended before any request); the
   latency table (p50, p95, max per stage, in seconds); on `FAIL`, its
   `failure` and the `rejected` page kept for it, if any. Each count is an
   Effect metric (`src/monitoring.ts`), updated where the request policy, the
   session, the output, the rejected pages or the run decides it. A line
-  with no data is left out. A `scrape.log` left in `logs/` by a run that did not end gets a
+  with no data is left out; a value's line breaks and other control
+  characters are escaped (`\n`), so each line stays one line. A `scrape.log` left in `logs/` by a run that did not end gets a
   `DID NOT END` block (its start, last write, last line) from the next run,
   before that log is archived as `-interrupted`; a `runs.log` that cannot
-  be written is said and never stops a run. Every rejected page (a
+  be written is said, its block logged all the same, and never stops a run. Every rejected page (a
   200 that is not a usable page: unknown, signed out, or a WAF challenge)
   has its body written to
   `../../data/scrape-fx/rejected/<ISO time>-<kind>-<page>.html`
@@ -129,7 +131,10 @@ The scraper rewritten in Effect v4, in `apps/scrape-fx/`, beside `apps/scrape`. 
   with each changed field (`old → new`; a list, an object or a string over
   80 characters as its JSON's length) in the new file's order, then `-`,
   then `order: N moved` (the books outside a longest common subsequence of
-  the two orders, 1-based positions). Tests: `src/monitor/monitor.test.ts`, on
+  the two orders, 1-based positions); line breaks and other control
+  characters in titles and short values escaped (`\n`). Then, whatever its
+  block, `diff` deletes `before.json` and `before.meta.json`, so a diff with
+  no `before` since says no before, never reusing an old one. Tests: `src/monitor/monitor.test.ts`, on
   a temp data directory with a fake "before" source.
 - Docker (#90): `Dockerfile` (build context the repo root, allowlist
   `Dockerfile.dockerignore`; the old image's pins and Chromium), the service

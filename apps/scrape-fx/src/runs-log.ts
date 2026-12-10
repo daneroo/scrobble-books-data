@@ -23,9 +23,10 @@ import {
  * `runs.log`: one block per run, appended, never pruned, read with `tail`.
  * Its only caller is the run log layer (`run-log.ts`), at its two points:
  * a run's end (`ended`), and a run's start when the last run left its
- * `scrape.log` behind (`didNotEnd`). Each returns the block's lines, which
- * the layer also logs, so stdout, the run's log and `runs.log` say the same;
- * each line is first passed through the layer's `redact`, as the loggers.
+ * `scrape.log` behind (`didNotEnd`). Each builds the block's lines; the
+ * layer appends them (`append`) and logs them, even when the append fails,
+ * so stdout, the run's log and `runs.log` say the same; each line in
+ * `runs.log` is first passed through the layer's `redact`, as the loggers.
  *
  * ```text
  * --- 2026-12-10 03:04Z → 03:26Z  PASS 22m 24s  1464 books  published
@@ -43,9 +44,11 @@ import {
  * header's publish is `published`, `not published` or `upload failed:
  * <reason>`; a failed run adds `failure <message>` and, when the page
  * that failed it was kept as a rejected page (same page, same failure
- * mode), `rejected <file>`. A line with no
+ * mode), `rejected <file>`. Every line is one line: a value's line breaks
+ * and other control characters are escaped (`\n`). A line with no
  * data is left out (no attempts: no `attempts`, `requests`, `pauses` or
- * `latency`; a session never read nor checked: no `session`).
+ * `latency`, but `session` still, as a run that failed at the session read;
+ * a session never read nor checked: no `session`).
  */
 
 /** How a run ended, as its block's header says it. */
@@ -72,6 +75,21 @@ const header = (start: number | undefined, end: number, outcome: Outcome, rest: 
     start === undefined ? outcome : `${outcome} ${took(end - start)}`,
     ...rest
   ].join("  ")
+
+/**
+ * `text` on one line: line breaks and other control characters escaped
+ * (`\n`, `\r`, `\t`, else `\u0007`), so a value never breaks a line;
+ * backslashes are left as they are.
+ */
+const oneLine = (text: string) =>
+  Array.from(text, (c) => {
+    const code = c.codePointAt(0)!
+    if (c === "\n") return "\\n"
+    if (c === "\r") return "\\r"
+    if (c === "\t") return "\\t"
+    const control = code < 0x20 || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029
+    return control ? `\\u${code.toString(16).padStart(4, "0")}` : c
+  }).join("")
 
 /** A line's label, padded so the values line up: `attempts  `. */
 const label = (name: string) => name.padEnd(10)
@@ -128,12 +146,15 @@ const sessionLines = Effect.gen(function*() {
 
 /**
  * The lines from the run's metrics: attempts by outcome (`ok` first, then the
- * most frequent), pauses, then each stage's attempt times (p50, p95, max).
+ * most frequent), requests, pauses, the session, then each stage's attempt
+ * times (p50, p95, max). With no attempts (a run that failed or stopped
+ * before any request), the session's line only, if it has one.
  */
 const metricLines = Effect.gen(function*() {
   const outcomes = [...(yield* Metric.value(attemptOutcomes)).occurrences]
   const attempts = outcomes.reduce((sum, [, n]) => sum + n, 0)
-  if (attempts === 0) return []
+  // the session is read before any request: its line stands without attempts
+  if (attempts === 0) return yield* sessionLines
   const ordered = outcomes.sort(([a, x], [b, y]) =>
     (a === "ok" ? -1 : 0) - (b === "ok" ? -1 : 0) || y - x || a.localeCompare(b)
   )
@@ -210,7 +231,7 @@ const outcomeOf = (exit: Exit.Exit<unknown, unknown>) =>
 export type Target = { readonly file: string; readonly redact: (line: string) => string }
 
 /** Appends `lines` to `file`, redacted, as one block; makes its directory if need be. */
-const append = ({ file, redact }: Target, lines: ReadonlyArray<string>) =>
+export const append = ({ file, redact }: Target, lines: ReadonlyArray<string>) =>
   Effect.gen(function*() {
     const fs = yield* FileSystem.FileSystem
     const paths = yield* Path.Path
@@ -220,12 +241,11 @@ const append = ({ file, redact }: Target, lines: ReadonlyArray<string>) =>
 
 /**
  * The block of the run that started at `start` and ends now, at `end`
- * (its scope ending with `exit`), appended to `target`: its outcome, time,
- * books written, the publish, and the run's metrics; a failure adds its
- * `failure` line. Returns the lines and the level to log them at.
+ * (its scope ending with `exit`): its outcome, time, books written, the
+ * publish, and the run's metrics; a failure adds its `failure` line.
+ * Returns the lines and the level to log them at.
  */
 export const ended = Effect.fn("RunsLog.ended")(function*(
-  target: Target,
   { start, end, exit }: { start: number; end: number; exit: Exit.Exit<unknown, unknown> }
 ) {
   const { outcome, failure, rejected } = yield* outcomeOf(exit)
@@ -236,8 +256,7 @@ export const ended = Effect.fn("RunsLog.ended")(function*(
     ...(yield* metricLines),
     ...(failure === undefined ? [] : [`${label("failure")}${failure}`]),
     ...(rejected === undefined ? [] : [`${label("rejected")}${rejected}`])
-  ]
-  yield* append(target, lines)
+  ].map(oneLine)
   return {
     lines,
     level: outcome === "PASS" ? "Info" as const : outcome === "FAIL" ? "Error" as const : "Warn" as const
@@ -252,18 +271,13 @@ const timeOf = (line: string | undefined) => {
 
 /**
  * The block of a run that did not end, from the `scrape.log` it left
- * (`text`, last written at `lastWrite`), appended to `target`: its start
- * (its first line's time), its last write, and its last line.
+ * (`text`, last written at `lastWrite`): its start (its first line's time),
+ * its last write, and its last line.
  */
-export const didNotEnd = Effect.fn("RunsLog.didNotEnd")(function*(
-  target: Target,
-  { text, lastWrite }: { text: string; lastWrite: number }
-) {
+export const didNotEnd = ({ text, lastWrite }: { text: string; lastWrite: number }) => {
   const lines = text.split("\n").filter((line) => line !== "")
-  const block = [
+  return [
     header(timeOf(lines[0]), lastWrite, "DID NOT END", []),
     `${label("last log")}${lines.at(-1) ?? "(empty)"}`
-  ]
-  yield* append(target, block)
-  return block
-})
+  ].map(oneLine)
+}

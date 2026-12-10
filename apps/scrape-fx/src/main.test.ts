@@ -272,6 +272,37 @@ effectTest(
 )
 
 effectTest(
+  "session: a run that fails at the session read, before any request, still shows its session line",
+  () =>
+    Effect.gen(function*() {
+      const signedOut = Effect.fail(new ScrapeError({ step: "login", mode: "signed-out", detail: "signed out" }))
+      const { result, runs, goodreads } = yield* logged(fakePages(list), { read: signedOut })
+      expect(result._tag).toBe("Failure")
+      expect(goodreads.urls()).toHaveLength(0)
+      expect(runs[0]).toMatch(header("FAIL", "  not published"))
+      expect(runs.slice(1)).toEqual([
+        "session   not read (1 failed) · checks 0 ok, 0 failed",
+        "failure   login signed-out: signed out",
+        ""
+      ])
+    })
+)
+
+effectTest(
+  "a multi-line failure stays on its one runs.log line: line breaks and other control characters escaped",
+  () =>
+    Effect.gen(function*() {
+      const detail = "goodreads.json: conflicting values\n    0: 1\r\n\tand\u0007 2"
+      const failed = Effect.fail(new ScrapeError({ step: "login", mode: "signed-out", detail }))
+      const { stdout, runs } = yield* logged(fakePages(list), { read: failed })
+      const FAILURE = "failure   login signed-out: goodreads.json: conflicting values\\n    0: 1\\r\\n\\tand\\u0007 2"
+      expect(runs.slice(1)).toEqual(["session   not read (1 failed) · checks 0 ok, 0 failed", FAILURE, ""])
+      // the same line on stdout
+      expect(messages(having(stdout, "level=ERROR")).at(-1)).toBe(FAILURE)
+    })
+)
+
+effectTest(
   "a pause and a failure are shown: the pause's trouble, then FAIL with the failure, named",
   () =>
     Effect.gen(function*() {
@@ -309,13 +340,13 @@ effectTest(
 )
 
 effectTest(
-  "a run interrupted (SIGINT or SIGTERM) writes a STOPPED block with the counts it had, at warning level; nothing written",
+  "a run interrupted (SIGINT or SIGTERM) writes a STOPPED block with the counts it had, at warning level; stopped before its write, nothing written",
   () =>
     Effect.gen(function*() {
       const { result, stdout, runs, written } = yield* logged(slowPages, { stopAfter: "5 seconds" })
       expect(result._tag).toBe("Failure")
       expect(written).toBe(false)
-      expect(having(stdout, "interrupted (SIGINT or SIGTERM): nothing written")).toHaveLength(1)
+      expect(having(stdout, "message=\"interrupted (SIGINT or SIGTERM)\"")).toHaveLength(1)
       expect(runs[0]).toBe("--- 1970-01-01 00:00Z → 00:00Z  STOPPED 5s  not published")
       // the list page, then 4 s of review pages, 3 at a time: 12 done, 3 stopped
       expect(runs.slice(1)).toEqual([

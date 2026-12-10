@@ -166,6 +166,28 @@ effectTest(
 )
 
 effectTest(
+  "line breaks and other control characters in titles and short values are escaped: each stays on its one line",
+  () =>
+    Effect.gen(function*() {
+      const old: Array<Book> = [{ id: "1", title: "Two\nLines", userReview: "ok" }]
+      const now: Array<Book> = [
+        { id: "1", title: "Two\nLines", userReview: "fine\r\n\tthen\u0007" },
+        { id: "2", title: "A\tTab", userReview: "" }
+      ]
+      const { text } = yield* compared(old, now)
+      expect(text).toBe(
+        [
+          "--- 2026-12-09 21:26Z  before: S3 2026-12-09 04:23Z, 1 books → 2 books",
+          "~ 1 \"Two\\nLines\"",
+          "\tuserReview ok → fine\\r\\n\\tthen\\u0007",
+          "+ 2 \"A\\tTab\"",
+          ""
+        ].join("\n")
+      )
+    })
+)
+
+effectTest(
   "the ticket's sample block: added, changed, and one book moved, with its 1-based positions",
   () =>
     Effect.gen(function*() {
@@ -291,6 +313,28 @@ effectTest("no before, the before step never ended: diff says there is no before
       "--- 2026-12-09 21:26Z  no before: no before.json (the before step did not end)\n"
     )
   }))
+
+effectTest(
+  "diff deletes the before it used, whatever its block: a second diff after one before says no before",
+  () =>
+    Effect.gen(function*() {
+      const NO_BEFORE = "--- 2026-12-09 21:26Z  no before: no before.json (the before step did not end)"
+      const files = () => Effect.promise(() => readdir(join(dataDir, "monitor")))
+      // a diff with changes
+      yield* monitor(["before"], fakeSource(books(3)).source)
+      yield* scraped(books(4))
+      yield* monitor(["diff", "0"])
+      expect(yield* files()).toEqual([])
+      yield* monitor(["diff", "0"])
+      expect((yield* changesLog()).split("\n").at(-2)).toBe(NO_BEFORE)
+      // a failed scrape's diff
+      yield* monitor(["before"], fakeSource(books(4)).source)
+      yield* monitor(["diff", "1"])
+      expect(yield* files()).toEqual([])
+      yield* monitor(["diff", "0"])
+      expect((yield* changesLog()).split("\n").at(-2)).toBe(NO_BEFORE)
+    })
+)
 
 effectTest(
   "a before that is not a list of entries with an id is not kept: no before, and why",

@@ -57,7 +57,8 @@ export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string, kept: num
  * when the layer ends (pass, fail, SIGINT or SIGTERM), the run's block,
  * also logged (so in the run's log, before it is archived); when it starts
  * on a `scrape.log` left behind, that run's `DID NOT END` block first, also
- * logged.
+ * logged. A block that cannot be appended is logged all the same, then the
+ * append's failure; it never stops a run.
  *
  * With `References.MinimumLogLevel` at `Debug` (`layer` sets it), so the
  * `Debug` lines reach the file.
@@ -86,11 +87,23 @@ export const layer = (
       if (yield* fs.exists(live)) {
         const info = yield* fs.stat(live)
         const lastWrite = Option.match(info.mtime, { onNone: () => 0, onSome: (d) => d.getTime() })
-        // runs.log never stops a run: a block it cannot get is said instead
+        // runs.log never stops a run: a block it cannot append is still
+        // logged, then the append's failure
         const block = yield* fs.readFileString(live).pipe(
-          Effect.flatMap((text) => RunsLog.didNotEnd(target, { text, lastWrite })),
+          Effect.map((text) => RunsLog.didNotEnd({ text, lastWrite })),
+          Effect.flatMap((block) =>
+            RunsLog.append(target, block).pipe(
+              Effect.as(block),
+              Effect.catch((e) =>
+                Effect.succeed([
+                  ...block,
+                  `runs.log: could not append the block of a run that did not end: ${e.message}`
+                ])
+              )
+            )
+          ),
           Effect.catch((e) =>
-            Effect.succeed([`runs.log: could not append the block of a run that did not end: ${e.message}`])
+            Effect.succeed([`runs.log: could not read the log of a run that did not end: ${e.message}`])
           )
         )
         const archived = paths.join(dir, `scrape-until-${fileTime(lastWrite)}-interrupted.log`)
@@ -116,12 +129,14 @@ export const layer = (
       // last flush: the block is in the run's log
       yield* Effect.addFinalizer((exit) =>
         Effect.gen(function*() {
-          const { lines, level } = yield* RunsLog.ended(target, { start, end: yield* Clock.currentTimeMillis, exit })
+          const { lines, level } = yield* RunsLog.ended({ start, end: yield* Clock.currentTimeMillis, exit })
+          // logged even when the append fails, then the append's failure
+          const appended = yield* RunsLog.append(target, lines).pipe(Effect.result)
           for (const line of lines) yield* Effect.logWithLevel(level)(line)
-        }).pipe(
-          Effect.catch((e) => Effect.logError(`runs.log: could not append the run's block: ${e.message}`)),
-          logged
-        )
+          if (appended._tag === "Failure") {
+            yield* Effect.logError(`runs.log: could not append the run's block: ${appended.failure.message}`)
+          }
+        }).pipe(logged)
       )
       if (interrupted !== undefined) {
         yield* Effect.forEach(interrupted.block, (line) => Effect.logWarning(line), { discard: true }).pipe(logged)

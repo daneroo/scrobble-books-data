@@ -876,7 +876,11 @@ latency      p50      p95      max
                     code, only if the scrape ended on its own. Each is a child
                     process; a monitor step is limited to 60 s and never stops
                     the scrape. A run stopped (overrun, SIGTERM) gets no diff;
-                    the next run's covers its changes. No watcher container.
+                    the next run's covers its changes, except when it was
+                    stopped after its scrape published but before its diff (a
+                    window of a second or two): the next run's “before” already
+                    has that change, so it goes unreported. No watcher
+                    container.
                   </li>
                   <li>
                     <b>Against what:</b> the “before” is the public S3 object,

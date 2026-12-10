@@ -146,7 +146,7 @@ effectTest(
 )
 
 effectTest(
-  "a runs.log that cannot be written stops neither the run nor the archiving of a leftover scrape.log; it is said",
+  "a runs.log that cannot be written stops neither the run nor the archiving of a leftover scrape.log; it is said, and both blocks still reach stdout and the run's log",
   () =>
     Effect.gen(function*() {
       yield* Effect.promise(async () => {
@@ -157,6 +157,13 @@ effectTest(
       expect(files.some((name) => name.endsWith("-interrupted.log"))).toBe(true)
       expect(having(stdout, "the next run")).toHaveLength(1)
       expect(having(stdout, "runs.log: could not append")).toHaveLength(2)
+      // the blocks, logged all the same
+      expect(having(stdout, "--- ? → ")).toHaveLength(1)
+      expect(having(stdout, "last log  a run that did not end")).toHaveLength(1)
+      const BLOCK = "--- 1970-01-01 00:00Z → 00:00Z  PASS 0s  not published"
+      expect(having(stdout, BLOCK)).toHaveLength(1)
+      const log = files.find((name) => !name.endsWith("-interrupted.log"))!
+      expect(yield* read(log)).toContain(BLOCK)
     })
 )
 
