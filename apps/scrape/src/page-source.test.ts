@@ -132,7 +132,7 @@ effectTest(
   "saving: each page is also written under the old app's name, so PageSource.saved reads it back",
   () =>
     Effect.gen(function*() {
-      const dir = yield* Effect.promise(() => mkdtemp(join(tmpdir(), "scrape-fx-pages-")))
+      const dir = yield* Effect.promise(() => mkdtemp(join(tmpdir(), "scrape-pages-")))
       const pages = join(dir, "pages")
       yield* Effect.promise(() => mkdir(pages))
       yield* Effect.promise(() => writeFile(join(pages, "review-999.html"), "an earlier run's page"))

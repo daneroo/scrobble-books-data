@@ -51,7 +51,7 @@ export const MONITOR_LIMIT = Duration.seconds(60)
 export const MONITOR_KILL_AFTER = Duration.seconds(10)
 
 /**
- * `bun run scrape` and `bun run monitor`, in `scrape-fx/`. A scrape given
+ * `bun run scrape` and `bun run monitor`, in `apps/scrape/`. A scrape given
  * SIGTERM is waited for however long it takes (it closes its browser and
  * writes its `runs.log` block); a monitor step, past its limit, gets 10 s.
  */
@@ -73,7 +73,7 @@ export const CHILDREN: Record<Child, Launch> = {
  */
 export class ChildRun extends Context.Service<ChildRun, {
   readonly run: (child: Child, args: ReadonlyArray<string>) => Effect.Effect<number, PlatformError>
-}>()("scrape-fx/ChildRun") {
+}>()("scrape/ChildRun") {
   static readonly layer = (children: Record<Child, Launch>) =>
     Layer.effect(
       ChildRun,

@@ -104,11 +104,11 @@ export const login = Effect.fn("login")(function*(dir: string) {
   return yield* fail(`the check couldn't tell (${detail}): ${kept}`)
 }, Effect.catchTag("PlatformError", (e) => fail(`the session folder: ${e.message}`)))
 
-/** `bun run login` on the session folder `dir` (default `secrets/scrape-fx/`); `--help` runs nothing. */
+/** `bun run login` on the session folder `dir` (default `secrets/session/`); `--help` runs nothing. */
 export const command = (dir = SESSION_DIR) =>
   Command.make("login", {}, () => login(dir)).pipe(
     Command.withDescription(
-      `Signs in to Goodreads for scrape-fx: writes the saved session, secrets/scrape-fx/auth.json (Playwright storage state; folder mode 700, files mode 600), which every run reads and never writes. Run it outside any container, on any machine with a screen.
+      `Signs in to Goodreads for the scraper: writes the saved session, secrets/session/auth.json (Playwright storage state; folder mode 700, files mode 600), which every run reads and never writes. Run it outside any container, on any machine with a screen.
 
 First it checks auth.json headless, as a run reads it. Signed in: prints "signed in, nothing to do" and exits 0, no browser. Challenged by the WAF, or anything else it cannot tell: says so and exits 1, no browser; try again later. Signed out, or no file: a visible browser opens at the Goodreads home page, preloaded with the old auth.json if there is one. Sign in, then close the window.
 

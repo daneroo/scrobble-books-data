@@ -23,7 +23,7 @@ let dir: string
 const saved = () => join(dir, "saved")
 const rows = () => realList().slice(0, 50)
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-reference-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-reference-"))
   await savePages(rows(), join(saved(), "pages"))
   await cp(FROZEN, join(saved(), "goodreads.json"))
 })

@@ -17,7 +17,7 @@ import { failure, fakePages, type Script, scripted } from "./testing/scripted.ts
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-test-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-test-"))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })

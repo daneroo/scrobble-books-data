@@ -1,11 +1,11 @@
-name: CI - scrape-fx
+name: CI - scrape
 
-# apps/scrape-fx/ is an independent project (its own lockfile, tooling and ci);
+# apps/scrape/ is an independent project (its own lockfile, tooling and ci);
 # unit.yml covers the rest of the repo.
 on:
   push:
     paths:
-      - "apps/scrape-fx/**"
+      - "apps/scrape/**"
       - ".github/workflows/unit-fx.yml"
       # the CUE check of goodreads.json
       - "cue/**"
@@ -15,12 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: apps/scrape-fx
+        working-directory: apps/scrape
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version-file: apps/scrape-fx/package.json
+          bun-version-file: apps/scrape/package.json
       - uses: cue-lang/setup-cue@v2.0.0
         with:
           version: v0.17.1

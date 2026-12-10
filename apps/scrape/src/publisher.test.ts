@@ -46,7 +46,7 @@ const CONTENT = "[\n  {\n    \"title\": \"a book\"\n  }\n]"
 beforeEach(async () => {
   seen = []
   status = 200
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-publisher-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-publisher-"))
   file = join(dir, "goodreads.json")
   await writeFile(file, CONTENT)
 })

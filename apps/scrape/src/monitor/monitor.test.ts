@@ -9,15 +9,15 @@ import { join } from "node:path"
 import { type Before, BeforeFailed, command } from "./monitor.ts"
 
 // `bun run monitor` at its entry point, on a temp data directory (the
-// monitor's `data/scrape-fx/`), with a fake "before" source in place of the
-// S3 fetch. Nothing here imports from the rest of scrape-fx: a test of its
+// monitor's `data/scrape/`), with a fake "before" source in place of the
+// S3 fetch. Nothing here imports from the rest of the app: a test of its
 // own, on the test clock.
 const effectTest = <A, E>(name: string, body: () => Effect.Effect<A, E, TestClock.TestClock | Scope.Scope>) =>
   test(name, () => Effect.runPromise(body().pipe(Effect.scoped, Effect.provide(TestClock.layer()))))
 
 let dataDir: string
 beforeEach(async () => {
-  dataDir = await mkdtemp(join(tmpdir(), "scrape-fx-monitor-"))
+  dataDir = await mkdtemp(join(tmpdir(), "scrape-monitor-"))
 })
 afterEach(async () => {
   await rm(dataDir, { recursive: true, force: true })
@@ -396,7 +396,7 @@ effectTest("--help describes before and diff, fetches nothing and writes nothing
     expect(yield* Effect.promise(() => readdir(dataDir))).toEqual([])
   }).pipe(Effect.provide(TestConsole.layer)))
 
-test("nothing in the monitor's directory imports from the rest of scrape-fx", async () => {
+test("nothing in the monitor's directory imports from the rest of the app", async () => {
   const files = (await readdir(import.meta.dir)).filter((name) => name.endsWith(".ts"))
   expect(files.length).toBeGreaterThan(1)
   for (const name of files) {

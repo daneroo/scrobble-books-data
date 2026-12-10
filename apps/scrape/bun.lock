@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "scrape-fx",
+      "name": "scrape",
       "dependencies": {
         "@effect/platform-bun": "4.2.0",
         "cheerio": "1.2.0",

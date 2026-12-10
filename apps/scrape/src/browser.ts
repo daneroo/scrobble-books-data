@@ -67,7 +67,7 @@ export interface Browser {
  */
 export class Chromium extends Context.Service<Chromium, {
   readonly launch: (options: { readonly headless: boolean }) => Effect.Effect<Browser, BrowserError>
-}>()("scrape-fx/Chromium") {
+}>()("scrape/Chromium") {
   /** Playwright's Chromium, the full browser (`channel: "chromium"`), headless or not. */
   static readonly playwright = Layer.succeed(
     Chromium,

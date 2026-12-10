@@ -1,6 +1,6 @@
-# AGENTS.md — scrape-fx
+# AGENTS.md — scrape
 
-The scraper, rewritten in Effect v4, in `apps/scrape-fx/`; the only one since
+The scraper, rewritten in Effect v4, in `apps/scrape/`; the only one since
 the old app was retired (#109, tag `old-scraper`). Goal and plan:
 `../../thoughts/ROADMAP.html`.
 
@@ -17,7 +17,7 @@ the old app was retired (#109, tag `old-scraper`). Goal and plan:
   advice does not apply here.
 - Relative imports end in `.ts`.
 - `bun run ci` here after every edit; `bun run fmt` fixes formatting.
-- `bun run reference <dir> <out>`: the new app offline on a saved old-app run
+- `bun run reference <dir> <out>`: the app offline on a saved run
   (`<dir>/pages/` as `--save-pages` leaves `data/scrape/pages/`, and that
   run's `<dir>/goodreads.json`), writing `<out>`, then `cmp`; exits 1 unless
   byte-identical. The reference run is `../../data/reference/` (local only),
@@ -31,18 +31,18 @@ the old app was retired (#109, tag `old-scraper`). Goal and plan:
   page names by `src/testing/saved-pages.ts`). Fixtures are byte for byte:
   never formatted (dprint skips `fixtures/`), never edited by hand.
 - `bun run scrape` (`src/main.ts`, `--help`): a real run, the old app's options
-  and defaults; the saved session `../../secrets/scrape-fx/auth.json`
+  and defaults; the saved session `../../secrets/session/auth.json`
   (Playwright storage state, `src/session.ts`), read before any request in a
   fresh headless Chromium through the browser seam (`src/browser.ts`; tests
   use `src/testing/fake-browser.ts`, no test touches the file) and never
   written; missing or signed out, the run fails as signed-out (run
-  `bun run login` in `apps/scrape-fx/`); no browser profile;
+  `bun run login` in `apps/scrape/`); no browser profile;
   `GOODREADS_USER` from `secrets/GOODREADS.env`, the S3 key from
   `secrets/S3.env`; writes
-  `../../data/scrape-fx/goodreads.json` (never the repo's), pages with
-  `--save-pages` in `../../data/scrape-fx/pages/`, one log per run in
-  `../../data/scrape-fx/logs/` (the last `SCRAPE_LOGS_KEPT`, default 100,
-  kept). Every run appends one block to `../../data/scrape-fx/runs.log`
+  `../../data/scrape/goodreads.json` (never the repo's), pages with
+  `--save-pages` in `../../data/scrape/pages/`, one log per run in
+  `../../data/scrape/logs/` (the last `SCRAPE_LOGS_KEPT`, default 100,
+  kept). Every run appends one block to `../../data/scrape/runs.log`
   (`src/runs-log.ts`, called only from the run log layer `src/run-log.ts`;
   append-only, never pruned), also logged, so stdout and the run's log end
   with the same lines: start → end (UTC), `PASS`, `FAIL` or `STOPPED`
@@ -62,7 +62,7 @@ the old app was retired (#109, tag `old-scraper`). Goal and plan:
   be written is said, its block logged all the same, and never stops a run. Every rejected page (a
   200 that is not a usable page: unknown, signed out, or a WAF challenge)
   has its body written to
-  `../../data/scrape-fx/rejected/<ISO time>-<kind>-<page>.html`
+  `../../data/scrape/rejected/<ISO time>-<kind>-<page>.html`
   (`src/rejected-pages.ts`), outside `pages/` and kept across runs, the last
   `SCRAPE_REJECTED_KEPT` (default 100); the run's log names each. Non-200
   bodies stay unread. `--publish` (#95): after every passing run, changed or
@@ -70,7 +70,7 @@ the old app was retired (#109, tag `old-scraper`). Goal and plan:
   failed run uploads nothing, a failed upload fails the run.
 - `bun run login` (`src/login.ts`, `--help`): the sign-in, outside any
   container, on any machine with a screen; the only writer of the session
-  folder `../../secrets/scrape-fx/` (mode 700; files mode 600; `auth.json`
+  folder `../../secrets/session/` (mode 700; files mode 600; `auth.json`
   the saved session). It checks `auth.json` headless, as a run reads it:
   signed in, "signed in, nothing to do", exit 0, no browser; challenged or
   anything else it cannot tell, exit 1, no browser. Signed out or missing: a
@@ -113,13 +113,13 @@ the old app was retired (#109, tag `old-scraper`). Goal and plan:
   `cron-monitor.ts`).
 - `bun run monitor` (`src/monitor/`, `--help`, which fetches nothing): what
   each run changed (the cron runs it around each scrape), one block per run
-  appended to `../../data/scrape-fx/changes.log` (append-only, never
-  pruned). Its own directory, importing nothing from the rest of scrape-fx
+  appended to `../../data/scrape/changes.log` (append-only, never
+  pruned). Its own directory, importing nothing from the rest of the app
   (a test checks), the data plain JSON keyed by `id`
   (`src/monitor/changes.ts`): removing it is that directory and its parts of
   the cron (`src/cron.ts`: the `monitor` child and its two steps, and their
   tests). `before` deletes
-  `../../data/scrape-fx/monitor/before.json`, then takes the "before" from
+  `../../data/scrape/monitor/before.json`, then takes the "before" from
   `beforeSource` (`src/monitor/monitor.ts`, the one function that chooses
   it, its doc comment why: the public S3 object by an anonymous GET,
   `MONITOR_BEFORE_URL`, default the mirror's object, at most 30 s) into it,
@@ -139,14 +139,15 @@ the old app was retired (#109, tag `old-scraper`). Goal and plan:
   no `before` since says no before, never reusing an old one. Tests: `src/monitor/monitor.test.ts`, on
   a temp data directory with a fake "before" source.
 - Docker (#90): `Dockerfile` (build context the repo root, allowlist
-  `Dockerfile.dockerignore`; the old image's pins and Chromium), the only
-  service, `scrape-fx`, in `../../infra/scrape/compose.yaml`:
-  `bun run cron --publish` (`S3.env` read-only), hourly (`SCRAPE_SCHEDULE`
-  `4 * * * *`); `/app` is the repo root, so `data/scrape-fx/` is
-  `../../infra/scrape/data/scrape-fx/` on the host (rejected pages in its
-  `rejected/`). The session is the saved session, `../../secrets/scrape-fx/`
-  mounted read-only at `/app/secrets/scrape-fx/` (#102): the folder, not the
+  `Dockerfile.dockerignore`; on `oven/bun:1.4.4-debian`, Chromium and its
+  libraries through `bun run setup`, cue copied from its image, each pinned
+  as `tag@sha256`), image `scrobble-scrape`, the only service, `scrape`, in
+  `../../infra/scrape/compose.yaml`: `bun run cron --publish`, hourly
+  (`SCRAPE_SCHEDULE` `4 * * * *`); `/app` is the repo root, so
+  `data/scrape/` is `../../infra/scrape/data/` on the host (rejected pages in
+  its `rejected/`). `../../secrets/` is mounted read-only at `/app/secrets/`,
+  so the saved session is its folder `session/` (#102): the folder, not the
   file, so a new `bun run login`, renamed over `auth.json`, reaches the next
   scheduled run without a restart; no profile, no copy. Sign-in stays outside
-  any container (the image keeps its GUI base until P3). Operated through the
-  root `Justfile`: `just docker-start`, `docker-logs`, `docker-stop`.
+  any container. Operated through the root `Justfile`: `just docker-start`,
+  `docker-logs`, `docker-stop`, `docker-pins`.

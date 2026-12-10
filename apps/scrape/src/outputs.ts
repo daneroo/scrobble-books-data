@@ -17,7 +17,7 @@ export class Outputs extends Context.Service<Outputs, {
    * leaves the output as it was; the staged file is always deleted.
    */
   write(goodreads: Goodreads): Effect.Effect<void, ScrapeError>
-}>()("scrape-fx/Outputs") {
+}>()("scrape/Outputs") {
   /**
    * `goodreads.json` at `path`, checked against `cueSchema` (by default the
    * repo's); files through `FileSystem`, `cue` through `ChildProcessSpawner`.

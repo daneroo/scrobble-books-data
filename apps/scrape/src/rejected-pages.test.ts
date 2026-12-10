@@ -14,7 +14,7 @@ import { RejectedPages } from "./rejected-pages.ts"
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-rejected-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-rejected-"))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })

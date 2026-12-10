@@ -39,7 +39,7 @@ export class RejectedPages extends Context.Service<RejectedPages, {
    * fails: a page that cannot be kept is logged, and the run goes on.
    */
   keep(page: Rejected): Effect.Effect<void>
-}>()("scrape-fx/RejectedPages") {
+}>()("scrape/RejectedPages") {
   /** Rejected pages kept in `dir`; `config.rejectedKept` read when built. */
   static readonly layer = (dir: string) =>
     Layer.effect(

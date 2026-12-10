@@ -222,7 +222,7 @@ export const overrun = Config.Literals(["postpone", "stop"], "SCRAPE_OVERRUN").p
  * app's (`old-scraper:apps/scrape/src/logs.ts`).
  *
  * Read when a run's log is set up (`RunLog.layer`, `run-log.ts`); when the
- * run ends, its log is archived, then every file in `data/scrape-fx/logs/`
+ * run ends, its log is archived, then every file in `data/scrape/logs/`
  * but the newest this many is deleted (`pruneLogs`).
  */
 export const logsKept = Config.schema(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)), "SCRAPE_LOGS_KEPT")
@@ -231,7 +231,7 @@ export const logsKept = Config.schema(Schema.Int.check(Schema.isGreaterThanOrEqu
 /**
  * Rejected pages kept: 100. A rejected page is a 200 that is not a usable
  * page (unknown, signed out, or a WAF challenge sent as a 200); its body
- * is written to `data/scrape-fx/rejected/`, outside `pages/`, kept across
+ * is written to `data/scrape/rejected/`, outside `pages/`, kept across
  * runs.
  *
  * Read when a run's rejected-page store is set up (`RejectedPages.layer`,

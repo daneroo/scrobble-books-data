@@ -6,17 +6,17 @@ import { ScrapeError } from "./errors.ts"
 import { increment, sessionReads } from "./monitoring.ts"
 
 /**
- * The saved session's folder, `secrets/scrape-fx/` at the repository root
+ * The saved session's folder, `secrets/session/` at the repository root
  * (`/app` in Docker): `auth.json` in it, Playwright's storage state.
  */
-export const SESSION_DIR = `${import.meta.dir}/../../../secrets/scrape-fx`
+export const SESSION_DIR = `${import.meta.dir}/../../../secrets/session`
 
 /** What to do when the saved session is signed out or missing. */
-const SIGN_IN = "run bun run login in apps/scrape-fx/"
+const SIGN_IN = "run bun run login in apps/scrape/"
 
 /**
  * The saved session in `dir` (`auth.json`, written only by `bun run login`
- * in `apps/scrape-fx/`), read in a fresh headless Chromium; never written.
+ * in `apps/scrape/`), read in a fresh headless Chromium; never written.
  * Missing, it is signed out.
  */
 export const readSavedSession = Effect.fn("readSavedSession")(function*(dir: string) {
@@ -72,7 +72,7 @@ export class Session extends Context.Service<Session, {
   readonly check: Effect.Effect<void, ScrapeError>
   /** What every request sends: the session's `Cookie` and `User-Agent`. */
   readonly headers: Effect.Effect<Record<string, string>>
-}>()("scrape-fx/Session") {
+}>()("scrape/Session") {
   /** No session: nothing to check, nothing sent; for saved pages and the fake Goodreads. */
   static readonly none = Layer.succeed(Session, Session.of({ check: Effect.void, headers: Effect.succeed({}) }))
 
@@ -129,7 +129,7 @@ export class Session extends Context.Service<Session, {
     )
 
   /**
-   * The live session: the saved session file in `secrets/scrape-fx/`
+   * The live session: the saved session file in `secrets/session/`
    * (`SESSION_DIR`), read in a fresh headless Chromium (Playwright's).
    */
   static readonly saved = Session.fromReader(readSavedSession(SESSION_DIR)).pipe(Layer.provide(Chromium.playwright))

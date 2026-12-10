@@ -27,7 +27,7 @@ import { failure, fakePages, type Script, scripted } from "./testing/scripted.ts
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-main-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-main-"))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
@@ -153,7 +153,7 @@ effectTest(
       )
       expect(result._tag).toBe("Success")
       expect(written).toBe(true)
-      expect(having(stdout, "scrape-fx: -c 3 --rate none, --publish no, --save-pages no")).toHaveLength(1)
+      expect(having(stdout, "scrape: -c 3 --rate none, --publish no, --save-pages no")).toHaveLength(1)
       expect(having(stdout, "message=\"review: 50 pages\"")).toHaveLength(1)
       // 50 review pages, 1 s each, 3 at once: about 17 s, so one progress line at 10 s
       const progress = stdout.filter((line) => /message="review \d+\/50 \d+\.\d\/s"/.test(line))
@@ -374,7 +374,7 @@ effectTest(
         await mkdir(join(dir, "logs"))
         await writeFile(
           live,
-          `timestamp=2026-12-04T12:10:05.000Z level=INFO fiber=#1 message="scrape-fx: -c 3 --rate 6" run=0ms\n${LAST}\n`
+          `timestamp=2026-12-04T12:10:05.000Z level=INFO fiber=#1 message="scrape: -c 3 --rate 6" run=0ms\n${LAST}\n`
         )
         const at = new Date(Date.UTC(2026, 11, 4, 12, 30, 5))
         await utimes(live, at, at)
@@ -556,7 +556,7 @@ test("--help lists the options with the old app's defaults and the environment v
   }
   expect(text).toContain("strictly sequential. Overrides SCRAPE_CONCURRENCY; default 3.")
   expect(text).toContain("for no cap. Overrides SCRAPE_RATE; default 6.")
-  expect(text).toContain("data/scrape-fx/runs.log")
+  expect(text).toContain("data/scrape/runs.log")
 })
 
 /** The options `bun run scrape` parses from `args`. */

@@ -12,7 +12,7 @@ const OBJECT_KEY = "goodreads.json"
 export class Publisher extends Context.Service<Publisher, {
   /** Uploads the file at `path`; succeeds with where it went. */
   publish(path: string): Effect.Effect<string, ScrapeError>
-}>()("scrape-fx/Publisher") {
+}>()("scrape/Publisher") {
   /** No `--publish`: the run never calls it. */
   static readonly none = Layer.succeed(
     Publisher,

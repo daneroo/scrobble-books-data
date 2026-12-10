@@ -13,7 +13,7 @@ let root: string
 let dir: string
 let runs: string
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "scrape-fx-logs-"))
+  root = await mkdtemp(join(tmpdir(), "scrape-logs-"))
   dir = join(root, "logs")
   runs = join(root, "runs.log")
   await mkdir(dir)

@@ -13,24 +13,24 @@ import * as RunLog from "./run-log.ts"
 import { scrape } from "./scrape.ts"
 import { Session } from "./session.ts"
 
-/** The repository root: the new app's data goes in its `data/scrape-fx/` (gitignored). */
+/** The repository root: the app's data goes in its `data/scrape/` (gitignored). */
 const ROOT = `${import.meta.dir}/../../..`
 
 /**
- * Where a real run reads and writes, all in `data/scrape-fx/`: never the
+ * Where a real run reads and writes, all in `data/scrape/`: never the
  * repo's `goodreads.json`, which is the mirror's.
  */
 export const PATHS = {
   /** `goodreads.json`, written only by a passing run (CUE first). */
-  output: `${ROOT}/data/scrape-fx/goodreads.json`,
+  output: `${ROOT}/data/scrape/goodreads.json`,
   /** The pages, with `--save-pages`: beside `output`, as `bun run reference` reads a saved run. */
-  pages: `${ROOT}/data/scrape-fx/pages`,
+  pages: `${ROOT}/data/scrape/pages`,
   /** One log per run, the last `SCRAPE_LOGS_KEPT` (default 100) kept. */
-  logs: `${ROOT}/data/scrape-fx/logs`,
+  logs: `${ROOT}/data/scrape/logs`,
   /** One block per run (`runs-log.ts`), appended, never pruned. */
-  runs: `${ROOT}/data/scrape-fx/runs.log`,
+  runs: `${ROOT}/data/scrape/runs.log`,
   /** Rejected pages' bodies, kept across runs: the last `SCRAPE_REJECTED_KEPT` (default 100). */
-  rejected: `${ROOT}/data/scrape-fx/rejected`
+  rejected: `${ROOT}/data/scrape/rejected`
 }
 
 /**
@@ -42,13 +42,13 @@ export const PATHS = {
 export const flags = {
   publish: Flag.Boolean("publish").pipe(
     Flag.withDescription(
-      "After a passing run, upload data/scrape-fx/goodreads.json to S3 (the key in secrets/S3.env), changed or not. A failed run uploads nothing; a failed upload fails the run."
+      "After a passing run, upload data/scrape/goodreads.json to S3 (the key in secrets/S3.env), changed or not. A failed run uploads nothing; a failed upload fails the run."
     ),
     Flag.withDefault(false)
   ),
   savePages: Flag.Boolean("save-pages").pipe(
     Flag.withDescription(
-      "Keep the raw pages in data/scrape-fx/pages/ (emptied first), under the old app's names, so bun run reference data/scrape-fx <out> reads them back."
+      "Keep the raw pages in data/scrape/pages/ (emptied first), under the old app's names, so bun run reference data/scrape <out> reads them back."
     ),
     Flag.withDefault(false)
   ),
@@ -153,7 +153,7 @@ export const run = Effect.fn("run")(function*<R>(
 ) {
   const yesNo = (value: boolean) => (value ? "yes" : "no")
   yield* Effect.logInfo(
-    `scrape-fx: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}, --save-pages ${
+    `scrape: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}, --save-pages ${
       yesNo(flags.savePages)
     }; goodreads.json: ${output}`
   )
@@ -220,11 +220,11 @@ export const command = Command.make("scrape", flags, (flags) =>
       return RunLog.layer({ dir: PATHS.logs, runs: PATHS.runs, secrets: [yield* goodreadsUser] })
     }))),
     Command.withDescription(
-      `Uses the saved Goodreads session, secrets/scrape-fx/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run bun run login in apps/scrape-fx/), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape-fx/goodreads.json (not the repo's, which is the mirror's), checked by CUE first. Any failure is named and exits 1; one before that write leaves that file as it was, while a failed upload (--publish), after it, keeps the new one.
+      `Uses the saved Goodreads session, secrets/session/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run bun run login in apps/scrape/), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape/goodreads.json (not the repo's, which is the mirror's), checked by CUE first. Any failure is named and exits 1; one before that write leaves that file as it was, while a failed upload (--publish), after it, keeps the new one.
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the run can still end before the next scheduled run.
 
-Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses and failures; data/scrape-fx/logs/ gets one log per run with every line (each attempt's included), the last SCRAPE_LOGS_KEPT (default 100) kept. Every run, passing, failed or stopped (SIGINT, SIGTERM), ends with its block, appended to data/scrape-fx/runs.log (kept forever, never pruned) and logged, so on stdout and in its log too: start and end (UTC), PASS, FAIL or STOPPED, time taken, books written, published, not published or upload failed (its reason); attempts by outcome; requests ok on the first try, retried then ok, or out of attempts; pauses by cause, the time paused, and Retry-After hold-backs with the time held; the session's first read (first try or after retries) and its checks after pauses, ok or failed; each stage's latency (p50, p95, max); a failure's message, and the rejected page kept for it, if any. A run that finds a scrape.log left by one that did not end first appends a DID NOT END block for it: its start, last write and last log line. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape-fx/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
+Stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses and failures; data/scrape/logs/ gets one log per run with every line (each attempt's included), the last SCRAPE_LOGS_KEPT (default 100) kept. Every run, passing, failed or stopped (SIGINT, SIGTERM), ends with its block, appended to data/scrape/runs.log (kept forever, never pruned) and logged, so on stdout and in its log too: start and end (UTC), PASS, FAIL or STOPPED, time taken, books written, published, not published or upload failed (its reason); attempts by outcome; requests ok on the first try, retried then ok, or out of attempts; pauses by cause, the time paused, and Retry-After hold-backs with the time held; the session's first read (first try or after retries) and its checks after pauses, ok or failed; each stage's latency (p50, p95, max); a failure's message, and the rejected page kept for it, if any. A run that finds a scrape.log left by one that did not end first appends a DID NOT END block for it: its start, last write and last log line. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each. GOODREADS_USER is read from secrets/GOODREADS.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
     )
   )
 

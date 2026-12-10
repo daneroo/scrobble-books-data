@@ -1,6 +1,6 @@
 // check-goodreads.cue: goodreads.json, a plain array, one flat object per
 // entry (a book on the user's shelves), in list order, last updated first.
-// The zod twin is apps/scrape-fx/src/domain/goodreads.ts, with the same
+// The zod twin is apps/scrape/src/domain/goodreads.ts, with the same
 // comments; keep the two in step, with the example goodreads-example.json and
 // the page docs/goodreads-schema.html.
 //

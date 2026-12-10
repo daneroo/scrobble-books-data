@@ -18,7 +18,7 @@ import { Session } from "./session.ts"
  */
 export class PageSource extends Context.Service<PageSource, {
   get(url: string): Effect.Effect<string, ScrapeError>
-}>()("scrape-fx/PageSource") {
+}>()("scrape/PageSource") {
   /**
    * Pages from a `fetch`-like transport: only a 200 is a page, unless it is
    * the AWS WAF's challenge page (the old app's classifier, copied), which is

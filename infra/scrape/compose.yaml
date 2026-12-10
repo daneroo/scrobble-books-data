@@ -1,9 +1,11 @@
 # Run through the root Justfile (`just`). One service:
-#   scrape-fx  the scraper (apps/scrape-fx): cron, publishes goodreads.json to
-#              the public S3 object; writes only ./data/scrape-fx/
+#   scrape  the scraper (apps/scrape): cron, publishes goodreads.json to the
+#           public S3 object; writes only ./data/
+# Beside it: ./archive/ (the old app's logs and compare.log), which no service
+# mounts, writes or prunes; the operator deletes it.
 
 services:
-  scrape-fx:
+  scrape:
     restart: unless-stopped
     init: true # reaps Chromium's orphans; SIGTERM reaches the app
     user: ${USER_ID:-1000}:${GROUP_ID:-1000}
@@ -13,17 +15,16 @@ services:
         max-size: "5m"
     build:
       context: ../..
-      dockerfile: apps/scrape-fx/Dockerfile
-    image: scrobble-scrape-fx
+      dockerfile: apps/scrape/Dockerfile
+    image: scrobble-scrape
     shm_size: 1gb
     volumes:
-      - ../../secrets/GOODREADS.env:/app/secrets/GOODREADS.env:ro
-      - ../../secrets/S3.env:/app/secrets/S3.env:ro
-      # the saved session (auth.json, written only by bun run login in
-      # apps/scrape-fx/, outside any container): the folder, not the file, so
-      # a new sign-in (renamed over auth.json) reaches the next run
-      - ../../secrets/scrape-fx:/app/secrets/scrape-fx:ro
-      - ./data/scrape-fx:/app/data/scrape-fx
+      # GOODREADS.env, S3.env and the saved session, session/ (auth.json,
+      # written only by bun run login, outside any container): the folder,
+      # not the file, so a new sign-in (renamed over auth.json) reaches the
+      # next run
+      - ../../secrets:/app/secrets:ro
+      - ./data:/app/data/scrape
     entrypoint: ["bun", "run", "cron", "--publish"]
     environment:
       HOME: /tmp # the host user has no home in the image

@@ -120,11 +120,11 @@ effectTest(
 )
 
 // The saved session file, read through the browser seam with a fake
-// Chromium; the folder is a temp dir (never secrets/scrape-fx/).
+// Chromium; the folder is a temp dir (never secrets/session/).
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-session-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-session-"))
 })
 afterEach(async () => {
   await chmod(dir, 0o700)
@@ -132,7 +132,7 @@ afterEach(async () => {
 })
 
 effectTest(
-  "with no saved session file, the read fails as signed-out, saying to run bun run login in apps/scrape-fx/, and opens no browser",
+  "with no saved session file, the read fails as signed-out, saying to run bun run login in apps/scrape/, and opens no browser",
   () =>
     Effect.gen(function*() {
       const chromium = fakeChromium()
@@ -142,7 +142,7 @@ effectTest(
       expect(error).toMatchObject({
         step: "login",
         mode: "signed-out",
-        detail: `no saved session (${join(dir, "auth.json")}): run bun run login in apps/scrape-fx/`
+        detail: `no saved session (${join(dir, "auth.json")}): run bun run login in apps/scrape/`
       })
       expect(chromium.events()).toEqual([])
     })
@@ -199,14 +199,14 @@ effectTest(
 )
 
 effectTest(
-  "a saved session signed out fails the read as signed-out, saying to run bun run login in apps/scrape-fx/",
+  "a saved session signed out fails the read as signed-out, saying to run bun run login in apps/scrape/",
   () =>
     Effect.gen(function*() {
       const { chromium, read } = yield* saved({ page: () => homePage("signed-out") })
       expect(yield* Effect.flip(read)).toMatchObject({
         step: "login",
         mode: "signed-out",
-        detail: "run bun run login in apps/scrape-fx/",
+        detail: "run bun run login in apps/scrape/",
         url: "https://www.goodreads.com/"
       })
       expect(chromium.open()).toBe(0)

@@ -10,12 +10,12 @@ import { effectTest } from "./effect-test.ts"
 import { command, login } from "./login.ts"
 import { fakeChromium, type FakeOptions, homePage } from "./testing/fake-browser.ts"
 
-// `bun run login` on a temp session folder (never secrets/scrape-fx/),
+// `bun run login` on a temp session folder (never secrets/session/),
 // with a fake Chromium, on the test clock.
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-login-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-login-"))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })

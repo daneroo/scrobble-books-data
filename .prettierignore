@@ -17,4 +17,4 @@ skills-lock.json
 cue/*-example.json
 
 # An independent project with its own format check (dprint).
-apps/scrape-fx/
+apps/scrape/

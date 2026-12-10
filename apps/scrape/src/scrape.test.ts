@@ -19,7 +19,7 @@ import { requestsOver } from "./testing/requests.ts"
 
 let dir: string
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "scrape-fx-test-"))
+  dir = await mkdtemp(join(tmpdir(), "scrape-test-"))
 })
 afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
@@ -90,7 +90,7 @@ describe("a passing run on the fake Goodreads", () => {
   let passing: Awaited<ReturnType<typeof run>>
   const written = () => join(shared, "out", "goodreads.json")
   beforeAll(async () => {
-    shared = await mkdtemp(join(tmpdir(), "scrape-fx-test-"))
+    shared = await mkdtemp(join(tmpdir(), "scrape-test-"))
     passing = await run(fakeGoodreads(realList()), { path: written() })
   }, FULL_RUN_TIMEOUT)
   afterAll(async () => {

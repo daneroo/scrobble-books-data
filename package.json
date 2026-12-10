@@ -16,15 +16,15 @@
     "outdated:fix": "bun update -i -r",
     "act:unit": "act -j unit --container-architecture linux/amd64",
     "git:log": "echo 'Recent Scraping Commits'; git log | grep 'Latest book data' | cut -c22-31 | uniq -c | head -n 10; echo 'git pull?'",
-    "setup": "sh -c 'bun install \"$@\" && bun run --cwd apps/scrape-fx setup \"$@\"' setup",
-    "browser:install": "bun run --cwd apps/scrape-fx browser:install",
-    "browser:list": "bun run --cwd apps/scrape-fx browser:list",
-    "cron": "bun run --cwd apps/scrape-fx cron",
-    "login": "bun run --cwd apps/scrape-fx login",
-    "scrape": "bun run --cwd apps/scrape-fx scrape",
+    "setup": "sh -c 'bun install \"$@\" && bun run --cwd apps/scrape setup \"$@\"' setup",
+    "browser:install": "bun run --cwd apps/scrape browser:install",
+    "browser:list": "bun run --cwd apps/scrape browser:list",
+    "cron": "bun run --cwd apps/scrape cron",
+    "login": "bun run --cwd apps/scrape login",
+    "scrape": "bun run --cwd apps/scrape scrape",
     "publish": "bun run scrape --publish",
-    "monitor": "bun run --cwd apps/scrape-fx monitor",
-    "reference": "bun run --cwd apps/scrape-fx reference"
+    "monitor": "bun run --cwd apps/scrape monitor",
+    "reference": "bun run --cwd apps/scrape reference"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

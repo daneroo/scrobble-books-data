@@ -14,7 +14,7 @@ import { changes, parse } from "./changes.ts"
  *   deletes `before.json`, so it is never used twice.
  *
  * It treats the data as plain JSON keyed by `id` (`changes.ts`) and imports
- * nothing from the rest of scrape-fx: removing it is deleting this directory
+ * nothing from the rest of the app: removing it is deleting this directory
  * and its lines in the cron.
  */
 
@@ -24,8 +24,8 @@ export const MIRROR_URL = "https://im-scrobble-books.s3.amazonaws.com/goodreads.
 /** The S3 fetch gives up after this long, so the step ends well within the cron's limit. */
 const FETCH_TIMEOUT = "30 seconds"
 
-/** Where the monitor reads and writes: in scrape-fx's data directory (`data/scrape-fx/`). */
-export const DATA_DIR = `${import.meta.dir}/../../../../data/scrape-fx`
+/** Where the monitor reads and writes: in the scraper's data directory (`data/scrape/`). */
+export const DATA_DIR = `${import.meta.dir}/../../../../data/scrape`
 
 /** The "before" document, as fetched, and where it came from: `S3 2026-12-09 04:23Z`. */
 export type Before = { readonly document: string; readonly from: string }
@@ -211,7 +211,7 @@ const reported = (step: string) => <A, E, R>(effect: Effect.Effect<A, E, R>) =>
     })
   )
 
-/** `bun run monitor`, on `dataDir` (scrape-fx's data directory), its "before" from `source`. */
+/** `bun run monitor`, on `dataDir` (the scraper's data directory), its "before" from `source`. */
 export const command = (
   { dataDir = DATA_DIR, source = beforeSource }: {
     dataDir?: string
@@ -220,12 +220,12 @@ export const command = (
 ) =>
   Command.make("monitor").pipe(
     Command.withDescription(
-      "What each scheduled run changed in the data: one block per run appended to data/scrape-fx/changes.log (kept forever, never pruned). The cron runs before, then the scrape, then diff with the scrape's exit code; each also runs by hand. The data is plain JSON: a list of entries keyed by id."
+      "What each scheduled run changed in the data: one block per run appended to data/scrape/changes.log (kept forever, never pruned). The cron runs before, then the scrape, then diff with the scrape's exit code; each also runs by hand. The data is plain JSON: a list of entries keyed by id."
     ),
     Command.withSubcommands([
       Command.make("before", {}, () => before(dataDir, source).pipe(reported("before"))).pipe(
         Command.withDescription(
-          `At a run's start: deletes data/scrape-fx/monitor/before.json, then fetches the public S3 object (a plain anonymous GET of MONITOR_BEFORE_URL, default ${MIRROR_URL}, at most ${FETCH_TIMEOUT}) into it, keeping its Last-Modified. Exit 1, and no before.json, when the fetch fails or the object is not a list of entries with an id; diff then says why.`
+          `At a run's start: deletes data/scrape/monitor/before.json, then fetches the public S3 object (a plain anonymous GET of MONITOR_BEFORE_URL, default ${MIRROR_URL}, at most ${FETCH_TIMEOUT}) into it, keeping its Last-Modified. Exit 1, and no before.json, when the fetch fails or the object is not a list of entries with an id; diff then says why.`
         )
       ),
       Command.make(
@@ -236,7 +236,7 @@ export const command = (
         ({ exit }) => diff(dataDir, exit).pipe(reported("diff"))
       ).pipe(
         Command.withDescription(
-          "After the scrape ends on its own: appends one block to data/scrape-fx/changes.log. A non-zero exit code: \"scrape failed (exit N): no new data\". No before.json: \"no before: <why>\". Otherwise data/scrape-fx/goodreads.json against before.json: \"no changes\", or a header (time, the before's source and Last-Modified, book counts), WARN: lines first (more than 10 books added or removed, or one field changed on more than 50 books; also logged as warnings, never stopping anything), + added and ~ changed (each changed field on its own line, old → new; a list, an object or a string over 80 characters only as its length) in the new file's order, then - removed, titles cut at 30 characters, then \"order: N moved\" for books that moved relative to the others, with their old and new positions. Line breaks and other control characters in titles and values are escaped (\\n). Then, whatever the block, deletes before.json, so a diff with no before step since says no before."
+          "After the scrape ends on its own: appends one block to data/scrape/changes.log. A non-zero exit code: \"scrape failed (exit N): no new data\". No before.json: \"no before: <why>\". Otherwise data/scrape/goodreads.json against before.json: \"no changes\", or a header (time, the before's source and Last-Modified, book counts), WARN: lines first (more than 10 books added or removed, or one field changed on more than 50 books; also logged as warnings, never stopping anything), + added and ~ changed (each changed field on its own line, old → new; a list, an object or a string over 80 characters only as its length) in the new file's order, then - removed, titles cut at 30 characters, then \"order: N moved\" for books that moved relative to the others, with their old and new positions. Line breaks and other control characters in titles and values are escaped (\\n). Then, whatever the block, deletes before.json, so a diff with no before step since says no before."
         )
       )
     ])

@@ -90,7 +90,7 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
    * scheduled run, or the session's failure after a pause.
    */
   get(url: string): Effect.Effect<string, ScrapeError>
-}>()("scrape-fx/RequestPolicy") {
+}>()("scrape/RequestPolicy") {
   /**
    * Reads the config once, when built, the run's start: a bad value fails
    * here, as a `ConfigError`, before any request; the next scheduled run
