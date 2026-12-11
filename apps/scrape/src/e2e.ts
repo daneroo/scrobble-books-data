@@ -102,8 +102,11 @@ export const record = Effect.fn("record")(function*(dir: string, user: string) {
   const moved = (from: string, to: string) =>
     fs.rename(from, to).pipe(Effect.mapError((e) => failed("error", e.message)))
   const run = yield* scrape(user)
-  if (existsSync(dir)) yield* moved(dir, `${dir}.new/previous`)
-  yield* moved(`${dir}.new`, dir)
+  // not stopped halfway: between the two moves, the recording is only in <dir>.new/previous
+  yield* Effect.uninterruptible(Effect.gen(function*() {
+    if (existsSync(dir)) yield* moved(dir, `${dir}.new/previous`)
+    yield* moved(`${dir}.new`, dir)
+  }))
   yield* removed(`${dir}/previous`)
   const rejected = (yield* metricCounts(rejectedKept)).filter(({ count }) => count > 0)
   return { run, rejected: rejected.map(({ attributes }) => attributes["file"] ?? "") }
