@@ -1,8 +1,7 @@
 # Tooling
 
-The toolchain, set up in P3 (#111, #112): what each tool, setting and file is
-for, how `bun run ci`, the GitHub workflow and VS Code agree, and how to set up
-the same in another repo.
+The toolchain: what each tool, setting and file is for, how `bun run ci`, the
+GitHub workflow and VS Code agree, and how to set up the same in another repo.
 
 ## Reproduce in another repo
 
@@ -48,7 +47,7 @@ the one `bun.lock`; cue is the exception.
 | Tool              | Version             | Why                                                                                                                                                       |
 | ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | bun               | 1.4.4               | Runtime, package manager, test runner. `packageManager` in `package.json`; GitHub's `setup-bun` reads it, the image is `oven/bun:1.4.4-debian`            |
-| TypeScript        | 7.0.2               | scrape-fx's compiler, kept for one toolchain (#108); Effect's rules on TS 7 come from `@effect/tsgo`. Run only through `effect-tsgo`                      |
+| TypeScript        | 7.0.2               | The compiler; Effect's rules on TS 7 come from `@effect/tsgo`. Run only through `effect-tsgo`                                                             |
 | `@effect/tsgo`    | 0.74.4              | Effect's builds of tsc and oxlint with the Effect rules, run without patching `node_modules`. Supports TS 7.0.2, oxlint 1.93–1.96, tsgolint 7.0.2006/2009 |
 | oxlint            | 1.96.0              | The TS linter (ESLint removed): Effect's own repo lints with it                                                                                           |
 | oxlint-tsgolint   | 7.0.2009            | oxlint's type-aware rules, on TS 7; the Effect rules are type-aware                                                                                       |
@@ -96,8 +95,9 @@ default, with no flags (why not `.config/`:
   (`packages/tools/oxc/oxlintrc.json`), without its `effect/*` rules: that
   plugin (`@effect/oxc`) is not published.
 - `ignorePatterns`: see [Exclusions](#exclusions).
-- `overrides`: no `no-unsafe-type-assertion` in the code copied from the old app
-  (until P4); no `strict-effect-provide` in tests, each its own entry point.
+- `overrides`: no `no-unsafe-type-assertion` in the domain code and the test
+  helpers, which use type assertions; no `strict-effect-provide` in tests, each
+  its own entry point.
 - Only `effect-tsgo oxlint` reads it: the stock `oxlint` stops with
   `Unknown plugin: 'effecttsgo'`. That is why VS Code runs it through
   `.vscode/oxlint.mjs`.
@@ -197,7 +197,7 @@ What could make them drift:
 | `oxc.oxc-vscode`                 | oxlint's warnings and fixes, with `.oxlintrc.json`                  |
 | `TypeScriptTeam.native-preview`  | TypeScript 7 as the language service (the "TypeScript 7" extension) |
 
-Unwanted: `esbenp.prettier-vscode`, `dbaeumer.vscode-eslint` (removed in #111).
+Unwanted: `esbenp.prettier-vscode`, `dbaeumer.vscode-eslint`.
 
 **TypeScript 7 needs an extension** (checked 2026-12-10):
 
@@ -271,7 +271,7 @@ In another repo or on another machine, look for the same: a formatter named in a
 
 ### Checking the editor
 
-The acceptance of #112, by hand:
+By hand:
 
 1. Install the recommended extensions (Extensions view, "Workspace
    Recommendations"); disable Prettier and ESLint for the workspace.
@@ -283,7 +283,7 @@ The acceptance of #112, by hand:
 
 ## The 2026-12-10 trials
 
-Run while speccing P3 (#108), before the toolchain moved:
+Run before the move from Prettier and ESLint to dprint and oxlint:
 
 - **dprint matched Prettier on 13 of 14 root Markdown files**; the 14th differed
   in one table's padding (`docs/scrape-stability.md`, reformatted in its own

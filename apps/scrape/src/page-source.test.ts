@@ -86,7 +86,7 @@ effectTest("a 202, or a 200 that is the AWS WAF's challenge page, is a waf-chall
     })
   }))
 
-/** A Goodreads page tagged signed in or out, as the old app's classifier reads it. */
+/** A Goodreads page tagged signed in or out, as `classifyPage` reads it. */
 const tagged = (state: "signed_in" | "signed_out") => `<html><script>var x = ':${state}'</script></html>`
 
 effectTest(

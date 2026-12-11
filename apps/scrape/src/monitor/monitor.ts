@@ -51,17 +51,14 @@ const minute = (millis: number) => new Date(millis).toISOString().slice(0, 16).r
  * The source of the "before", the document a run's changes are measured
  * from: the one place that decides it.
  *
- * Chosen (spec #103, P2): the public S3 object, fetched at the run's start
- * (a plain anonymous HTTPS GET of `MONITOR_BEFORE_URL`, by default the
- * object the mirror reads), its `Last-Modified` as where it came from.
- * While both scrapers publish to that object, it is the last good publish
- * of either; and it works from a fresh deployment, with nothing kept
- * locally.
+ * The public S3 object, fetched at the run's start (a plain anonymous HTTPS
+ * GET of `MONITOR_BEFORE_URL`, by default the object the mirror reads), its
+ * `Last-Modified` as where it came from: the last good publish, and it
+ * works from a fresh deployment, with nothing kept locally.
  *
- * The alternative, once there is one writer: a local copy the monitor
- * keeps of the last good run's `goodreads.json`, no network needed.
- * Switching means changing only this function: `before` keeps what it
- * yields, and `diff` shows its `from`.
+ * The alternative: a local copy the monitor keeps of the last good run's
+ * `goodreads.json`, no network needed. Switching means changing only this
+ * function: `before` keeps what it yields, and `diff` shows its `from`.
  */
 export const beforeSource: Effect.Effect<Before, BeforeFailed> = Effect.gen(function*() {
   const url = yield* Config.String("MONITOR_BEFORE_URL").pipe(Config.withDefault(MIRROR_URL))

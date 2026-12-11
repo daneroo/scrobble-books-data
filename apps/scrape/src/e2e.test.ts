@@ -71,7 +71,7 @@ test("replay on the recording: its goodreads.json is identical to the recording'
   expect(await readdir(dir)).toEqual(["saved"])
 })
 
-test("a saved page is read by its old page name for its URL: list by page, review by id, book by its id", async () => {
+test("a saved page is read by its saved name for its URL: list by page, review by id, book by its id", async () => {
   const pages = join(saved(), "pages")
   const [row] = rows()
   const urls = [

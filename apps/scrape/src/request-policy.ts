@@ -35,9 +35,8 @@ const isTemporary = (error: ScrapeError) => TEMPORARY.has(error.mode)
 
 /**
  * The failures that pause every request: a WAF challenge, throttling, a
- * request out of attempts (a temporary failure after the last: the old app
- * restarted on it too, `old-scraper:apps/scrape/src/failure.ts`), and `paused`, the
- * policy's own, for a request that found a pause under way.
+ * request out of attempts (a temporary failure after the last), and
+ * `paused`, the policy's own, for a request that found a pause under way.
  */
 const PAUSES: ReadonlySet<string> = new Set(["waf-challenge", "throttled", "paused", ...TEMPORARY])
 

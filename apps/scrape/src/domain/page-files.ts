@@ -1,10 +1,7 @@
-// Copied from old-scraper:apps/scrape/src/pages/cache.ts (`pageFileName`): the names the
-// old app saved its raw pages under, so a scrape recording keeps the same
-// names; only the formatting changed.
-
 /**
  * The file a page is saved under: `list-p01.html` (by its `page`
- * parameter), `review-<id>.html`, `book-<bookId>.html`.
+ * parameter), `review-<id>.html`, `book-<bookId>.html`. A scrape recording
+ * is read back by these names, so they never change.
  */
 export function pageFileName(url: string): string {
   const { pathname, searchParams } = new URL(url)

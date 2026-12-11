@@ -60,8 +60,7 @@ export type Credentials = { readonly cookie: string; readonly userAgent: string 
 /**
  * The Goodreads session `bun run login` saved; the scraper never signs in.
  * Read when the run starts, before any request; the request policy checks
- * it again after every pause, as each pass of the old app read it again
- * after a restart.
+ * it again after every pause.
  */
 export class Session extends Context.Service<Session, {
   /**
@@ -93,9 +92,9 @@ export class Session extends Context.Service<Session, {
           Effect.withSpan("Session.read")
         )
         // the first read: a failure other than signed out (a home page that
-        // timed out, was challenged or unknown; the old app failed 16 runs in
-        // 126 this way) is tried again after a pause, as long as the run can
-        // still end before the next scheduled run; signed out fails at once
+        // timed out, was challenged or unknown) is tried again after a pause,
+        // as long as the run can still end before the next scheduled run;
+        // signed out fails at once
         const pauseLength = yield* config.pauseLength
         const nextRun = Cron.next(yield* config.schedule, yield* Clock.currentTimeMillis).getTime()
         const again = (error: ScrapeError) =>

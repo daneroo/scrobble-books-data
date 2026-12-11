@@ -1,4 +1,3 @@
-// Copied from old-scraper:apps/scrape/src/book/parse.ts; only the import paths and the formatting changed.
 import { z } from "zod"
 
 import { ScrapeFailure } from "./failure.ts"
@@ -8,7 +7,7 @@ import { describeIssues } from "./list-parse.ts"
 export interface BookPage {
   /** The work, all editions of the book: its Goodreads work id, digits. */
   workId: string
-  /** The description, as HTML (`<br />`, `<i>`), as shown, trimmed (S4). */
+  /** The description, as HTML (`<br />`, `<i>`), as shown, trimmed. */
   bookDescription: string
   /** The primary contributor's name, as shown, spacing kept. */
   authorName: string
@@ -42,17 +41,14 @@ const NEXT_DATA = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?
 /**
  * Parses a signed-in book page (`book/show/<bookId>-<slug>`). Its data is
  * not in the markup: it is the page's embedded JSON (`__NEXT_DATA__`), whose
- * `apolloState` holds the `Book` with this `legacyId` and its contributors
- * (#28):
+ * `apolloState` holds the `Book` with this `legacyId` and its contributors:
  *
- * - `workId`: the `legacyId` of the `Work` the `Book`'s `work` points to
- *   (#71);
- * - `bookDescription`: the `Book`'s `description`, trimmed, as the
- *   reference is (S4, #31);
+ * - `workId`: the `legacyId` of the `Work` the `Book`'s `work` points to;
+ * - `bookDescription`: the `Book`'s `description`, trimmed;
  * - `authorName`: the `name` of the `Contributor` its
  *   `primaryContributorEdge` points to;
  * - `updatedAt`: the `updatedAt` of the user's `Review`, through the
- *   `Book`'s `viewerShelving` and that `Shelving`'s `review` (#39); absent
+ *   `Book`'s `viewerShelving` and that `Shelving`'s `review`; absent
  *   when that `Review` or its `updatedAt` is missing.
  *
  * Throws a `ScrapeFailure`: `layout-change` when the data, the book, its

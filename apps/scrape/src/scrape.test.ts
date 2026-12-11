@@ -56,8 +56,8 @@ const smallList = () => realList().slice(0, 50)
 
 /**
  * The old app's goodreads.json on the full list of the fake Goodreads,
- * frozen (#101): generated twice by its own code, identical (cmp), with
- * `src/testing/old-app.ts` as of commit 840df4386 (deleted since).
+ * frozen: generated twice by its own code (`src/testing/old-app.ts` at
+ * commit 840df4386), identical.
  */
 const FROZEN = join(import.meta.dir, "../fixtures/frozen-goodreads-1450.json")
 

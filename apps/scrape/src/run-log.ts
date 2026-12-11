@@ -9,8 +9,7 @@ export const LIVE_LOG = "scrape.log"
 const fileTime = (millis: number) => new Date(millis).toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-")
 
 /**
- * Replaces each of `secrets` (and its URL-encoded form) with `[redacted]`,
- * as the old app does with the Goodreads user (`report.ts`'s `redactor`).
+ * Replaces each of `secrets` (and its URL-encoded form) with `[redacted]`.
  */
 export const redactor = (secrets: ReadonlyArray<string>) => {
   const values = secrets

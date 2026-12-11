@@ -32,8 +32,7 @@ export const PATHS = {
 }
 
 /**
- * The options of `bun run scrape`, with the old app's defaults
- * (`old-scraper:apps/scrape/src/cli.ts`). `-c` and `--rate` are optional: given, each
+ * The options of `bun run scrape`. `-c` and `--rate` are optional: given, each
  * overrides its environment variable (`withFlags`); left out, the
  * environment's value is used, else the default (`config.ts`).
  */
@@ -88,8 +87,8 @@ export const live = (flags: Flags, output = PATHS.output) => {
 /**
  * `layer` and the upload: with `--publish`, the S3 upload, built before
  * `layer` (`provideMerge`; `mergeAll` builds side by side), so a missing S3
- * variable fails the run before the session is read or any request, as in
- * the old app; without, none.
+ * variable fails the run before the session is read or any request; without,
+ * none.
  */
 export const withPublisher = <A, E, R>(publish: boolean, layer: Layer.Layer<A, E, R>) =>
   publish ? layer.pipe(Layer.provideMerge(Publisher.s3())) : Layer.merge(layer, Publisher.none)

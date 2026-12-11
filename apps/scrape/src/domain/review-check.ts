@@ -1,5 +1,4 @@
-// Copied from old-scraper:apps/scrape/src/review/scrape.ts, without fetchReviewPages (now
-// ../review-pages.ts, in Effect).
+// Pure; fetching the review pages is ../review-pages.ts, in Effect.
 import type { BookPage } from "./book-parse.ts"
 import { ScrapeFailure } from "./failure.ts"
 import type { Item, ListItem } from "./goodreads.ts"

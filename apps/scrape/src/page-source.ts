@@ -21,9 +21,9 @@ export class PageSource extends Context.Service<PageSource, {
 }>()("scrape/PageSource") {
   /**
    * Pages from a `fetch`-like transport: only a 200 is a page, unless it is
-   * the AWS WAF's challenge page (the old app's classifier, copied), which is
-   * a `waf-challenge`, as is a 202; with `signedIn`, only a 200 that is
-   * signed in, as the old app accepts (`acceptPage`): any other is named by
+   * the AWS WAF's challenge page (`classifyPage`), which is a
+   * `waf-challenge`, as is a 202; with `signedIn`, only a 200 that is
+   * signed in: any other is named by
    * what it shows (`signed-out`, `layout-change`…). Each request sends
    * `headers` (by default none) and follows no redirect: a 3xx is a
    * `redirect-to-sign-in`, with its `Location`. Headers and body are read in

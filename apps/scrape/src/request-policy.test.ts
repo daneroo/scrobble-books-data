@@ -171,7 +171,7 @@ effectTest("the attempts and the backoff come from the config", () => {
 })
 
 effectTest(
-  "a request out of attempts pauses every request for 80 s, as the old app restarted; then it starts again with fresh attempts",
+  "a request out of attempts pauses every request for 80 s; then it starts again with fresh attempts",
   () => {
     // a fails 6 times, the last at 30 s: a pause until 110 s; its 7th, the first after the pause, passes
     const goodreads = scripted((url, attempt) => url === URL_A && attempt <= 6 ? failure("server-error") : page())

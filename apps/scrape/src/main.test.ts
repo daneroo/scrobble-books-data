@@ -547,7 +547,7 @@ effectTest(
     })
 )
 
-test("--help lists the options with the old app's defaults and the environment variable each overrides, and runs nothing", async () => {
+test("--help lists the options with their defaults and the environment variable each overrides, and runs nothing", async () => {
   const help = Bun.spawn([process.execPath, "src/main.ts", "--help"], { cwd: `${import.meta.dir}/..`, stdout: "pipe" })
   const text = await new Response(help.stdout).text()
   expect(await help.exited).toBe(0)

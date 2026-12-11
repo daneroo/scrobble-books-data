@@ -1,7 +1,5 @@
-// Copied from old-scraper:apps/scrape/src/report.ts (the types, the warning lines) and
-// old-scraper:apps/scrape/src/run.ts (the checks): the two warnings of spec #81, works
-// listed twice and "date added" unlike the "Shelved" day; only the import
-// paths and the formatting changed.
+// The two warnings: works listed twice, and "date added" unlike the
+// "Shelved" day.
 import type { Item } from "./goodreads.ts"
 import { dayStart, shelvedDates } from "./timeline.ts"
 

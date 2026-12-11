@@ -103,8 +103,6 @@ every setting is in `src/config.ts`. Read both before changing or running one.
   (`src/effect-test.ts`, scoped, on `TestClock`); the skill's `@effect/vitest`
   advice does not apply here.
 - Relative imports end in `.ts`.
-- Code copied from the old app names its source as
-  `old-scraper:apps/scrape/src/…` (the tag; read it with `git show`).
 - The same-output tests compare against `fixtures/frozen-goodreads-*.json`, the
   old app's output frozen once on the fake Goodreads. Fixtures are never
   formatted, never edited by hand.

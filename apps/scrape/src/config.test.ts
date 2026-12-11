@@ -5,7 +5,7 @@ import * as config from "./config.ts"
 const read = (env: Record<string, string>) =>
   Effect.runSync(config.requestSettings.parse(ConfigProvider.fromEnv({ env })))
 
-test("the defaults are the old app's", () => {
+test("with no environment variable, every setting is its default", () => {
   const settings = read({})
   expect({
     ...settings,

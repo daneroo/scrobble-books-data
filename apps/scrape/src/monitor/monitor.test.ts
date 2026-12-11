@@ -188,7 +188,7 @@ effectTest(
 )
 
 effectTest(
-  "the ticket's sample block: added, changed, and one book moved, with its 1-based positions",
+  "a sample block: added, changed, and one book moved, with its 1-based positions",
   () =>
     Effect.gen(function*() {
       const sweet = { id: "9156036722", title: "Sweet Silver Blues (Garrett P.I., #1)", userRating: 0 }

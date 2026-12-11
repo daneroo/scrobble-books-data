@@ -1,4 +1,3 @@
-// Copied from old-scraper:apps/scrape/src/review/parse.ts; only the import paths and the formatting changed.
 import * as cheerio from "cheerio"
 import { z } from "zod"
 
@@ -21,14 +20,14 @@ const Shelf = z.enum(EXCLUSIVE_SHELVES)
 /**
  * Parses a signed-in review page (`review/show/<id>`): the exclusive
  * shelf from the heading, and the reading timeline, raw. Each value is
- * validated with zod as it is parsed (S1).
+ * validated with zod as it is parsed.
  *
  * A timeline row is "date – event", or just "event" when it has no date.
  * The owner-only "Add a date" link of an undated row is left out. The
  * review is its HTML exactly as in the page source (`<br />`), trimmed.
  *
  * Throws a `ScrapeFailure`: `layout-change` when a part of the page is
- * missing (S3), `parse-failure` when a value fails its schema. Both name the
+ * missing, `parse-failure` when a value fails its schema. Both name the
  * review page, and the timeline row if there is one.
  */
 export function parseReviewPage(
