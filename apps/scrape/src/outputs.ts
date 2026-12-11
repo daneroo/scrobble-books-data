@@ -1,125 +1,72 @@
-import { mkdir, rename, rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { Context, Effect, FileSystem, Layer, Path, Stream } from "effect"
+import { ChildProcess, ChildProcessSpawner } from "effect/process"
+import type { Goodreads } from "./domain/goodreads.ts"
+import { cueFailureDetail, serialize } from "./domain/outputs.ts"
+import { domain, ScrapeError } from "./errors.ts"
+import { increment, outputs } from "./monitoring.ts"
 
-import { ScrapeFailure } from "./failure.ts";
-import type { Goodreads } from "./goodreads.ts";
+/** The CUE schema for `goodreads.json`, the repo's (`cue/check-goodreads.cue`). */
+export const GOODREADS_CUE = `${import.meta.dir}/../../../cue/check-goodreads.cue`
 
-/** The CUE schema for `goodreads.json`. */
-export const GOODREADS_CUE = join(
-  import.meta.dir,
-  "../../../cue/check-goodreads.cue",
-);
+/** Where a run's output goes. */
+export class Outputs extends Context.Service<Outputs, {
+  /**
+   * Writes `goodreads` with the copied writer to a staged file beside the
+   * output, runs `cue vet` on it, and only then renames it over the output.
+   * Any failure, a CUE failure (`cue-failure`) included, or an interruption,
+   * leaves the output as it was; the staged file is always deleted.
+   */
+  write(goodreads: Goodreads): Effect.Effect<void, ScrapeError>
+}>()("scrape/Outputs") {
+  /**
+   * `goodreads.json` at `path`, checked against `cueSchema` (by default the
+   * repo's); files through `FileSystem`, `cue` through `ChildProcessSpawner`.
+   */
+  static readonly layer = ({ path, cueSchema = GOODREADS_CUE }: { path: string; cueSchema?: string }) =>
+    Layer.effect(
+      Outputs,
+      Effect.gen(function*() {
+        const fs = yield* FileSystem.FileSystem
+        const paths = yield* Path.Path
+        const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
+        const failed = (mode: string, detail: string) => new ScrapeError({ step: "outputs", mode, detail })
 
-/** Where a run keeps its local files, under the gitignored data directory. */
-export function runFiles(dataDir: string) {
-  return {
-    /**
-     * The raw list, review and book pages, as fetched (X3): a restart reads
-     * them back. Deleted at the end of the run, unless `--save-pages`.
-     */
-    pages: join(dataDir, "pages"),
-    /**
-     * `goodreads.json`, before CUE passes and it is published (renamed to
-     * `goodreads.json`, beside it): its own name, so the two never collide.
-     */
-    staged: join(dataDir, "goodreads.staged.json"),
-  };
-}
+        /** `cue vet <schema> <file>`: fails as `cue-failure` unless it exits 0. */
+        const vet = (file: string) =>
+          Effect.gen(function*() {
+            const handle = yield* spawner.spawn(
+              ChildProcess.make("cue", ["vet", cueSchema, file], { stdout: "ignore" })
+            ).pipe(Effect.mapError((e) => failed("cue-failure", `could not run cue: ${e.message}`)))
+            return yield* Effect.all(
+              [handle.exitCode, handle.stderr.pipe(Stream.decodeText(), Stream.mkString)],
+              { concurrency: "unbounded" }
+            ).pipe(Effect.mapError((e) => failed("cue-failure", `cue: ${e.message}`)))
+          }).pipe(
+            Effect.scoped,
+            Effect.flatMap(([code, stderr]) =>
+              code === 0 ? Effect.void : Effect.fail(failed("cue-failure", cueFailureDetail(stderr)))
+            )
+          )
 
-/**
- * Readies the data directory for a pass. The first pass of a run starts
- * empty; a restart (`keepPages`) keeps the pages saved so far, to read them
- * again.
- */
-export async function resetRunFiles(
-  dataDir: string,
-  { keepPages = false } = {},
-): Promise<void> {
-  const files = runFiles(dataDir);
-  if (!keepPages) await rm(files.pages, { recursive: true, force: true });
-  await rm(files.staged, { force: true });
-  await mkdir(files.pages, { recursive: true });
-}
+        const write = Effect.fn("Outputs.write")(function*(goodreads: Goodreads) {
+          const text = yield* domain("outputs", () => serialize(goodreads))
+          const dir = paths.dirname(path)
+          yield* fs.makeDirectory(dir, { recursive: true })
+          // beside the output, so the rename stays on one file system;
+          // named .json so CUE reads it as JSON; deleted with its scope
+          const staged = yield* fs.makeTempFileScoped({ directory: dir, prefix: ".goodreads-", suffix: ".json" })
+          yield* fs.writeFileString(staged, text)
+          yield* vet(staged)
+          yield* increment(outputs, { outcome: "validated" })
+          yield* fs.rename(staged, path)
+          yield* increment(outputs, { outcome: "written" })
+        }, (effect) =>
+          effect.pipe(
+            Effect.scoped,
+            Effect.catchTag("PlatformError", (e) => Effect.fail(failed("error", e.message)))
+          ))
 
-/**
- * At the end of a run: deletes the raw pages and the staged file, never
- * `goodreads.json` or the logs; with `savePages` (`--save-pages`), the raw
- * pages stay.
- */
-export async function removeRunFiles(
-  dataDir: string,
-  { savePages = false } = {},
-): Promise<void> {
-  const files = runFiles(dataDir);
-  if (!savePages) await rm(files.pages, { recursive: true, force: true });
-  await rm(files.staged, { force: true });
-}
-
-/** Deterministic (S8): 2-space JSON, as the published files have always been. */
-function serialize(value: Goodreads): string {
-  return JSON.stringify(value, null, 2);
-}
-
-/**
- * Writes `goodreads.json` to the data directory, runs CUE on it (X5), and
- * only then moves it into place (X2); the staged copy is then deleted. A CUE
- * failure throws a `cue-failure` and publishes nothing.
- */
-export async function writeOutputs(options: {
-  goodreads: Goodreads;
-  dataDir: string;
-  publishPath: string;
-  cueSchema?: string;
-  /** Once aborted (the pass deadline), nothing is published. */
-  signal?: AbortSignal;
-}): Promise<void> {
-  const { goodreads, dataDir, publishPath } = options;
-  const { cueSchema = GOODREADS_CUE } = options;
-  const { staged } = runFiles(dataDir);
-  await Bun.write(staged, serialize(goodreads));
-
-  await vet(cueSchema, [staged]);
-  options.signal?.throwIfAborted();
-
-  await mkdir(dirname(publishPath), { recursive: true });
-  await publish(staged, publishPath);
-  await rm(staged, { force: true });
-}
-
-/** Copies `staged` to `path` through a temporary file and a rename. */
-async function publish(staged: string, path: string): Promise<void> {
-  const temp = `${path}.tmp`;
-  await Bun.write(temp, await Bun.file(staged).text());
-  await rename(temp, path);
-}
-
-/** Runs `cue vet` on each file against the schema. */
-async function vet(schema: string, files: readonly string[]): Promise<void> {
-  let proc;
-  try {
-    proc = Bun.spawn(["cue", "vet", schema, ...files], {
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-  } catch (error) {
-    throw new ScrapeFailure({
-      step: "outputs",
-      mode: "cue-failure",
-      detail: `could not run cue: ${error instanceof Error ? error.message : String(error)}`,
-    });
-  }
-  const [code, stderr] = await Promise.all([
-    proc.exited,
-    new Response(proc.stderr).text(),
-  ]);
-  if (code !== 0) {
-    const lines = stderr.trim().split("\n");
-    throw new ScrapeFailure({
-      step: "outputs",
-      mode: "cue-failure",
-      detail:
-        lines.slice(0, 10).join("\n") +
-        (lines.length > 10 ? `\n… ${lines.length - 10} more lines` : ""),
-    });
-  }
+        return Outputs.of({ write })
+      })
+    )
 }

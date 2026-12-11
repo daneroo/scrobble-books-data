@@ -1,31 +1,33 @@
 {
+  // The one tsconfig of the workspace: TypeScript 7 (`effect-tsgo tsc`), with
+  // the Effect language service.
   "compilerOptions": {
-    // Environment setup & latest features
     "lib": ["ESNext"],
     "target": "ESNext",
     "module": "Preserve",
-    "moduleDetection": "force",
-    "allowJs": true,
-    "types": ["bun"],
-
-    // Bundler mode
     "moduleResolution": "bundler",
+    "moduleDetection": "force",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
+    "types": ["bun"],
 
-    // Best practices
     "strict": true,
-    "skipLibCheck": true,
-    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
 
-    // Some stricter flags (disabled by default)
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        // Effect diagnostics come from oxlint only (the Oxlint setup guide).
+        "diagnostics": false
+      }
+    ]
   },
-  // (node_modules must be restated: "exclude" replaces the default list.)
-  "exclude": ["node_modules", "data", "apps/scrape-fx"]
+  "include": ["apps/*/src"]
 }

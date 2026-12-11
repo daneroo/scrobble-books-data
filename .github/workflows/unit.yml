@@ -14,8 +14,9 @@ jobs:
         with:
           version: v0.17.1
 
-      - name:
-          Install dependencies and Chromium (the session test runs a browser)
+      # bun install (the one workspace, one lockfile), then the pinned
+      # Playwright's Chromium with its system libraries
+      - name: Install dependencies and Chromium
         run: bun run setup --frozen-lockfile
 
       - name: Report versions and browsers

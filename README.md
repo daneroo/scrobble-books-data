@@ -8,7 +8,7 @@ This repo archives the latest version of my reading data, scraped from Goodreads
 and committed to `main`.
 
 Goodreads retired the RSS feed (404 since 2026-10-28) and shows GitHub's servers
-a captcha, so the new scraper (`apps/scrape`) runs outside GitHub.
+a captcha, so the scraper (`apps/scrape`) runs outside GitHub.
 
 **Publishing:** a passing `bun run publish` uploads `goodreads.json` to one
 public S3 object, <https://im-scrobble-books.s3.amazonaws.com/goodreads.json>.
@@ -33,51 +33,48 @@ Browse the data in the browser (flatgithub.com is gone):
 
 ## Layout
 
-A bun workspace.
-
-- `apps/scrape` — the logged-in scraper
+- `apps/scrape` — the logged-in scraper, in Effect, the one app of the bun
+  workspace (the toolchain and `ci` are the root's)
 - `cue/` — the CUE schema for `goodreads.json` (`check-goodreads.cue`), with an
   example file
 - `.github/workflows/` — `mirror-scrape-s3.yml` (commits the S3 object to `main`
   if it changed; fails when it is over 48 hours old, or fails its CUE check),
   `unit.yml` (CI: `bun run ci`)
 - `Justfile` — the Docker recipes (`just` lists them)
-- `infra/` — `scrape/` (the Docker compose file), `s3/` (the S3 bucket's
-  scripts)
+- `infra/` — `scrape/` (the Docker deployment: compose file, data), `s3/` (the
+  S3 bucket's scripts)
 - `thoughts/BACKLOG.md` — idea inbox
 - `docs/` — lasting reference (agent docs)
 - `docs/goodreads-schema.html` — the `goodreads.json` schema, field by field
 
 ## Usage
 
-Use bun for local, just for Docker. The scrapers never sign in: when runs fail
-as signed-out, run that app's login again.
+Use bun for local, just for Docker. The scraper never signs in: when runs fail
+as signed-out, run the login again.
 
 ```bash
 bun run setup     # bun install, then the pinned Chromium
 
-bun run login     # local: sign in by hand
+bun run login     # outside any container: sign in by hand, saved to secrets/session/auth.json (read locally and in Docker)
 bun run publish   # local: scrape to data/scrape/, then upload goodreads.json to S3
 
-(cd apps/scrape-fx && bun run login)  # scrape-fx, outside any container: secrets/scrape-fx/auth.json, read locally and in Docker (mounted read-only)
-
-just              # Docker: list the recipes (docker-start, docker-login, ...)
+just              # Docker: list the recipes (docker-start, docker-logs, ...)
 ```
 
 ## Development
 
 ```bash
 bun install
-bun run ci       # the gate: format check, ESLint, markdownlint, tsc, bun test, CUE
-bun run fmt      # fix formatting when ci fails
+bun run ci       # the gate: dprint check, oxlint, markdownlint, tsc, bun test, CUE
+bun run fmt      # fix formatting (and the lint fixes it can) when ci fails
 bun run outdated # dependency updates (bun run outdated:fix to apply)
 bun run git:log  # scrape commits per day
 
 bun run scrape --help  # the scraper: the single entry point
 ```
 
-Prettier and the linters skip the vendored agent skills and the published data
-files.
+dprint and the linters skip the vendored agent skills, the lockfiles, the saved
+Goodreads pages (`apps/scrape/fixtures/`) and the published data files.
 
 ## Testing GitHub Actions locally
 

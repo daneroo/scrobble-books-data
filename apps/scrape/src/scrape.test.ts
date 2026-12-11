@@ -1,508 +1,178 @@
-/**
- * The entry point, `bun run scrape`: a whole run, its restarts, what it
- * leaves on disk, its log, and the `--publish` upload. None of these
- * reach Goodreads or S3: pages come from the fake Goodreads, the session is
- * a stub, the upload is recorded, time is a virtual clock.
- */
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtemp, readdir, rm, utimes } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
-import { VirtualClock } from "./flow/virtual-clock.ts";
-import type { Goodreads } from "./goodreads.ts";
-import type { SessionResult } from "./login/login.ts";
-import { main } from "./scrape.ts";
+import { BunServices } from "@effect/platform-bun"
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test"
+import { Effect, Layer, Logger } from "effect"
+import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { Goodreads } from "./domain/goodreads.ts"
+import { Outputs } from "./outputs.ts"
+import { scrape } from "./scrape.ts"
 import {
+  type FakeGoodreads,
   fakeGoodreads,
   FIXTURE_USER,
-  savedRows,
-  SAVED_REVIEWS,
-  type FakeGoodreads,
-} from "./testing/fake-goodreads.ts";
+  realList,
+  reviewPage,
+  SAVED_REVIEWS
+} from "./testing/fake-goodreads.ts"
+import { requestsOver } from "./testing/requests.ts"
 
-const ENTRY = join(import.meta.dir, "scrape.ts");
-/** _Debt_'s book id: its book page is the one challenged below. */
-const DEBT_BOOK = "6617037";
-const NOW = new Date("2026-11-14T12:00:00Z");
-
-let tmp: string;
+let dir: string
 beforeEach(async () => {
-  tmp = await mkdtemp(join(tmpdir(), "scrape-main-test-"));
-});
+  dir = await mkdtemp(join(tmpdir(), "scrape-test-"))
+})
 afterEach(async () => {
-  await rm(tmp, { recursive: true, force: true });
-});
+  await rm(dir, { recursive: true, force: true })
+})
 
-/** The saved list page's 100 books: one list page, real shelves. */
-const oneListPage = () => fakeGoodreads([...savedRows]);
+/** Where the new app writes `goodreads.json` in a test. */
+const output = () => join(dir, "out", "goodreads.json")
 
 /**
- * Runs `bun run scrape args` in-process on `root`, against `fake`, with a
- * stub session; `sessions` counts the passes that read it.
+ * One run on `fake`, writing `path` (checked against `cueSchema`, by
+ * default the repo's); its result, and the messages it logged as warnings.
  */
-async function scrape(
-  root: string,
-  fake: FakeGoodreads | undefined,
-  args: string[],
-  options: {
-    user?: string;
-    session?: () => Promise<SessionResult>;
-    upload?: (path: string) => Promise<string>;
-  } = {},
-) {
-  const clock = new VirtualClock();
-  const lines: string[] = [];
-  let sessions = 0;
-  const session =
-    options.session ??
-    (async (): Promise<SessionResult> => ({
-      ok: true,
-      cookie: "session=abc123",
-      userAgent: "Mozilla/5.0 Chrome",
-    }));
-  const code = await clock.settle(
-    main(args, {
-      root,
-      env: { GOODREADS_USER: options.user ?? FIXTURE_USER },
-      session: () => {
-        sessions++;
-        return session();
-      },
-      fetch: fake?.fetch,
-      clock,
-      random: () => 0.5,
-      now: () => NOW,
-      print: (line) => lines.push(line),
-      upload: options.upload,
-    }),
-  );
-  const logs = join(root, "data", "scrape", "logs");
-  const logName = `scrape-until-${NOW.toISOString()
-    .replace(/\.\d+Z$/, "Z")
-    .replaceAll(":", "-")}.log`;
-  return {
-    code,
-    lines,
-    text: lines.join("\n"),
-    sessions,
-    elapsedMs: clock.now(),
-    log: async () => await Bun.file(join(logs, logName)).text(),
-    logName,
-  };
+async function run(fake: FakeGoodreads, { path = output(), cueSchema }: { path?: string; cueSchema?: string } = {}) {
+  const warnings: Array<string> = []
+  const collector = Logger.make(({ logLevel, message }) => {
+    if (logLevel === "Warn") warnings.push([message].flat().join(" "))
+  })
+  const layer = Layer.mergeAll(
+    requestsOver(fake.fetch),
+    Outputs.layer({ path, ...(cueSchema === undefined ? {} : { cueSchema }) }).pipe(
+      Layer.provide(BunServices.layer)
+    ),
+    Logger.layer([collector])
+  )
+  const result = await scrape(FIXTURE_USER).pipe(Effect.provide(layer), Effect.result, Effect.runPromise)
+  return { result, warnings }
 }
 
-const published = async (root: string) =>
-  (await Bun.file(
-    join(root, "data", "scrape", "goodreads.json"),
-  ).json()) as Goodreads;
+/**
+ * The first 50 rows of the full list: one list page, enough for the tests
+ * that need only some run, passing or failing, to take milliseconds.
+ */
+const smallList = () => realList().slice(0, 50)
 
-describe("bun run scrape", () => {
-  test("--help prints generated help: every option, and what --rate means", async () => {
-    const proc = Bun.spawn(["bun", ENTRY, "--help"], {
-      stdout: "pipe",
-      stderr: "pipe",
-      env: { PATH: process.env.PATH ?? "" },
-    });
-    const [code, stdout] = await Promise.all([
-      proc.exited,
-      new Response(proc.stdout).text(),
-    ]);
-    expect(code).toBe(0);
-    expect(stdout).toStartWith("bun run scrape [options]");
-    for (const option of [
-      "--publish",
-      "--save-pages",
-      "-c, --concurrency",
-      "--rate",
-      "-h, --help",
-      "[boolean]",
-    ])
-      expect(stdout).toContain(option);
-    expect(stdout).not.toContain("--cached");
-    expect(stdout.replace(/\s+/g, " ")).toContain(
-      "The maximum number of requests started per second",
-    );
-    // no run: no log
-    expect(stdout).not.toContain("scrape: -c");
-  });
+/**
+ * The old app's goodreads.json on the full list of the fake Goodreads,
+ * frozen (#101): generated twice by its own code, byte-identical (cmp), with
+ * `src/testing/old-app.ts` as of commit 840df4386 (deleted since).
+ */
+const FROZEN = join(import.meta.dir, "../fixtures/frozen-goodreads-1450.json")
 
-  test.each([
-    [["--rate", "fast"], "--rate"],
-    [["-c", "0"], "--concurrency"],
-    [["--rate"], "rate"],
-    [["--bogus"], "bogus"],
-    [["--cached"], "cached"],
-    [["extra"], "extra"],
-  ])("%p is bad-config, exit 1, before any session", async (args, named) => {
-    const { code, text, sessions } = await scrape(tmp, undefined, args);
-    expect(code).toBe(1);
-    expect(text).toContain("FAIL: setup bad-config");
-    expect(text).toContain(named);
-    expect(text).toContain("see --help");
-    expect(sessions).toBe(0);
-  });
+/**
+ * The full list's run: about 1.7 s locally, up to twice that on GitHub's
+ * runner; too close to bun's default 5 s.
+ */
+const FULL_RUN_TIMEOUT = 30_000
 
-  test("every run starts with the settings in effect, defaults included", async () => {
-    const plain = await scrape(tmp, undefined, [], { user: "" });
-    expect(plain.text).toContain(
-      "scrape: -c 3 --rate 6, --publish no, --save-pages no",
-    );
-    const set = await scrape(
-      tmp,
-      undefined,
-      ["-c", "1", "--rate", "none", "--save-pages"],
-      { user: "" },
-    );
-    expect(set.text).toContain(
-      "scrape: -c 1 --rate none, --publish no, --save-pages yes",
-    );
-  });
+/** A `goodreads.json` from an earlier run, in place before this one. */
+const EARLIER = "[\"an earlier run's goodreads.json\"]\n"
 
-  test("missing credentials fail before any session", async () => {
-    const { code, text, sessions } = await scrape(tmp, undefined, [], {
-      user: "",
-    });
-    expect(code).toBe(1);
-    expect(text).toContain("FAIL: setup missing-credentials");
-    expect(sessions).toBe(0);
-  });
-});
+async function writeEarlier() {
+  await mkdir(dirname(output()), { recursive: true })
+  await Bun.write(output(), EARLIER)
+}
 
-describe("stdout", () => {
-  test("shows each batch's progress at most every 10 s, stage first, padded; the log has every request", async () => {
-    // 1 request/s: the 100 review pages take 100 s
-    const run = await scrape(tmp, oneListPage(), ["-c", "1", "--rate", "1"]);
-    expect(run.code).toBe(0);
-    const review = run.lines.filter((line) => /^\S+Z review /.test(line));
-    // the count padded for 1457/1457, the rate for 99.9/s
-    expect(review[0]).toBe("2026-11-14T12:00:00Z review    11/100   1.0/s");
-    expect(review.map((line) => line.split(/\s+/)[2])).toEqual([
-      "11/100",
-      "21/100",
-      "31/100",
-      "41/100",
-      "51/100",
-      "61/100",
-      "71/100",
-      "81/100",
-      "91/100",
-    ]);
-    expect(run.lines.filter((line) => /^\S+Z book /.test(line))).toHaveLength(
-      9,
-    );
-    // no per-request line on stdout, but every one in the log
-    expect(run.text).not.toContain("review pages: 1/100");
-    const log = await run.log();
-    expect(log).toContain("review pages: 1/100");
-    expect(log).toContain("review pages: 100/100");
-    for (const line of run.lines.slice(0, -1)) expect(log).toContain(line);
-    // the batch's end still shows
-    expect(run.text).toContain("review pages: 100 requests in");
-  });
-});
+/** The run failed, `goodreads.json` is the earlier one, and nothing else was left beside it. */
+async function expectLeftAsItWas(result: Awaited<ReturnType<typeof run>>["result"]) {
+  if (result._tag !== "Failure") throw new Error("expected the run to fail")
+  expect(await Bun.file(output()).text()).toBe(EARLIER)
+  expect(await readdir(dirname(output()))).toEqual(["goodreads.json"])
+  if (result.failure._tag !== "ScrapeError") throw new Error(`expected a ScrapeError: ${result.failure._tag}`)
+  return result.failure
+}
 
-describe("restarts", () => {
-  test("a pass that fails on a 202 restarts after 60 s, from the pages saved so far", async () => {
-    let pass = 0;
-    const fake = fakeGoodreads([...savedRows], {
-      book: (row) =>
-        pass === 1 && row.bookId === DEBT_BOOK
-          ? new Response("", { status: 202 })
-          : undefined,
-    });
-    const run = await scrape(tmp, fake, ["-c", "1", "--rate", "none"], {
-      session: async () => {
-        pass++;
-        return { ok: true, cookie: "session=abc123", userAgent: "UA" };
-      },
-    });
+/** One plain run on the fake Goodreads, shared by the tests that only look at it. */
+describe("a passing run on the fake Goodreads", () => {
+  let shared: string
+  let passing: Awaited<ReturnType<typeof run>>
+  const written = () => join(shared, "out", "goodreads.json")
+  beforeAll(async () => {
+    shared = await mkdtemp(join(tmpdir(), "scrape-test-"))
+    passing = await run(fakeGoodreads(realList()), { path: written() })
+  }, FULL_RUN_TIMEOUT)
+  afterAll(async () => {
+    await rm(shared, { recursive: true, force: true })
+  })
 
-    expect(run.code).toBe(0);
-    expect(run.sessions).toBe(2);
-    expect(run.text).toContain(
-      "pass 1 failed: book-pages waf-challenge: /book/show/6617037",
-    );
-    expect(run.text).toContain("restart 1/100 in 60s");
-    expect(run.text).toContain("pass 2: start");
-    expect(run.text).toContain("restart: reading the pages saved in");
-    expect(run.elapsedMs).toBeGreaterThanOrEqual(60_000);
-    // every page once, but the challenged one: pass 2 read the rest back
-    expect(fake.requests).toEqual([1]);
-    expect(fake.reviewRequests).toHaveLength(100);
-    expect(fake.bookRequests).toHaveLength(101);
-    expect(fake.bookRequests.filter((id) => id === DEBT_BOOK)).toHaveLength(2);
-    expect(await published(tmp)).toHaveLength(100);
-    expect(run.text).toContain("run end: passed after 2 passes");
-  });
+  test(
+    "on the fake Goodreads, goodreads.json is byte-identical (cmp) to the old app's, frozen, on the same fake pages",
+    async () => {
+      const { result } = passing
+      if (result._tag !== "Success") throw new Error(String(result.failure))
+      expect(result.success).toMatchObject({ books: 1450, pages: 15, reviewPages: 1450, bookPages: 1450 })
+      // only goodreads.json: the staged copy CUE checked is gone
+      expect(await readdir(dirname(written()))).toEqual(["goodreads.json"])
+      expect(Goodreads.parse(await Bun.file(written()).json())).toHaveLength(1450)
 
-  test("a pass that fails on too many retries (a 503, 6 attempts) restarts", async () => {
-    let pass = 0;
-    const fake = fakeGoodreads([...savedRows], {
-      review: (row) =>
-        pass === 1 && row.id === SAVED_REVIEWS.debt
-          ? new Response("", { status: 503 })
-          : undefined,
-    });
-    const run = await scrape(tmp, fake, ["-c", "1", "--rate", "none"], {
-      session: async () => {
-        pass++;
-        return { ok: true, cookie: "session=abc123", userAgent: "UA" };
-      },
-    });
-    expect(run.code).toBe(0);
-    expect(run.text).toContain("pass 1 failed: review-pages server-error");
-    expect(run.text).toContain("restart 1/100 in 60s");
-    expect(fake.requests).toEqual([1]);
-    // 6 attempts in pass 1, then once more in pass 2
-    expect(
-      fake.reviewRequests.filter((id) => id === SAVED_REVIEWS.debt),
-    ).toHaveLength(7);
-  });
-
-  test("a failure that is not temporary (layout-change) fails at once", async () => {
-    const fake = fakeGoodreads([...savedRows], {
-      override: () => new Response("<html></html>", { status: 200 }),
-    });
-    const run = await scrape(tmp, fake, []);
-    expect(run.code).toBe(1);
-    expect(run.sessions).toBe(1);
-    expect(run.elapsedMs).toBeLessThan(60_000);
-    expect(run.text).toContain("FAIL: list-pages layout-change");
-    expect(run.text).toContain("pass 1 failed, not restarted");
-    expect(
-      await Bun.file(join(tmp, "data", "scrape", "goodreads.json")).exists(),
-    ).toBe(false);
-  });
-
-  test("signed out fails at once", async () => {
-    const run = await scrape(tmp, oneListPage(), [], {
-      session: async () => ({
-        ok: false,
-        failure: { step: "login", mode: "signed-out", detail: "run login" },
-      }),
-    });
-    expect(run.code).toBe(1);
-    expect(run.sessions).toBe(1);
-    expect(run.text).toContain("FAIL: login signed-out");
-  });
-
-  test("at most 100 restarts, then the run fails with the last failure", async () => {
-    const fake = fakeGoodreads([...savedRows], {
-      override: () => new Response("", { status: 202 }),
-    });
-    const run = await scrape(tmp, fake, []);
-    expect(run.code).toBe(1);
-    expect(run.sessions).toBe(101);
-    expect(fake.requests).toHaveLength(101);
-    expect(run.elapsedMs).toBe(100 * 60_000);
-    expect(run.text).toContain("restart 100/100 in 60s");
-    expect(run.text).toContain("pass 101 failed; no restart left (100)");
-    expect(run.text).toContain("FAIL: list-pages waf-challenge");
-  }, 30_000);
-});
-
-describe("on disk", () => {
-  test("a run writes only to data/scrape/; after it, only goodreads.json and logs/: the pages and staged file are deleted", async () => {
-    const run = await scrape(tmp, oneListPage(), []);
-    expect(run.code).toBe(0);
-    expect(await readdir(tmp)).toEqual(["data"]);
-    expect(await readdir(join(tmp, "data"))).toEqual(["scrape"]);
-    expect((await readdir(join(tmp, "data", "scrape"))).sort()).toEqual([
-      "goodreads.json",
-      "logs",
-    ]);
-    expect(await readdir(join(tmp, "data", "scrape", "logs"))).toEqual([
-      run.logName,
-    ]);
-  });
-
-  test("after a failed run too, and it leaves the previous goodreads.json as it was", async () => {
-    expect((await scrape(tmp, oneListPage(), [])).code).toBe(0);
-    const before = await Bun.file(
-      join(tmp, "data", "scrape", "goodreads.json"),
-    ).text();
-    const fake = fakeGoodreads([...savedRows], {
-      override: () => new Response("gone", { status: 404 }),
-    });
-    expect((await scrape(tmp, fake, [])).code).toBe(1);
-    expect((await readdir(join(tmp, "data", "scrape"))).sort()).toEqual([
-      "goodreads.json",
-      "logs",
-    ]);
-    expect(
-      await Bun.file(join(tmp, "data", "scrape", "goodreads.json")).text(),
-    ).toBe(before);
-  });
-
-  test("--save-pages keeps the raw pages, and only them", async () => {
-    const run = await scrape(tmp, oneListPage(), ["--save-pages"]);
-    expect(run.code).toBe(0);
-    expect((await readdir(join(tmp, "data", "scrape"))).sort()).toEqual([
-      "goodreads.json",
-      "logs",
-      "pages",
-    ]);
-    // 1 list page, 100 review pages, 100 book pages
-    expect(await readdir(join(tmp, "data", "scrape", "pages"))).toHaveLength(
-      201,
-    );
-  });
-
-  test("the log has every line printed, and only the last 100 logs are kept", async () => {
-    const logs = join(tmp, "data", "scrape", "logs");
-    // 105 older logs, the oldest first
-    const name = (i: number) => `old-${String(i).padStart(3, "0")}.log`;
-    for (let i = 0; i < 105; i++) {
-      const path = join(logs, name(i));
-      await Bun.write(path, "old\n");
-      const at = new Date(Date.UTC(2026, 0, 1, i));
-      await utimes(path, at, at);
+      const cmp = Bun.spawnSync(["cmp", FROZEN, written()])
+      expect(cmp.stdout.toString()).toBe("")
+      expect(cmp.exitCode).toBe(0)
     }
-    const run = await scrape(tmp, oneListPage(), []);
-    expect(run.code).toBe(0);
-    const kept = (await readdir(logs)).sort();
-    expect(kept).toHaveLength(100);
-    expect(kept).toContain(run.logName);
-    // the 99 newest old ones stay
-    expect(kept.filter((file) => file.startsWith("old-"))).toEqual(
-      Array.from({ length: 99 }, (_, i) => name(i + 6)),
-    );
-    const log = await run.log();
-    for (const line of run.lines.slice(0, -1)) expect(log).toContain(line);
-    expect(log).toContain("PASS: 100 books");
-  });
+  )
 
-  test("a live log left by a run that did not end is archived as interrupted", async () => {
-    const logs = join(tmp, "data", "scrape", "logs");
-    const live = join(logs, "scrape.log");
-    await Bun.write(live, "pass 1: start\nreview pages: 12/100\n");
-    const at = new Date("2026-11-14T10:30:00Z");
-    await utimes(live, at, at);
-
-    const run = await scrape(tmp, oneListPage(), []);
-    expect(run.code).toBe(0);
-    const archived = join(
-      logs,
-      "scrape-until-2026-11-14T10-30-00Z-interrupted.log",
-    );
-    expect(await Bun.file(archived).text()).toBe(
-      "pass 1: start\nreview pages: 12/100\n",
-    );
-    expect((await readdir(logs)).sort()).toEqual([
-      "scrape-until-2026-11-14T10-30-00Z-interrupted.log",
-      run.logName,
-    ]);
-    expect(run.text).toContain(
-      `log: archived a run that did not end: ${archived}`,
-    );
-  });
-
-  test("the log never shows the user or the cookie", async () => {
-    const run = await scrape(tmp, oneListPage(), []);
-    const log = await run.log();
-    expect(log).not.toContain(FIXTURE_USER);
-    expect(log).not.toContain("abc123");
-  });
-});
-
-describe("--publish", () => {
-  /** An upload that records the file it was given, as it was then. */
-  function recordingUpload(fail?: string) {
-    const uploads: { path: string; books: number }[] = [];
-    const upload = async (path: string) => {
-      const books = ((await Bun.file(path).json()) as Goodreads).length;
-      uploads.push({ path, books });
-      if (fail !== undefined) throw new Error(fail);
-      return "s3://bucket/goodreads.json";
-    };
-    return { uploads, upload };
-  }
-
-  test("uploads goodreads.json after a passing run", async () => {
-    const { uploads, upload } = recordingUpload();
-    const run = await scrape(tmp, oneListPage(), ["--publish"], { upload });
-    expect(run.code).toBe(0);
-    expect(uploads).toEqual([
-      { path: join(tmp, "data", "scrape", "goodreads.json"), books: 100 },
-    ]);
-    expect(run.text).toContain(
-      "run end: passed after 1 pass; publish: uploaded to s3://bucket/goodreads.json",
-    );
-  });
-
-  test("uploads after every passing run, changed or not", async () => {
-    const { uploads, upload } = recordingUpload();
-    for (const run of [1, 2])
-      expect(
-        (await scrape(tmp, oneListPage(), ["--publish"], { upload })).code,
-        `run ${run}`,
-      ).toBe(0);
-    expect(uploads).toHaveLength(2);
-  });
-
-  test("a run that restarts, then passes, uploads once, at the end", async () => {
-    const { uploads, upload } = recordingUpload();
-    let pass = 0;
-    const fake = fakeGoodreads([...savedRows], {
-      book: (row) =>
-        pass === 1 && row.bookId === DEBT_BOOK
-          ? new Response("", { status: 202 })
-          : undefined,
-    });
-    const run = await scrape(tmp, fake, ["--publish"], {
-      upload,
-      session: async () => {
-        pass++;
-        return { ok: true, cookie: "session=abc123", userAgent: "UA" };
-      },
-    });
-    expect(run.code).toBe(0);
-    expect(run.sessions).toBe(2);
-    expect(uploads).toEqual([
-      { path: join(tmp, "data", "scrape", "goodreads.json"), books: 100 },
-    ]);
-    expect(run.text).toContain("run end: passed after 2 passes; publish:");
-  });
-
-  test("a failed run uploads nothing", async () => {
-    const { uploads, upload } = recordingUpload();
-    const fake = fakeGoodreads([...savedRows], {
-      override: () => new Response("gone", { status: 404 }),
-    });
-    const run = await scrape(tmp, fake, ["--publish"], { upload });
-    expect(run.code).toBe(1);
-    expect(uploads).toEqual([]);
-  });
-
-  test("a failed upload fails the run", async () => {
-    const { upload } = recordingUpload("Access Denied");
-    const run = await scrape(tmp, oneListPage(), ["--publish"], { upload });
-    expect(run.code).toBe(1);
-    expect(run.text).toContain(
-      "run end: passed after 1 pass; publish: upload failed: Access Denied",
-    );
-  });
-
-  test("without --publish, nothing is uploaded", async () => {
-    const { uploads, upload } = recordingUpload();
-    expect((await scrape(tmp, oneListPage(), [], { upload })).code).toBe(0);
-    expect(uploads).toEqual([]);
-  });
-
-  test("with no S3 key, --publish fails at setup, before any session", async () => {
-    const fake = oneListPage();
-    const run = await scrape(tmp, fake, ["--publish"]);
-    expect(run.code).toBe(1);
-    expect(run.text).toContain("FAIL: setup missing-credentials");
-    for (const name of [
-      "S3_ACCESS_KEY_ID",
-      "S3_SECRET_ACCESS_KEY",
-      "S3_BUCKET",
-      "S3_REGION",
+  test("a work on the list twice: a warning on a passing run, the count logged, the works returned", () => {
+    const { result, warnings } = passing
+    if (result._tag !== "Success") throw new Error(String(result.failure))
+    expect(warnings).toEqual(["WARN: 2 works have more than one entry"])
+    // in list order: Essentialism, then Shards of Honour and Shards of Honor,
+    // both real rows of the saved page
+    expect(result.success.warnings.repeatedWorks).toEqual([
+      { workId: "25369241", ids: [SAVED_REVIEWS.essentialism, SAVED_REVIEWS.otherEssentialism] },
+      { workId: "9673658", ids: ["8793576225", "8760104438"] }
     ])
-      expect(run.text).toContain(name);
-    expect(run.sessions).toBe(0);
-    expect(fake.requests).toEqual([]);
-  });
-});
+    expect(result.success.warnings.shelvedDayMismatches).toEqual([])
+  })
+})
+
+test("CUE checks the file before it replaces the old one: a CUE failure leaves the old file as it was", async () => {
+  await writeEarlier()
+  const schema = join(dir, "strict.cue")
+  await Bun.write(schema, "[...{numPages: \"1\"}]\n")
+  const { result, warnings } = await run(fakeGoodreads(smallList()), { cueSchema: schema })
+  const failure = await expectLeftAsItWas(result)
+  expect(failure).toMatchObject({ _tag: "ScrapeError", step: "outputs", mode: "cue-failure" })
+  expect(failure.detail).toContain("numPages")
+  // warnings are for a passing run only
+  expect(warnings).toEqual([])
+})
+
+test("a failed run leaves goodreads.json as it was", async () => {
+  await writeEarlier()
+  const entry = smallList()[30]!
+  // a 404, failing at once: a 5xx would be retried, on the real clock
+  const fake = fakeGoodreads(smallList(), {
+    book: (row) => row.id === entry.id ? new Response("gone", { status: 404 }) : undefined
+  })
+  const { result, warnings } = await run(fake)
+  const failure = await expectLeftAsItWas(result)
+  expect(failure).toMatchObject({
+    step: "pages",
+    mode: "http-error",
+    url: expect.stringContaining(`/book/show/${entry.bookId}`)
+  })
+  expect(warnings).toEqual([])
+})
+
+test("a userAddedAt off its \"Shelved\" row's day: a warning on a passing run, the count logged, the book returned", async () => {
+  const entry = smallList()[42]!
+  const fake = fakeGoodreads(smallList(), {
+    review: (row) =>
+      row.id === entry.id
+        ? new Response(reviewPage(row).replace(/\n[^\n]*\n&ndash; Shelved\n/, "\nJanuary 2, 2026\n&ndash; Shelved\n"))
+        : undefined
+  })
+  const { result, warnings } = await run(fake)
+  if (result._tag !== "Success") throw new Error(String(result.failure))
+  expect(warnings).toContain("WARN: 1 book has a userAddedAt off its \"Shelved\" row's day")
+  const written = Goodreads.parse(await Bun.file(output()).json())
+  expect(result.success.warnings.shelvedDayMismatches).toEqual([
+    {
+      id: entry.id,
+      userAddedAt: written.find((item) => item.id === entry.id)!.userAddedAt,
+      shelvedDates: ["January 2, 2026"]
+    }
+  ])
+})

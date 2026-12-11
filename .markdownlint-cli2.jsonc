@@ -1,16 +1,16 @@
 {
   // Single source for markdownlint-cli2: rule config + behavior in one file.
   // Adapted from prosodio. The prettier-compatible preset disables rules that
-  // conflict with prettier (line length, list/indent style, etc.); prettier
-  // owns spacing and wrapping. markdownlint catches the structural problems
-  // prettier does not (e.g. duplicate headings, bare URLs, unlabeled fences).
+  // conflict with a formatter (line length, list/indent style, etc.); it fits
+  // dprint's output too, and dprint owns spacing and wrapping. markdownlint
+  // catches the structural problems dprint does not (e.g. duplicate headings,
+  // bare URLs, unlabeled fences).
   // gitignore: true makes globbing skip node_modules and data/.
   "gitignore": true,
   // Vendored agent skills — installed by `npx skills`, hash-pinned in
   // skills-lock.json; not ours to lint. .claude/skills/* are symlinks into
   // .agents/skills/, which globbing follows, so ignore both paths.
-  // apps/scrape-fx/ is an independent project with its own format check (dprint).
-  "ignores": [".agents/**", ".claude/skills/**", "apps/scrape-fx/**"],
+  "ignores": [".agents/**", ".claude/skills/**"],
   "config": {
     // The preset ships in the `markdownlint` package, so it is a direct root
     // devDependency: Bun's isolated install doesn't hoist transitive deps.

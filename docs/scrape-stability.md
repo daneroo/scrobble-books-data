@@ -8,10 +8,11 @@ Terms (rate limit, WAF challenge, attempts): see [GLOSSARY.md](../GLOSSARY.md).
 
 ## Method
 
-`bash apps/scrape/waf-experiment.sh -c C --rate R` (since merged into
-`bun run publish`): attempt 1 is a full publish (15 list, 1451 review, 1451 book
-pages, saved session); after a failure it waits 60 s and reruns with `--cached`
-(only missing pages are fetched). One log per experiment in `data/logs/`.
+`bash apps/scrape/waf-experiment.sh -c C --rate R` (the old app's, tag
+`old-scraper`; since merged into its `bun run publish`): attempt 1 is a full
+publish (15 list, 1451 review, 1451 book pages, saved session); after a failure
+it waits 60 s and reruns with `--cached` (only missing pages are fetched). One
+log per experiment in `data/logs/`.
 
 ## Results
 
@@ -21,18 +22,18 @@ Legend:
 - List, Review, Book: `rate · r1/r2/r3/r4/r5`, the rate per second (fetched
   pages only) and the pages that needed 1, 2, 3, 4, 5 retries
 
-| c   | rate | Time    | #WAF | List             | Review            | Book             |
-| --- | ---- | ------- | ---- | ---------------- | ----------------- | ---------------- |
-| 1   | 0.5  | 1:49:36 | 3    | 0.22 · 0/0/0/0/0 | 0.45 · 17/0/0/0/0 | 0.49 · 0/0/0/0/0 |
-| 2   | 1.5  | 0:37:27 | 1    | 0.44 · 0/0/0/0/0 | 1.39 · 24/1/0/0/0 | 1.4 · 0/0/0/0/0  |
-| 3   | 2.2  | 0:25:42 | 1    | 0.60 · 0/0/0/0/0 | 2.08 · 20/0/0/0/0 | 1.95 · 0/0/0/0/0 |
-| 3   | 2.2  | 0:26:41 | 2    | 0.61 · 0/0/0/0/0 | 2.07 · 22/0/0/0/0 | ~2.0 · 0/0/0/0/0 |
-| 3   | 2.2  | 0:23:37 | 0    | 0.61 · 0/0/0/0/0 | 2.12 · 17/0/0/0/0 | 2.08 · 1/0/0/0/0 |
-| 3   | 2.2  | 0:27:45 | 3    | 0.67 · 0/0/0/0/0 | 1.99 · 29/1/0/0/0 | ~2.0 · 0/0/0/0/0 |
-| 3   | 2.2  | 0:24:34 | 0    | 0.63 · 0/0/0/0/0 | 2.03 · 26/1/0/0/0 | 2.00 · 0/0/0/0/0 |
-| 4   | 3.0  | 0:19:30 | 1    | 0.79 · 0/0/0/0/0 | 2.86 · 17/0/0/0/0 | 2.6 · 1/0/0/0/0  |
-| 6   | 4.5  | 0:13:19 | 1    | 0.38 · 1/0/0/0/0 | 4.23 · 13/1/0/0/0 | 4.26 · 1/0/0/0/0 |
-| 10  | 7.5  | 0:07:10 | 0    | 1.42 · 0/0/0/0/0 | 6.93 · 25/0/0/0/0 | 7.27 · 0/0/0/0/0 |
+| c  | rate | Time    | #WAF | List             | Review            | Book             |
+| -- | ---- | ------- | ---- | ---------------- | ----------------- | ---------------- |
+| 1  | 0.5  | 1:49:36 | 3    | 0.22 · 0/0/0/0/0 | 0.45 · 17/0/0/0/0 | 0.49 · 0/0/0/0/0 |
+| 2  | 1.5  | 0:37:27 | 1    | 0.44 · 0/0/0/0/0 | 1.39 · 24/1/0/0/0 | 1.4 · 0/0/0/0/0  |
+| 3  | 2.2  | 0:25:42 | 1    | 0.60 · 0/0/0/0/0 | 2.08 · 20/0/0/0/0 | 1.95 · 0/0/0/0/0 |
+| 3  | 2.2  | 0:26:41 | 2    | 0.61 · 0/0/0/0/0 | 2.07 · 22/0/0/0/0 | ~2.0 · 0/0/0/0/0 |
+| 3  | 2.2  | 0:23:37 | 0    | 0.61 · 0/0/0/0/0 | 2.12 · 17/0/0/0/0 | 2.08 · 1/0/0/0/0 |
+| 3  | 2.2  | 0:27:45 | 3    | 0.67 · 0/0/0/0/0 | 1.99 · 29/1/0/0/0 | ~2.0 · 0/0/0/0/0 |
+| 3  | 2.2  | 0:24:34 | 0    | 0.63 · 0/0/0/0/0 | 2.03 · 26/1/0/0/0 | 2.00 · 0/0/0/0/0 |
+| 4  | 3.0  | 0:19:30 | 1    | 0.79 · 0/0/0/0/0 | 2.86 · 17/0/0/0/0 | 2.6 · 1/0/0/0/0  |
+| 6  | 4.5  | 0:13:19 | 1    | 0.38 · 1/0/0/0/0 | 4.23 · 13/1/0/0/0 | 4.26 · 1/0/0/0/0 |
+| 10 | 7.5  | 0:07:10 | 0    | 1.42 · 0/0/0/0/0 | 6.93 · 25/0/0/0/0 | 7.27 · 0/0/0/0/0 |
 
 Latency of fetched pages (ms), ~the same at every setting:
 

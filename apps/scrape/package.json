@@ -2,10 +2,22 @@
   "name": "scrape",
   "type": "module",
   "private": true,
+  "scripts": {
+    "reference": "bun src/reference.ts",
+    "scrape": "bun --env-file=../../secrets/GOODREADS.env --env-file=../../secrets/S3.env src/main.ts",
+    "cron": "bun src/cron.ts",
+    "login": "bun src/login.ts",
+    "monitor": "bun src/monitor/monitor.ts",
+    "setup": "sh -c 'bun install \"$@\" && bun run browser:install' setup",
+    "browser:install": "playwright install chromium --no-shell $(command -v apt-get >/dev/null && echo --with-deps)",
+    "browser:list": "playwright install --list",
+    "test": "bun test"
+  },
   "dependencies": {
+    "@effect/platform-bun": "4.2.0",
     "cheerio": "1.2.0",
-    "playwright": "catalog:",
-    "yargs": "18.2.0",
+    "effect": "4.2.0",
+    "playwright": "1.65.1",
     "zod": "4.6.7"
   }
 }
