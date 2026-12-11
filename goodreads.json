@@ -1,5 +1,54 @@
 [
   {
+    "id": "9166991238",
+    "title": "Bitter Gold Hearts (Garrett P.I., #2)",
+    "bookId": "1037242",
+    "bookURL": "https://www.goodreads.com/book/show/1037242.Bitter_Gold_Hearts",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388274715l/1037242._SY75_.jpg",
+    "isbn": "0451450728",
+    "userRating": 4,
+    "userAddedAt": "2026-12-08T08:00:00.000Z",
+    "userShelf": "read",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "1988",
+    "numPages": "288",
+    "workId": "286163",
+    "userUpdatedAt": "2026-12-11T04:52:43.191Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-12-10T08:00:00.000Z",
+    "userLastReadAt": "2026-12-10T08:00:00.000Z",
+    "userReview": "",
+    "bookDescription": "The Stormwarden's children have been kidnapped and Garrett, P.I. is on the case. But caught between the bewitching beauty of a half-elf and the fearsome power of a horde of ogres, Garrett has to think twice before sacrificing all for a fortune in gold-after all, even in this enchanted land, he's only human.",
+    "authorName": "Glen Cook",
+    "timeline": [
+      {
+        "dateText": "December 8, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 8, 2026",
+        "event": "21.0%"
+      },
+      {
+        "dateText": "December 9, 2026",
+        "event": "61.0%"
+      },
+      {
+        "dateText": "December 10, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 10, 2026",
+        "event": "Finished Reading"
+      }
+    ]
+  },
+  {
     "id": "3103683687",
     "title": "Dune Messiah (Dune, #2)",
     "bookId": "44492285",
@@ -61,47 +110,6 @@
       {
         "dateText": "December 10, 2026",
         "event": "5.0%"
-      }
-    ]
-  },
-  {
-    "id": "9166991238",
-    "title": "Bitter Gold Hearts (Garrett P.I., #2)",
-    "bookId": "1037242",
-    "bookURL": "https://www.goodreads.com/book/show/1037242.Bitter_Gold_Hearts",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1388274715l/1037242._SY75_.jpg",
-    "isbn": "0451450728",
-    "userRating": 0,
-    "userAddedAt": "2026-12-08T08:00:00.000Z",
-    "userShelf": "currently-reading",
-    "userTags": [],
-    "averageRating": "4.1",
-    "bookPublished": "1988",
-    "numPages": "288",
-    "workId": "286163",
-    "userUpdatedAt": "2026-12-09T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "The Stormwarden's children have been kidnapped and Garrett, P.I. is on the case. But caught between the bewitching beauty of a half-elf and the fearsome power of a horde of ogres, Garrett has to think twice before sacrificing all for a fortune in gold-after all, even in this enchanted land, he's only human.",
-    "authorName": "Glen Cook",
-    "timeline": [
-      {
-        "dateText": "December 8, 2026",
-        "event": "Started Reading"
-      },
-      {
-        "dateText": "December 8, 2026",
-        "event": "Shelved"
-      },
-      {
-        "dateText": "December 8, 2026",
-        "event": "21.0%"
-      },
-      {
-        "dateText": "December 9, 2026",
-        "event": "61.0%"
       }
     ]
   },
@@ -7222,7 +7230,7 @@
     "userAddedAt": "2026-03-27T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.2",
+    "averageRating": "4.3",
     "bookPublished": "2016-01-11",
     "numPages": "299",
     "workId": "48683561",
