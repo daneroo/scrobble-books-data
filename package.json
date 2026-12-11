@@ -26,7 +26,8 @@
     "scrape": "bun run --cwd apps/scrape scrape",
     "publish": "bun run scrape --publish",
     "monitor": "bun run --cwd apps/scrape monitor",
-    "reference": "bun run --cwd apps/scrape reference"
+    "e2e:record": "bun run --cwd apps/scrape e2e:record",
+    "e2e:replay": "bun run --cwd apps/scrape e2e:replay"
   },
   "devDependencies": {
     "@effect/tsgo": "0.74.4",

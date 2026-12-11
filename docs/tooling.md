@@ -146,7 +146,7 @@ Neither formatted nor linted:
 | --------------------------------- | ---------- | -------------- | ------------ | ------------------------------------------ |
 | `.agents/`, `.claude/skills/`     | `excludes` | `**/.*`        | `ignores`    | Vendored skills, hash-pinned in their lock |
 | `skills-lock.json`, `bun.lock`    | `excludes` | no TS          | no Markdown  | Written by tools                           |
-| `apps/*/fixtures/`                | `excludes` | ignorePatterns | no Markdown  | Saved Goodreads pages, kept byte for byte  |
+| `apps/*/fixtures/`                | `excludes` | ignorePatterns | no Markdown  | Saved Goodreads pages, kept as saved       |
 | `goodreads*.json`                 | `excludes` | no TS          | no Markdown  | The published data, git's copy of S3       |
 | `cue/*-example.json`              | `excludes` | no TS          | no Markdown  | The CUE example, a sample of the data      |
 | `data/`, `node_modules/`, secrets | gitignored | ignorePatterns | `gitignore`  | Local, volatile or not ours                |

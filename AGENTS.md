@@ -30,8 +30,18 @@ object; `mirror-scrape-s3.yml` commits that object to `main` as the root
 
 ## Quality
 
+The four acceptance checks come first, each for the changes it blesses:
+
 - `bun run ci` — after every edit, before every commit, at the root (the only
-  one): dprint, oxlint, markdownlint, `tsc`, `bun test`, CUE
+  one): dprint, oxlint, markdownlint, `tsc`, `bun test` (on the fake Goodreads,
+  against the frozen fixtures, no network), CUE
+- `bun run e2e:replay` — before every commit touching the app: the scraper
+  offline on the scrape recording in `data/e2e/` must give an identical
+  `goodreads.json`; no recording: say so, never skip it silently
+- `bun run e2e:record` — only when the owner asks: a full scrape of Goodreads
+  that replaces the recording
+- fetching, retries, the cron and the monitor — tests on `TestClock` before the
+  change lands, then judged after deploy on `runs.log` and `changes.log`
 - `bun run fmt` — fix what it can when `ci` fails
 - `docs/tooling.md` — every tool and setting, and how local, GitHub and VS Code
   agree: read it before changing any of them
@@ -47,7 +57,7 @@ arguments are relative to it).
 apps/scrape/          the scraper (below)
 data/                 local, gitignored
   scrape/             the scraper's folder
-  reference/          the saved reference run
+  e2e/                the scrape recording (`bun run e2e:record`)
 infra/scrape/         the Docker deployment: compose.yaml, data/ (the scraper's
                       folder, mounted at the app's data/scrape/)
 infra/s3/             the S3 bucket's scripts: the user runs them, agents never
@@ -69,11 +79,9 @@ thoughts/             temporary: ARCHITECTURE.html (the brief), BACKLOG.md
 
 ## The scraper
 
-`apps/scrape/`, in Effect v4, the only scraper (why:
-`docs/adr/0001-one-implementation.md`). Each operator command (`scrape`,
-`publish`, `cron`, `monitor`, `login`, `reference`) explains itself with
-`--help`; every setting is in `src/config.ts`. Read both before changing or
-running one.
+`apps/scrape/`, in Effect v4, the only scraper. Each operator command (`scrape`,
+`publish`, `cron`, `monitor`, `login`, `e2e`) explains itself with `--help`;
+every setting is in `src/config.ts`. Read both before changing or running one.
 
 - A cron run is three child processes: `monitor before`, `scrape`,
   `monitor diff`. Scrape and monitor as separate processes is today's shape
@@ -98,8 +106,8 @@ running one.
 - Code copied from the old app names its source as
   `old-scraper:apps/scrape/src/…` (the tag; read it with `git show`).
 - The same-output tests compare against `fixtures/frozen-goodreads-*.json`, the
-  old app's output frozen once on the fake Goodreads. Fixtures are byte for
-  byte: never formatted, never edited by hand.
+  old app's output frozen once on the fake Goodreads. Fixtures are never
+  formatted, never edited by hand.
 
 ## Agent skills
 

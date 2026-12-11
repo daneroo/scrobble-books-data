@@ -122,11 +122,11 @@ export class PageSource extends Context.Service<PageSource, {
   }))
 
   /**
-   * The pages `PageSource` returns, each also written to `dir` under the old
-   * app's saved-page name, as its `--save-pages` keeps them: so `dir` can be
-   * read back by `PageSource.saved`, and its parent by `bun run reference`.
-   * `dir` is emptied first, so it holds this run's pages only. A page that
-   * cannot be written fails as `error`.
+   * The pages `PageSource` returns, each also written to `dir` under its
+   * saved-page name (`pageFileName`), so `PageSource.saved` reads `dir` back:
+   * how `bun run e2e:record` saves a scrape recording's pages. `dir` is
+   * emptied first, so it holds this run's pages only. A page that cannot be
+   * written fails as `error`.
    */
   static readonly saving = (dir: string) =>
     Layer.effect(
@@ -154,14 +154,13 @@ export class PageSource extends Context.Service<PageSource, {
     )
 
   /**
-   * Pages from a saved run: the directory the old app's `--save-pages`
-   * leaves (`data/scrape/pages/`), each URL read from the file the old app
-   * saved it under (its `pageFileName`, copied: `list-pNN.html`,
-   * `review-<id>.html`, `book-<bookId>.html`). A saved page is one the old
-   * app accepted, so its body is returned as it is. A URL with no such file,
-   * or with no saved-page name, fails as `not-saved`, which the request
-   * policy neither retries nor pauses for; any other read failure is an
-   * `error`. The old app's `rejected-*` files are never read.
+   * Pages from a scrape recording's `pages/` (`bun run e2e:replay`), each URL
+   * read from the file it was saved under (its `pageFileName`:
+   * `list-pNN.html`, `review-<id>.html`, `book-<bookId>.html`). A saved page
+   * is one the scrape accepted, so its body is returned as it is. A URL
+   * with no such file, or with no saved-page name, fails as `not-saved`,
+   * which the request policy neither retries nor pauses for; any other read
+   * failure is an `error`.
    */
   static readonly saved = (dir: string) =>
     Layer.effect(

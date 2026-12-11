@@ -1,8 +1,8 @@
 /**
- * For tests: a saved run's pages, as `--save-pages` leaves them and as the
- * reference run in `data/reference/pages/` has them, without running any
- * scraper: each page the fake Goodreads serves for `rows`, written under the
- * old app's page name (`pageFileName`), so `PageSource.saved` reads them.
+ * For tests: a scrape recording's pages, as `bun run e2e:record` saves them
+ * in `data/e2e/pages/`, without running any scraper: each page the fake
+ * Goodreads serves for `rows`, written under its saved-page name
+ * (`pageFileName`), so `PageSource.saved` reads them.
  */
 import { mkdir } from "node:fs/promises"
 import { join } from "node:path"

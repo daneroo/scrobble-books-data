@@ -105,7 +105,6 @@ export class ChildRun extends Context.Service<ChildRun, {
  */
 export const scrapeArgs = (flags: Flags): Array<string> => [
   ...(flags.publish ? ["--publish"] : []),
-  ...(flags.savePages ? ["--save-pages"] : []),
   ...Option.match(flags.concurrency, { onNone: () => [], onSome: (c) => ["--concurrency", String(c)] }),
   ...Option.match(flags.rate, { onNone: () => [], onSome: (rate) => ["--rate", rate] })
 ]

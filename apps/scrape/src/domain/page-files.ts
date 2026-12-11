@@ -1,6 +1,6 @@
 // Copied from old-scraper:apps/scrape/src/pages/cache.ts (`pageFileName`): the names the
-// old app saves its raw pages under (`--save-pages`), so the new app reads a
-// saved run's directory as the old app wrote it; only the formatting changed.
+// old app saved its raw pages under, so a scrape recording keeps the same
+// names; only the formatting changed.
 
 /**
  * The file a page is saved under: `list-p01.html` (by its `page`

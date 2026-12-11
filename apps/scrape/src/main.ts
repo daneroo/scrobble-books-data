@@ -23,8 +23,6 @@ const ROOT = `${import.meta.dir}/../../..`
 export const PATHS = {
   /** `goodreads.json`, written only by a passing run (CUE first). */
   output: `${ROOT}/data/scrape/goodreads.json`,
-  /** The pages, with `--save-pages`: beside `output`, as `bun run reference` reads a saved run. */
-  pages: `${ROOT}/data/scrape/pages`,
   /** One log per run, the last `SCRAPE_LOGS_KEPT` (default 100) kept. */
   logs: `${ROOT}/data/scrape/logs`,
   /** One block per run (`runs-log.ts`), appended, never pruned. */
@@ -46,12 +44,6 @@ export const flags = {
     ),
     Flag.withDefault(false)
   ),
-  savePages: Flag.Boolean("save-pages").pipe(
-    Flag.withDescription(
-      "Keep the raw pages in data/scrape/pages/ (emptied first), under the old app's names, so bun run reference data/scrape <out> reads them back."
-    ),
-    Flag.withDefault(false)
-  ),
   concurrency: Flag.Int("concurrency").pipe(
     Flag.withAlias("c"),
     Flag.withDescription(
@@ -69,7 +61,6 @@ export const flags = {
 
 export type Flags = {
   readonly publish: boolean
-  readonly savePages: boolean
   /** `-c`, if given. */
   readonly concurrency: Option.Option<number>
   /** `--rate`, if given. */
@@ -79,14 +70,12 @@ export type Flags = {
 /**
  * What a real run runs on: Goodreads, signed in with the saved session
  * (read when built: signed out, the run fails before any request), its
- * rejected pages kept in `PATHS.rejected`, its pages also saved with
- * `--save-pages`; the request policy with `-c` and
+ * rejected pages kept in `PATHS.rejected`; the request policy with `-c` and
  * `--rate` over the other settings (`config.ts`, from the environment);
  * `goodreads.json` at `output`; with `--publish`, the S3 upload.
  */
 export const live = (flags: Flags, output = PATHS.output) => {
-  const fetched = PageSource.live.pipe(Layer.provide(RejectedPages.layer(PATHS.rejected)))
-  const pages = flags.savePages ? PageSource.saving(PATHS.pages).pipe(Layer.provide(fetched)) : fetched
+  const pages = PageSource.live.pipe(Layer.provide(RejectedPages.layer(PATHS.rejected)))
   return withPublisher(
     flags.publish,
     Layer.mergeAll(
@@ -153,9 +142,7 @@ export const run = Effect.fn("run")(function*<R>(
 ) {
   const yesNo = (value: boolean) => (value ? "yes" : "no")
   yield* Effect.logInfo(
-    `scrape: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}, --save-pages ${
-      yesNo(flags.savePages)
-    }; goodreads.json: ${output}`
+    `scrape: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}; goodreads.json: ${output}`
   )
   const outcome = yield* Effect.gen(function*() {
     if (user === "") {

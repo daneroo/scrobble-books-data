@@ -36,7 +36,7 @@ afterEach(async () => {
 /** The first 50 rows of the full list: one list page, 101 requests in all. */
 const list = realList().slice(0, 50)
 
-const DEFAULTS: Flags = { publish: false, savePages: false, concurrency: Option.some(3), rate: Option.some("none") }
+const DEFAULTS: Flags = { publish: false, concurrency: Option.some(3), rate: Option.some("none") }
 
 /** Each page after 1 s of test time, so a stage takes long enough to show its progress. */
 const slowPages: Script = (url, attempt) => Effect.sleep("1 second").pipe(Effect.andThen(fakePages(list)(url, attempt)))
@@ -153,7 +153,7 @@ effectTest(
       )
       expect(result._tag).toBe("Success")
       expect(written).toBe(true)
-      expect(having(stdout, "scrape: -c 3 --rate none, --publish no, --save-pages no")).toHaveLength(1)
+      expect(having(stdout, "scrape: -c 3 --rate none, --publish no")).toHaveLength(1)
       expect(having(stdout, "message=\"review: 50 pages\"")).toHaveLength(1)
       // 50 review pages, 1 s each, 3 at once: about 17 s, so one progress line at 10 s
       const progress = stdout.filter((line) => /message="review \d+\/50 \d+\.\d\/s"/.test(line))
@@ -551,7 +551,7 @@ test("--help lists the options with the old app's defaults and the environment v
   const help = Bun.spawn([process.execPath, "src/main.ts", "--help"], { cwd: `${import.meta.dir}/..`, stdout: "pipe" })
   const text = await new Response(help.stdout).text()
   expect(await help.exited).toBe(0)
-  for (const option of ["--publish", "--save-pages", "--concurrency, -c integer", "--rate string"]) {
+  for (const option of ["--publish", "--concurrency, -c integer", "--rate string"]) {
     expect(text).toContain(option)
   }
   expect(text).toContain("strictly sequential. Overrides SCRAPE_CONCURRENCY; default 3.")
@@ -632,12 +632,11 @@ effectTest("a bad --rate fails the run as bad-config, before any request", () =>
   }))
 
 effectTest(
-  "with no options, the command line gives no --publish, no --save-pages, and no -c or --rate",
+  "with no options, the command line gives no --publish, and no -c or --rate",
   () =>
     Effect.gen(function*() {
       expect(yield* parsed([])).toEqual({
         publish: false,
-        savePages: false,
         concurrency: Option.none(),
         rate: Option.none()
       })

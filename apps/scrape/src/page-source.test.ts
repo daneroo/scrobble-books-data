@@ -1,10 +1,6 @@
-import { BunServices } from "@effect/platform-bun"
 import { expect } from "bun:test"
-import { Duration, Effect, Layer } from "effect"
+import { Duration, Effect } from "effect"
 import { TestClock } from "effect/testing"
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
 import { effectTest } from "./effect-test.ts"
 import { PageSource } from "./page-source.ts"
 
@@ -125,35 +121,5 @@ effectTest(
         expect(init.headers).toEqual({ Cookie: "session=abc", "User-Agent": "Chrome" })
         expect(init.redirect).toBe("manual")
       }
-    })
-)
-
-effectTest(
-  "saving: each page is also written under the old app's name, so PageSource.saved reads it back",
-  () =>
-    Effect.gen(function*() {
-      const dir = yield* Effect.promise(() => mkdtemp(join(tmpdir(), "scrape-pages-")))
-      const pages = join(dir, "pages")
-      yield* Effect.promise(() => mkdir(pages))
-      yield* Effect.promise(() => writeFile(join(pages, "review-999.html"), "an earlier run's page"))
-      const book = "https://www.goodreads.com/book/show/42-a-book"
-      const get = (url: string) =>
-        Effect.gen(function*() {
-          return yield* (yield* PageSource).get(url)
-        })
-      yield* Effect.all([get(URL), get(book)]).pipe(
-        Effect.provide(
-          PageSource.saving(pages).pipe(
-            Layer.provide(PageSource.fromFetch((url) => Promise.resolve(new Response(`page at ${url}`)))),
-            Layer.provide(BunServices.layer)
-          )
-        )
-      )
-      expect((yield* Effect.promise(() => readdir(pages))).sort()).toEqual(["book-42.html", "review-1.html"])
-      const back = yield* Effect.all([get(URL), get(book)]).pipe(
-        Effect.provide(PageSource.saved(pages).pipe(Layer.provide(BunServices.layer)))
-      )
-      expect(back).toEqual([`page at ${URL}`, `page at ${book}`])
-      yield* Effect.promise(() => rm(dir, { recursive: true, force: true }))
     })
 )
