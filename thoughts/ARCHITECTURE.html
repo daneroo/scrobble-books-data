@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>ARCHITECTURE.html</title>
+    <style>
+    body { font: 16px/1.5 -apple-system, system-ui, sans-serif; max-width: 62rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { margin-bottom: .2rem; }
+    .byline { color: #666; margin-top: 0; }
+    h2 { border-bottom: 1px solid #ddd; padding-bottom: .2rem; margin-top: 2.5rem; }
+    code, pre { font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    code { background: #f4f4f4; padding: 0 .25rem; border-radius: 3px; }
+    pre { background: #f6f8fa; padding: .8rem 1rem; overflow-x: auto; border-radius: 6px; }
+    table { border-collapse: collapse; margin: .8rem 0; }
+    th, td { border: 1px solid #ddd; padding: .3rem .6rem; text-align: left; vertical-align: top; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .summary { background: #f3f7ff; border: 1px solid #cfdcf5; border-radius: 8px; padding: .4rem 1.2rem 1rem; }
+    .open { background: #fff8e6; border-left: 4px solid #f0c040; padding: .3rem .8rem; margin: .8rem 0; }
+    .muted { color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>ARCHITECTURE.html</h1>
+    <p class="byline">
+      Draft brief, nothing decided. Written by Claude Opus 5.5 with the owner,
+      2026-12-11. Replaces <code>thoughts/ROADMAP.html</code> (P0–P3 done; in
+      git history). Temporary, like everything in <code>thoughts/</code>: what
+      is decided moves to <code>docs/</code> and <code>GLOSSARY.md</code>.
+      Numbers measured on
+      <code>main</code> at <code>3b687fa95</code>.
+    </p>
+
+    <div class="summary">
+      <h2 style="border:0;margin-top:.8rem">Summary</h2>
+      <ul>
+        <li>
+          <b>Objective.</b> Derive the shape the scraper should have from what
+          it does, by comparing real alternatives against explicit criteria;
+          then reach that shape in small steps, each one blessed by evidence
+          fitted to its kind.
+        </li>
+        <li>
+          <b>Why now.</b> P0–P3 made the scraper correct and observable, never
+          organized. 3,211 lines of code and 1,705 of comments, against 174 for
+          the 2021 RSS script; 123 of them say what a run does. The costliest
+          complexity, a run split into four processes passing state through
+          files, was not found by listing smells: it shows only when you ask
+          what a run <em>is</em>.
+        </li>
+        <li>
+          <b>Method.</b> (0) name the concepts by purpose, each with the
+          question it answers; (1) model how they relate; (2) agree on criteria;
+          (3) per design axis, sketch at least five alternatives as real
+          top-level code; (4) choose with a criteria × alternatives matrix; (5)
+          reach the choice by small steps, each blessed (section 5).
+        </li>
+        <li>
+          <b>Who.</b> This brief is settled with the owner. Then, one axis at a
+          time, two independent sessions (Opus, Codex) answer it without seeing
+          each other's work; the answers are compared; the owner decides.
+        </li>
+        <li><b>First axis:</b> how a Run is composed.</li>
+      </ul>
+    </div>
+
+    <h2>0. Vocabulary: concepts by purpose</h2>
+    <p>
+      Today's module names are evidence, not vocabulary. Each concept is named
+      for the job it does, with the question it answers and what makes it
+      change. A design is judged partly on whether each concept can answer its
+      question. Terms move to
+      <code>GLOSSARY.md</code> once vetted (Run and Scrape already have).
+    </p>
+    <table>
+      <tr>
+        <th>Concept</th>
+        <th>The question it answers</th>
+        <th>Changes when</th>
+        <th>Today, spread across</th>
+      </tr>
+      <tr>
+        <td><b>Run</b></td>
+        <td>
+          The whole thing Scheduling starts: from settings to a published
+          dataset and its records.
+        </td>
+        <td>What a run includes, or its order.</td>
+        <td><code>main.ts</code>, <code>cron.ts</code></td>
+      </tr>
+      <tr>
+        <td><b>Scrape</b></td>
+        <td>
+          How do we get Goodreads' pages despite sign-in, rate limits, WAF
+          challenges, throttling and timeouts?
+        </td>
+        <td>Goodreads' defences, or our request policy, change.</td>
+        <td>
+          <code>request-policy.ts</code>, <code>page-source.ts</code>, <code
+          >session.ts</code>, <code>browser.ts</code>
+        </td>
+      </tr>
+      <tr>
+        <td><b>Page invariants</b></td>
+        <td>
+          Is each page still shaped as we expect (tags, selectors, embedded
+          JSON)? If not, a warning, or a failure that names the page and keeps
+          it.
+        </td>
+        <td>Goodreads changes its HTML: the likeliest change in the future.</td>
+        <td>
+          <code>domain/*-parse.ts</code> (Zod), <code>domain/classify.ts</code>
+        </td>
+      </tr>
+      <tr>
+        <td><b>Entity model</b></td>
+        <td>
+          Is what we read consistent with what we know of Goodreads' entities
+          (review, book, work, edition, shelf, reading timeline)? Warnings such
+          as a work listed twice (editions), or "date added" unlike the
+          "Shelved" day.
+        </td>
+        <td>Our understanding of Goodreads improves: it evolves over time.</td>
+        <td>
+          <code>domain/*-check.ts</code>, <code>domain/timeline.ts</code>, <code
+          >domain/warnings.ts</code>
+        </td>
+      </tr>
+      <tr>
+        <td><b>Dataset contract</b></td>
+        <td>
+          What is <code>goodreads.json</code>'s schema, who holds a copy of it,
+          and how do the copies stay in sync?
+        </td>
+        <td>The dataset's shape changes on purpose.</td>
+        <td>
+          <code>domain/goodreads.ts</code> (Zod), <code
+          >cue/check-goodreads.cue</code>, scrobbleCast's Zod copy
+        </td>
+      </tr>
+      <tr>
+        <td><b>Publication</b></td>
+        <td>
+          How is a passing dataset made available: written locally, checked
+          against the contract, uploaded?
+        </td>
+        <td>Where or how the dataset is served.</td>
+        <td><code>outputs.ts</code>, <code>publisher.ts</code></td>
+      </tr>
+      <tr>
+        <td><b>Change capture</b></td>
+        <td>
+          What changed in the published dataset, entry by entry, over time, and
+          what do those changes tell us about how Goodreads data moves?
+        </td>
+        <td>What we want to learn from the data's history.</td>
+        <td><code>monitor/</code>, <code>changes.log</code></td>
+      </tr>
+      <tr>
+        <td><b>Observability</b></td>
+        <td>
+          How did the Scrape behave, and why: every attempt, timeout, retry,
+          pause, hold-back and session check, so that the request policy can be
+          understood and tuned. And how did the Run end?
+        </td>
+        <td>What we need to learn about Goodreads' behaviour.</td>
+        <td>
+          <code>monitoring.ts</code> (metrics), <code>run-log.ts</code> (text
+          logs), <code>runs-log.ts</code> (summary), <code
+          >rejected-pages.ts</code>
+        </td>
+      </tr>
+      <tr>
+        <td><b>Scheduling</b></td>
+        <td>When do Runs happen, one at a time?</td>
+        <td>The cadence or the overlap rule.</td>
+        <td><code>cron.ts</code></td>
+      </tr>
+      <tr>
+        <td><b>Sign-in</b></td>
+        <td>How is a session provided, out of band?</td>
+        <td>Goodreads' sign-in.</td>
+        <td><code>login.ts</code></td>
+      </tr>
+      <tr>
+        <td><b>Settings</b></td>
+        <td>Every number and secret, read once.</td>
+        <td>A new knob.</td>
+        <td>
+          <code>config.ts</code>, flags, <code>package.json</code>'s <code
+          >--env-file</code>
+        </td>
+      </tr>
+    </table>
+
+    <div class="open">
+      <p>
+        <b>The shape of a Run's traversal.</b> Today, stage by stage: every list
+        page, then every entry's review page, then every entry's book page
+        (<code>scrape.ts</code>). The alternative: list pages, then each entry's
+        review and book together. Reordering may change how the Scrape meets
+        rate limits, WAF challenges and timeouts (requests of one kind in a
+        burst, or interleaved), how long the first complete entry takes, what a
+        failure leaves done, and whether a partial Run (see change capture) is
+        even possible. It changes behaviour, so it can only be judged with live
+        evidence.
+      </p>
+    </div>
+
+    <div class="open">
+      <p>
+        <b>Page invariants: where do they live?</b> The tags, selectors and
+        embedded JSON we expect of each page are one thing; the dataset's schema
+        is another. Today both are Zod, in the same files. Open: one schema per
+        page kind (what a list row, a review page, a book page must contain),
+        kept apart from the output schema, or the page expectations as part of
+        one global schema.
+      </p>
+    </div>
+
+    <div class="open">
+      <p>
+        <b>Entity model: how explicit?</b> How much of Goodreads' model (review,
+        book, work, edition, shelf, timeline) the dataset exposes today, how its
+        fields map to those entities, and whether that mapping should be written
+        down as a model of its own, which the warnings (editions, dates) then
+        check against, is open.
+      </p>
+    </div>
+
+    <div class="open">
+      <p>
+        <b>Dataset contract: one reason per tool.</b> The reason each tool is
+        used is what justifies its implementation, its place and its tests. A
+        first draft, to be confirmed:
+      </p>
+      <table>
+        <tr>
+          <th>Tool</th>
+          <th>Its reason (draft)</th>
+          <th>Where it would belong</th>
+        </tr>
+        <tr>
+          <td>CUE</td>
+          <td>
+            An independent check of the data at rest, in no app's language: CI,
+            the mirror workflow, future consumers.
+          </td>
+          <td>
+            outside the app; today also run before every write, as a <code>cue
+              vet</code> process
+          </td>
+        </tr>
+        <tr>
+          <td>Zod</td>
+          <td>
+            The consumer's copy: scrobbleCast checks and types the dataset with
+            it, so our copy has to stay in sync with theirs.
+          </td>
+          <td>shared with, or checked against, scrobbleCast</td>
+        </tr>
+        <tr>
+          <td>Effect Schema</td>
+          <td>
+            The app's own decoding and encoding at its seams, typed, idiomatic.
+          </td>
+          <td>inside the app; today only error classes</td>
+        </tr>
+      </table>
+      <p>
+        Open: one source of truth with derived copies, or several copies checked
+        against each other. Which tool can generate or import which format is to
+        be verified, not assumed.
+      </p>
+    </div>
+
+    <div class="open">
+      <p>
+        <b>Change capture: what it allows next.</b> The history of changes is
+        evidence about how Goodreads data moves:
+      </p>
+      <ul>
+        <li>
+          <b>Invariants of change.</b> Changes driven by the user (shelf,
+          rating, progress, review) may always surface at the top of the list's
+          "date updated" order. If the history proves it, a partial Run could
+          fetch only the top of the list, often, for the changes that matter
+          most.
+        </li>
+        <li>
+          <b>Slow-moving fields.</b> Book and edition fields (description,
+          average rating) change rarely and matter less: they could be scraped
+          at a much slower cadence.
+        </li>
+        <li>
+          <b>What it would take.</b> Proof from the history first; then a
+          persistence that accepts partial updates (a database, for example)
+          instead of one whole file per Run.
+        </li>
+      </ul>
+      <p>
+        So change capture's record has to be queryable over time, not only a log
+        for people to read: the same need as observability's.
+      </p>
+    </div>
+
+    <div class="open">
+      <p>
+        <b>Observability, as it stands, cannot answer its question.</b> "Why do
+        1–2% of attempts time out?" (27–71 per Run, every Run): <code
+        >runs.log</code> keeps per-Run totals; the per-attempt detail is
+        free-text <code>Debug</code> lines in a log pruned after 100 Runs.
+        Nothing records attempts in a form that can be analysed by stage, time,
+        page or retry delay. The essence is probably structured traces as the
+        primary record (a span per request; attempts, timeouts, retries and
+        pauses as its events), with the <code>runs.log</code> summary, the
+        progress lines and the text log as views of it. Every <code
+        >Effect.fn("…")</code> already makes a span; none is exported. Where
+        traces go (JSON lines, OpenTelemetry, other) is a design choice, not
+        part of the brief.
+      </p>
+    </div>
+
+    <h2>1. Relations</h2>
+    <p>
+      For each pair of concepts: <b>data</b> (who needs whose result), <b
+      >time</b> (what must come before what), <b>failure</b> (what each does
+      when another fails or is interrupted), <b>lifetime</b> (per attempt, per
+      Run, across Runs). A starting list, facts from today's behaviour; the
+      explorers complete it.
+    </p>
+    <table>
+      <tr>
+        <th>Relation</th>
+        <th>Kind</th>
+      </tr>
+      <tr>
+        <td>
+          Change capture needs the published dataset <em>before</em> Publication
+          replaces it, and the new dataset after extraction, by value.
+        </td>
+        <td>time, data</td>
+      </tr>
+      <tr>
+        <td>
+          Publication happens only after a passing extraction and a passing
+          contract check; a failed Run publishes nothing.
+        </td>
+        <td>failure</td>
+      </tr>
+      <tr>
+        <td>
+          Observability needs every attempt of the Scrape as it happens, and the
+          Run's end however it ends (pass, fail, stopped, killed).
+        </td>
+        <td>data, failure</td>
+      </tr>
+      <tr>
+        <td>
+          A page that breaks an invariant is evidence: kept, and named in the
+          Run's record.
+        </td>
+        <td>failure, data</td>
+      </tr>
+      <tr>
+        <td>
+          The Scrape's pauses are bounded by Scheduling's next fire time: a
+          pause that cannot end before it fails the Run.
+        </td>
+        <td>time</td>
+      </tr>
+      <tr>
+        <td>
+          The traversal order shapes the Scrape's request pattern, so its rate
+          limits, WAF challenges and timeouts.
+        </td>
+        <td>time</td>
+      </tr>
+      <tr>
+        <td>
+          The Scrape needs Sign-in's session, read once per Run, written only
+          out of band, across Runs.
+        </td>
+        <td>data, lifetime</td>
+      </tr>
+      <tr>
+        <td>
+          Settings are read once, before anything else, and fail the Run before
+          any request when bad.
+        </td>
+        <td>time, failure</td>
+      </tr>
+      <tr>
+        <td>A Run that never ended (killed) is recorded by the next one.</td>
+        <td>lifetime</td>
+      </tr>
+      <tr>
+        <td>
+          Change capture's history, across Runs, is the evidence a partial Run
+          or a slower cadence would rest on.
+        </td>
+        <td>data, lifetime</td>
+      </tr>
+    </table>
+
+    <h2>2. Criteria: the principles</h2>
+    <p>Each one checkable on a sketch, so that alternatives can be compared.</p>
+    <table>
+      <tr>
+        <th>Criterion</th>
+        <th>How to check it</th>
+      </tr>
+      <tr>
+        <td><b>Answers its question</b></td>
+        <td>
+          Each concept of section 0 can answer its question with what the design
+          records.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Locality</b></td>
+        <td>
+          Removing or replacing one concept means one module and one line at the
+          top.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Visible order</b></td>
+        <td>
+          The top level shows the sequence and its constraints (section 1)
+          without reading further.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Data by value</b></td>
+        <td>
+          Concepts get what they need through return values, <code>Exit</code>,
+          events or services, never through shared mutable state, files between
+          steps, or metrics read back.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Explicit failure meaning</b></td>
+        <td>
+          What each concept does on failure and interruption shows in its type
+          or its combinator, not in prose or finalizer order.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Testable alone</b></td>
+        <td>Each concept can be tested without the others, against a fake.</td>
+      </tr>
+      <tr>
+        <td><b>Blessable</b></td>
+        <td>
+          A change to the design can be blessed with the evidence section 5 asks
+          for its kind, cheaply.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Few concepts</b></td>
+        <td>
+          A reader meets only the concepts of section 0, plus a few runtime
+          ones.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Runtime-native</b></td>
+        <td>
+          Uses Effect's primitives (scope, schedule, exit, spans, schema) rather
+          than rebuilding them.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Isolation earns its place</b></td>
+        <td>
+          A process boundary or a file handoff only with a demonstrated reason.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Behaviour kept, unless said</b></td>
+        <td>
+          The dataset byte-identical by default; any change of behaviour named.
+        </td>
+      </tr>
+    </table>
+
+    <h2>3. Design axes</h2>
+    <p>
+      Worked one at a time, the composition first; each later axis builds on the
+      earlier choices.
+    </p>
+    <table>
+      <tr>
+        <th>Axis</th>
+        <th>The decision</th>
+      </tr>
+      <tr>
+        <td><b>A. Composition of a Run</b></td>
+        <td>
+          How a Run is built from the concepts: what calls what, how data flows,
+          how failure and interruption propagate, how Scheduling repeats it.
+        </td>
+      </tr>
+      <tr>
+        <td>B. Traversal</td>
+        <td>
+          Stage by stage, or entry by entry; and what a partial Run would be.
+          Behaviour-changing: live evidence.
+        </td>
+      </tr>
+      <tr>
+        <td>C. Module boundaries</td>
+        <td>
+          Which concepts are modules, their interfaces, where the seams are.
+        </td>
+      </tr>
+      <tr>
+        <td>D. Error model</td>
+        <td>Typed failures per concept; what stays a defect.</td>
+      </tr>
+      <tr>
+        <td>E. Records</td>
+        <td>
+          What observability and change capture record (traces? a queryable
+          history?), where, and which views derive from them.
+        </td>
+      </tr>
+      <tr>
+        <td>F. Schemas</td>
+        <td>
+          Page invariants, the entity model and the dataset contract: which are
+          explicit, which tool for which reason, the source of truth, tests.
+        </td>
+      </tr>
+      <tr>
+        <td>G. Entry and settings</td>
+        <td>One program with subcommands; where settings and secrets enter.</td>
+      </tr>
+    </table>
+
+    <h3>Axis A: a starting list of alternatives</h3>
+    <p>
+      Each to be sketched as the real top-level code of a Run and of the
+      schedule; explorers add others.
+    </p>
+    <ol>
+      <li>
+        <b>Sequential script:</b> one <code>Effect.gen</code> that reads the
+        "before", scrapes, publishes, captures changes and records the Run, in
+        order.
+      </li>
+      <li>
+        <b>Process pipeline (today):</b> each step a process; state through
+        files and exit codes.
+      </li>
+      <li>
+        <b>Wrappers:</b> each concept a function from Run to Run, nested:
+        <code>record(capture(scrape))</code>.
+      </li>
+      <li>
+        <b>Combinators by relation:</b> a next step with <code>tap</code>,
+        before-and-after with <code>acquireUseRelease</code>, an observer with
+        <code>onExit</code>, a lifetime with a scope, repetition with <code
+        >Schedule</code>.
+      </li>
+      <li>
+        <b>Functional core, imperative shell:</b> the Run returns a value (or an
+        <code>Exit</code>); the shell renders and stores the records from it;
+        the core knows no observer.
+      </li>
+      <li>
+        <b>Event stream:</b> the Run emits typed events; observability, progress
+        and change capture are folds over the stream.
+      </li>
+      <li>
+        <b>Ports and adapters:</b> each concept a service, called by the Run
+        through its interface.
+      </li>
+    </ol>
+
+    <h2>4. What an answer looks like</h2>
+    <p>
+      One file per explorer and axis: <code
+      >thoughts/architecture-&lt;axis&gt;-&lt;model&gt;.html</code>, its H1 the
+      file name, a one-screen summary first. It contains:
+    </p>
+    <ul>
+      <li>
+        the relations of section 1, completed, with anything this brief got
+        wrong;
+      </li>
+      <li>
+        each alternative as top-level code: real Effect v4 APIs, checked in the
+        installed <code>node_modules/effect</code>, not from memory;
+      </li>
+      <li>the criteria × alternatives matrix, a reason in each cell;</li>
+      <li>
+        a recommendation, what it asks of the other axes, and how its steps
+        would be blessed (section 5);
+      </li>
+      <li>vocabulary changes proposed for section 0, and open questions.</li>
+    </ul>
+    <p>
+      Rules for explorers: read the code itself and cite <code>file:line</code>
+      for claims about today; don't take today's module names as concepts; start
+      no subagents; change no code.
+    </p>
+
+    <h2>5. Blessing a change</h2>
+    <p>
+      How do we know a new implementation is still right? Each kind of evidence
+      proves something and misses something; a change needs the evidence that
+      fits its kind, not all of it. Draft, to be settled with the owner.
+    </p>
+    <table>
+      <tr>
+        <th>Evidence</th>
+        <th>Proves</th>
+        <th>Misses, or costs</th>
+      </tr>
+      <tr>
+        <td><b>Tests on fakes</b> (175, 11 s, <code>TestClock</code>)</td>
+        <td>Logic and policies: retries, pauses, records, the composition.</td>
+        <td>Real HTML; real timing.</td>
+      </tr>
+      <tr>
+        <td>
+          <b>Frozen replay</b> (fake Goodreads → byte-identical to the old app's
+          frozen output; in CI)
+        </td>
+        <td>The whole pipeline's output is unchanged.</td>
+        <td>Only as real as the fake's pages, which we wrote.</td>
+      </tr>
+      <tr>
+        <td>
+          <b>Reference replay</b> (a run's saved real pages → byte-identical to
+          that run's output; local)
+        </td>
+        <td>Extraction on real HTML.</td>
+        <td>
+          Ages as Goodreads' HTML drifts: today's is from 2026-12-04, made by
+          the old app, 2,938 pages, local only.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <b>Shadow Run</b> (the candidate against live Goodreads, not
+          published; change capture diffs it against the published dataset)
+        </td>
+        <td>Everything, for real.</td>
+        <td>
+          An extra full scrape (load, WAF); real changes in between show up in
+          the diff.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <b>Production, with records and a rollback</b> (<code>runs.log</code>,
+          <code>changes.log</code>, later traces)
+        </td>
+        <td>
+          The Scrape's behaviour against Goodreads over time: the only evidence
+          for policy and traversal changes.
+        </td>
+        <td>
+          Slow (days); a bad Run reaches the consumer until the next good one.
+        </td>
+      </tr>
+    </table>
+    <table>
+      <tr>
+        <th>Kind of change</th>
+        <th>Blessed by</th>
+      </tr>
+      <tr>
+        <td>Restructuring, behaviour kept (most of axes A, C, D, G)</td>
+        <td>tests, frozen replay; reference replay if extraction code moved</td>
+      </tr>
+      <tr>
+        <td>Extraction or schema (axis F)</td>
+        <td>
+          tests, reference replay on a recent reference; every output difference
+          explained
+        </td>
+      </tr>
+      <tr>
+        <td>Scrape policy (rate, retries, pauses, timeouts)</td>
+        <td>tests on the test clock, then production over days</td>
+      </tr>
+      <tr>
+        <td>Traversal (axis B), records (axis E)</td>
+        <td>tests, then a shadow Run or production; the dataset identical</td>
+      </tr>
+    </table>
+    <div class="open">
+      <p>
+        <b>Is the reference mechanism good enough, or even needed?</b> It is the
+        only offline check of extraction on real HTML; without it, an extraction
+        change is checked only live. Its weakness is age. One option: a
+        production Run saves its pages now and then (<code>--save-pages</code>),
+        and the newest saved Run becomes the reference: never more than days
+        old, made by the current app, no extra load on Goodreads. Open: how
+        often, where it is kept (about 670 MB), whether the frozen replay is
+        still needed beside it (it is the one that runs in CI), and whether the
+        reference replay becomes a gate before each deploy.
+      </p>
+    </div>
+
+    <h2>6. Then the climb</h2>
+    <p>
+      Once an axis is decided, its target is reached in small steps, one per
+      session:
+    </p>
+    <ul>
+      <li>
+        a <b>move card</b> first: the target shape of the step and one
+        alternative considered, then what goes, which criteria it serves,
+        whether behaviour changes, how it is blessed; the owner says yes;
+      </li>
+      <li>
+        a diff the owner reads in about 10 minutes, net deletion preferred;
+      </li>
+      <li>the blessing section 5 asks for its kind;</li>
+      <li>
+        the numbers of section 7 before and after, as a gauge, not a target.
+      </li>
+    </ul>
+    <p>
+      After three steps, the owner judges whether the method works before it
+      becomes permanent (a skill, <code>docs/</code>, perhaps GitHub issues).
+    </p>
+
+    <h2>7. Today, in numbers</h2>
+    <h3>A cron Run is four Bun processes</h3>
+    <pre>
+bun run cron                      cron.ts: Schedule.cron, FiberHandle, overrun
+ ├─ bun run monitor before        → package.json → bun src/monitor/monitor.ts
+ │     writes monitor/before.json (+ .pending, before.meta.json)
+ ├─ bun run scrape --publish      → package.json → bun --env-file=… src/main.ts
+ │     writes goodreads.json (after a cue vet process), runs.log, logs/, rejected/; uploads
+ └─ bun run monitor diff &lt;exit&gt;   → package.json → bun src/monitor/monitor.ts
+       reads before.json + goodreads.json, appends changes.log, deletes before.json
+</pre>
+    <p>
+      Five entry points, each with its own <code>import.meta.main</code>,
+      command and
+      <code>--help</code>: <code>main.ts</code>, <code>cron.ts</code>,
+      <code>monitor/monitor.ts</code>, <code>login.ts</code>, <code
+      >reference.ts</code>.
+    </p>
+
+    <h3>Lines</h3>
+    <table>
+      <tr>
+        <th>Part</th>
+        <th class="n">files</th>
+        <th class="n">code</th>
+        <th class="n">comment</th>
+      </tr>
+      <tr>
+        <td>app: Scrape, publication, records, entry points, settings</td>
+        <td class="n">21</td>
+        <td class="n">1,959</td>
+        <td class="n">930</td>
+      </tr>
+      <tr>
+        <td>domain: page invariants, entity model, contract</td>
+        <td class="n">14</td>
+        <td class="n">959</td>
+        <td class="n">654</td>
+      </tr>
+      <tr>
+        <td>change capture (<code>monitor/</code>)</td>
+        <td class="n">2</td>
+        <td class="n">293</td>
+        <td class="n">121</td>
+      </tr>
+      <tr>
+        <td><b>app total</b></td>
+        <td class="n">37</td>
+        <td class="n"><b>3,211</b></td>
+        <td class="n"><b>1,705</b></td>
+      </tr>
+      <tr>
+        <td>tests and test helpers</td>
+        <td class="n">24</td>
+        <td class="n">4,149</td>
+        <td class="n">475</td>
+      </tr>
+      <tr>
+        <td>
+          2021 RSS script (<code>git show
+            47718975e^:apps/scrape-deno/src/scrape.js</code>, two helpers)
+        </td>
+        <td class="n">3</td>
+        <td class="n">174</td>
+        <td class="n">—</td>
+      </tr>
+    </table>
+    <p>
+      The app's 1,959 lines by job: what a Run does 123 (<code>scrape.ts</code>
+      and the three page modules, <code>errors.ts</code>); the Scrape 692;
+      publication and records 562; entry points and settings 574; a test helper
+      kept in
+      <code>src/</code>, 8. The comparison with RSS is unfair on purpose: the
+      domain grew for real reasons (HTML instead of a feed, three page kinds per
+      book, checks); the machinery is what to question.
+    </p>
+
+    <h2>8. Open questions for the owner</h2>
+    <ul>
+      <li>
+        Are the concepts and their questions right now, and is one missing?
+      </li>
+      <li>
+        Blessing (section 5): is the evidence-by-kind table right, and what
+        becomes of the reference mechanism?
+      </li>
+      <li>Axis A first, then B?</li>
+      <li>
+        The explorers: Opus and Codex (gpt-6.2-sol), high effort, each in its
+        own T3 session, not seeing the other's answer until both are done?
+      </li>
+    </ul>
+
+    <h2>9. Reviews</h2>
+    <p class="muted">
+      Codex's review of this brief, then the owner's decisions.
+    </p>
+  </body>
+</html>

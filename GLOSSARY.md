@@ -1,5 +1,9 @@
 # Glossary
 
+- **Run**: what the schedule starts, once at a time: from the settings to a
+  published dataset and the records of how it went.
+- **Scrape**: the part of a run that gets Goodreads' pages, despite sign-in,
+  rate limits, WAF challenges, throttling and timeouts.
 - **Rate limit**: our cap on requests started per second (`--rate`). Ours, not
   Goodreads'.
 - **WAF challenge**: Goodreads' AWS Web Application Firewall answering a page
@@ -10,9 +14,9 @@
   or a 5xx is retried, a 202 is not.
 - **Publish**: making a passing run's `goodreads.json` public by uploading it to
   one public S3 object, after every passing run, changed or not. A failed run
-  never publishes. The scrape itself never touches git.
+  never publishes. A run never touches git.
 - **Mirror**: the copy of the published `goodreads.json` committed to this repo,
-  refreshed from the S3 object on a schedule, outside the scrape. A backstop
+  refreshed from the S3 object on a schedule, outside any run. A backstop
   record, never relied on to be current; checked against the CUE schema only.
 - **Pause**: after a WAF challenge or throttling, every request is held for a
   set time, or longer when Goodreads asks for a longer wait, then the run goes

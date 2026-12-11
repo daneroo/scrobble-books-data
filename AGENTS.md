@@ -54,7 +54,7 @@ infra/s3/             the S3 bucket's scripts: the user runs them, agents never
 secrets/              gitignored, mounted read-only in Docker: secrets/README.md
 cue/                  the schema check for goodreads.json
 docs/                 lasting reference: tooling.md, adr/, the schema, agents/
-thoughts/             ROADMAP.html (the plan), BACKLOG.md; the rest temporary
+thoughts/             temporary: ARCHITECTURE.html (the brief), BACKLOG.md
 ```
 
 - The app's runs write only to the scraper's folder: `goodreads.json`, `logs/`,
@@ -62,8 +62,8 @@ thoughts/             ROADMAP.html (the plan), BACKLOG.md; the rest temporary
   run, what changed book by book), `monitor/`.
 - `Justfile` — Docker only, the one way to operate `infra/scrape/compose.yaml`
   (`just` lists the recipes).
-- `thoughts/ROADMAP.html` — read the phase named before grilling, speccing or
-  ticketing it.
+- `thoughts/ARCHITECTURE.html` — the architecture brief (draft): concepts,
+  criteria, design axes; read it before changing the app's structure.
 - `docs/adr/` — read the ones touching an area before changing it, and say so
   when a change contradicts one.
 
@@ -77,7 +77,7 @@ running one.
 
 - A cron run is three child processes: `monitor before`, `scrape`,
   `monitor diff`. Scrape and monitor as separate processes is today's shape
-  (roadmap D5, P4).
+  (`thoughts/ARCHITECTURE.html`, axis A).
 - The saved session `secrets/session/auth.json` is written only by
   `bun run login`, outside any container, and read by every run (why:
   `docs/adr/0002-auth-as-storage-state.md`). Agents run `login` with `--help`

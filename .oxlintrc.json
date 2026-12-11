@@ -77,7 +77,7 @@
   "overrides": [
     {
       // Copied from the old app (tag old-scraper) as is (its casts included); see
-      // thoughts/ROADMAP.html (P4)
+      // thoughts/ARCHITECTURE.html (design axes)
       "files": ["apps/scrape/src/domain/**", "apps/scrape/src/testing/**"],
       "rules": { "typescript/no-unsafe-type-assertion": "off" }
     },

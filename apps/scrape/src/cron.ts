@@ -31,7 +31,7 @@ import { type Flags, flags, withFlags } from "./main.ts"
  * ends the cron.
  *
  * Scrape and monitor as separate Bun processes is today's shape, open to
- * change (roadmap D5, P4).
+ * change (`thoughts/ARCHITECTURE.html`, axis A).
  */
 
 /** The children a run starts: the scrape, and the monitor (`src/monitor/`) before and after it. */
