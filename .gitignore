@@ -8,8 +8,3 @@ data/
 # dependencies (bun install)
 node_modules/
 
-# The Docker deployment's folders (infra/scrape/data/ is matched above): the
-# archive (the old app's logs and compare.log), deleted by the operator, and the
-# old app's browser profile, kept for a rollback until P3's close-out
-infra/scrape/archive/
-infra/scrape/secrets/

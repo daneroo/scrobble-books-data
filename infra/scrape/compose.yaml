@@ -1,8 +1,6 @@
 # Run through the root Justfile (`just`). One service:
 #   scrape  the scraper (apps/scrape): cron, publishes goodreads.json to the
 #           public S3 object; writes only ./data/
-# Beside it: ./archive/ (the old app's logs and compare.log), which no service
-# mounts, writes or prunes; the operator deletes it.
 
 services:
   scrape:

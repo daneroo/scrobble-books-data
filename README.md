@@ -41,8 +41,8 @@ Browse the data in the browser (flatgithub.com is gone):
   if it changed; fails when it is over 48 hours old, or fails its CUE check),
   `unit.yml` (CI: `bun run ci`)
 - `Justfile` — the Docker recipes (`just` lists them)
-- `infra/` — `scrape/` (the Docker deployment: compose file, data, archive),
-  `s3/` (the S3 bucket's scripts)
+- `infra/` — `scrape/` (the Docker deployment: compose file, data), `s3/` (the
+  S3 bucket's scripts)
 - `thoughts/BACKLOG.md` — idea inbox
 - `docs/` — lasting reference (agent docs)
 - `docs/goodreads-schema.html` — the `goodreads.json` schema, field by field
