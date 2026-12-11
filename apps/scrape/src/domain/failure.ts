@@ -1,7 +1,6 @@
 /**
  * The failure the pure domain code (parsers, checks) throws; the Effect code
- * turns it into a `ScrapeError` (`../errors.ts`). Copied from
- * old-scraper:apps/scrape/src/failure.ts, without what only the old machinery used.
+ * turns it into a `ScrapeError` (`../errors.ts`).
  */
 export type Step =
   | "setup"

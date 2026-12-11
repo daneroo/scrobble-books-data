@@ -8,11 +8,10 @@ Terms (rate limit, WAF challenge, attempts): see [GLOSSARY.md](../GLOSSARY.md).
 
 ## Method
 
-`bash apps/scrape/waf-experiment.sh -c C --rate R` (the old app's, tag
-`old-scraper`; since merged into its `bun run publish`): attempt 1 is a full
-publish (15 list, 1451 review, 1451 book pages, saved session); after a failure
-it waits 60 s and reruns with `--cached` (only missing pages are fetched). One
-log per experiment in `data/logs/`.
+Run with an earlier scraper, which had `--cached` (fetch only missing pages).
+For each `-c C --rate R`: attempt 1 is a full publish (15 list, 1451 review,
+1451 book pages, saved session); after a failure, a wait of 60 s, then a rerun
+with `--cached`.
 
 ## Results
 

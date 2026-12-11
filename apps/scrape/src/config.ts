@@ -4,8 +4,7 @@ import { Config, Cron, Duration, Result, Schema } from "effect"
  * Every number that governs a run, read through Effect `Config` (by default
  * from the environment, `ConfigProvider.fromEnv`). Each is named with the
  * loop it governs, the Effect operator it is passed to and how it composes
- * with the others; the defaults are the old app's (`old-scraper:apps/scrape/src/limits.ts`,
- * the starting list).
+ * with the others.
  *
  * They are read once, when a run's request policy is built
  * (`RequestPolicy.layer`, `request-policy.ts`), so a bad value fails the run
@@ -27,13 +26,13 @@ import { Config, Cron, Duration, Result, Schema } from "effect"
  */
 
 /**
- * Requests in flight at most (the old `--concurrency`, `-c`): 3.
+ * Requests in flight at most (`-c`): 3.
  *
  * Passed to `Semaphore.make`: a request holds one permit (`withPermit`) from
  * its first turn under `rate` to its last attempt's end, its backoff waits
- * and any pause included, as the old app's workers did. So at most this many
- * requests are started and not yet done, and a stalled one holds its permit
- * for at most `attempts` × `requestTimeout` plus its waits, between pauses.
+ * and any pause included. So at most this many requests are started and
+ * not yet done, and a stalled one holds its permit for at most `attempts` ×
+ * `requestTimeout` plus its waits, between pauses.
  */
 export const concurrency = Config.schema(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1)), "SCRAPE_CONCURRENCY")
   .pipe(Config.withDefault(3))
@@ -42,8 +41,7 @@ export const concurrency = Config.schema(Schema.Int.check(Schema.isGreaterThanOr
 export const DEFAULT_CONCURRENCY = 3
 
 /**
- * Requests started per second at most, across all in flight (the old
- * `--rate`): 6; `none` is no cap.
+ * Requests started per second at most, across all in flight (`--rate`): 6; `none` is no cap.
  *
  * Passed to `RateLimiter.sleep` (`effect/persistence`, token bucket, limit 1
  * per `1 / rate` s): every attempt, retries included, takes the next turn,
@@ -86,7 +84,7 @@ export const attempts = Config.schema(Schema.Int.check(Schema.isGreaterThanOrEqu
 
 /**
  * The wait before retry n is n × this: 2 s, so 2, 4, 6, 8, 10 s, 30 s in all
- * (linear, as the old app).
+ * (linear).
  *
  * Passed to `Schedule.spaced`, its delay multiplied by the retry's number in
  * `Schedule.modifyDelay`; the schedule is `Effect.retry`'s. A `Retry-After`
@@ -127,7 +125,7 @@ export const retryAfterCeiling = Config.Duration("SCRAPE_RETRY_AFTER_CEILING").p
 
 /**
  * This many temporary failures in a row, across all requests, is
- * throttling: 10 (the old app's `failuresInARow`).
+ * throttling: 10.
  *
  * Counted in a shared `Ref` by every attempt that fails with a temporary
  * failure (a timeout, a network error, a 5xx, a 429), set back to 0 by any
@@ -144,8 +142,7 @@ export const failuresInARow = Config.schema(
 
 /**
  * More retries than this since the run's start or its last pause is
- * throttling: 100 (the old app's `retriesPerPass`; a pause replaces its
- * pass, so the count starts again after each).
+ * throttling: 100; the count starts again after each pause.
  *
  * Counted in the same shared `Ref` as `failuresInARow`, by every temporary
  * failure, and handled the same way: the one over it becomes `throttled`
@@ -158,9 +155,7 @@ export const retriesBeforePause = Config.schema(
 ).pipe(Config.withDefault(100))
 
 /**
- * How long every request waits after a WAF challenge or throttling: 80 s,
- * what the old app's restart took (its 60 s wait and about 20 s from a new
- * pass's start to its first book page).
+ * How long every request waits after a WAF challenge or throttling: 80 s.
  *
  * Passed to `Effect.sleep` by the request that met the trouble, inside the
  * `while` of the pause's `Effect.retry` (the outer one, around the
@@ -178,7 +173,7 @@ export const pauseLength = Config.Duration("SCRAPE_PAUSE_LENGTH").pipe(
 
 /**
  * When runs are scheduled, a cron expression in UTC: minute 4 of every
- * second hour, the old app's cron (the default below).
+ * second hour (the default below).
  *
  * Parsed with `Cron.parse`; `Cron.next` of the run's start, when its
  * request policy is built, is the bound on pauses: a pause is taken only
@@ -200,9 +195,8 @@ export const schedule = Config.schema(
  * while the run it started is still going: `postpone` (the default) or
  * `stop`. Either way, the fire time is logged with what was done.
  *
- * - `postpone`: the running run goes on; the fire time is skipped, as the
- *   old app's cron skips it, so the next run is at the first fire time
- *   after the running one ends.
+ * - `postpone`: the running run goes on; the fire time is skipped, so the
+ *   next run is at the first fire time after the running one ends.
  * - `stop`: the running run, in whichever step (monitor before, scrape,
  *   monitor diff), is interrupted (its child gets SIGTERM, and is waited
  *   for), then the fire time's run starts. A stopped run gets no diff.
@@ -218,8 +212,7 @@ export const schedule = Config.schema(
 export const overrun = Config.Literals(["postpone", "stop"], "SCRAPE_OVERRUN").pipe(Config.withDefault("postpone"))
 
 /**
- * Run logs kept: 100, about 8 days at a run every two hours, as the old
- * app's (`old-scraper:apps/scrape/src/logs.ts`).
+ * Run logs kept: 100, about 8 days at a run every two hours.
  *
  * Read when a run's log is set up (`RunLog.layer`, `run-log.ts`); when the
  * run ends, its log is archived, then every file in `data/scrape/logs/`
@@ -264,5 +257,3 @@ export const requestSettings = Config.all({
   pauseLength,
   schedule
 })
-
-export type RequestSettings = Config.Success<typeof requestSettings>

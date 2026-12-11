@@ -69,6 +69,8 @@ bun run ci       # the gate: dprint check, oxlint, markdownlint, tsc, bun test, 
 bun run fmt      # fix formatting (and the lint fixes it can) when ci fails
 bun run outdated # dependency updates (bun run outdated:fix to apply)
 bun run git:log  # scrape commits per day
+bun run e2e:replay # the scraper offline on the scrape recording in data/e2e/: identical or not
+bun run e2e:record # a full scrape of Goodreads, saved as the new scrape recording
 
 bun run scrape --help  # the scraper: the single entry point
 ```

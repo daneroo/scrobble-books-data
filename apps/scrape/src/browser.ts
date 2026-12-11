@@ -128,8 +128,7 @@ const browserOf = (browser: playwright.Browser): Browser => ({
 
 const tabOf = (context: playwright.BrowserContext, page: playwright.Page, origins: unknown): Tab => ({
   // the HTML, not every ad and image ("load"): `settle` then waits for the
-  // signed-in or signed-out marker (the old app's "load" timed out at 20 s
-  // in 11 of its 126 runs)
+  // signed-in or signed-out marker
   goto: (url) => call("goto", () => page.goto(url, { waitUntil: "domcontentloaded" })).pipe(Effect.asVoid),
   view: call("view", async () => ({ url: page.url(), html: await page.content() })),
   cookies: (url) => call("cookies", () => context.cookies(url)),
@@ -156,8 +155,8 @@ const tabOf = (context: playwright.BrowserContext, page: playwright.Page, origin
         })
     )
   ),
-  // the old app's `allWindowsClosed`: the context outlives its pages, so
-  // its storage state can still be read once the last window is closed
+  // the context outlives its pages, so its storage state can still be read
+  // once the last window is closed
   closed: Effect.callback<void>((resume) => {
     const done = () => resume(Effect.void)
     const check = () => {
@@ -183,7 +182,7 @@ const tabOf = (context: playwright.BrowserContext, page: playwright.Page, origin
 /** Goodreads' home page, where the session shows. */
 const HOME = "https://www.goodreads.com/"
 
-/** How long one step on the page (loading it, reading it) may take: the old app's 20 s per element. */
+/** How long one step on the page (loading it, reading it) may take. */
 const STEP_DEADLINE = Duration.seconds(20)
 /** How long the home page may take to show signed in or signed out (past a WAF challenge). */
 const SETTLE_DEADLINE = Duration.seconds(30)

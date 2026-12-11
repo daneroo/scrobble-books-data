@@ -23,8 +23,6 @@ const ROOT = `${import.meta.dir}/../../..`
 export const PATHS = {
   /** `goodreads.json`, written only by a passing run (CUE first). */
   output: `${ROOT}/data/scrape/goodreads.json`,
-  /** The pages, with `--save-pages`: beside `output`, as `bun run reference` reads a saved run. */
-  pages: `${ROOT}/data/scrape/pages`,
   /** One log per run, the last `SCRAPE_LOGS_KEPT` (default 100) kept. */
   logs: `${ROOT}/data/scrape/logs`,
   /** One block per run (`runs-log.ts`), appended, never pruned. */
@@ -34,8 +32,7 @@ export const PATHS = {
 }
 
 /**
- * The options of `bun run scrape`, with the old app's defaults
- * (`old-scraper:apps/scrape/src/cli.ts`). `-c` and `--rate` are optional: given, each
+ * The options of `bun run scrape`. `-c` and `--rate` are optional: given, each
  * overrides its environment variable (`withFlags`); left out, the
  * environment's value is used, else the default (`config.ts`).
  */
@@ -43,12 +40,6 @@ export const flags = {
   publish: Flag.Boolean("publish").pipe(
     Flag.withDescription(
       "After a passing run, upload data/scrape/goodreads.json to S3 (the key in secrets/S3.env), changed or not. A failed run uploads nothing; a failed upload fails the run."
-    ),
-    Flag.withDefault(false)
-  ),
-  savePages: Flag.Boolean("save-pages").pipe(
-    Flag.withDescription(
-      "Keep the raw pages in data/scrape/pages/ (emptied first), under the old app's names, so bun run reference data/scrape <out> reads them back."
     ),
     Flag.withDefault(false)
   ),
@@ -69,7 +60,6 @@ export const flags = {
 
 export type Flags = {
   readonly publish: boolean
-  readonly savePages: boolean
   /** `-c`, if given. */
   readonly concurrency: Option.Option<number>
   /** `--rate`, if given. */
@@ -79,14 +69,12 @@ export type Flags = {
 /**
  * What a real run runs on: Goodreads, signed in with the saved session
  * (read when built: signed out, the run fails before any request), its
- * rejected pages kept in `PATHS.rejected`, its pages also saved with
- * `--save-pages`; the request policy with `-c` and
+ * rejected pages kept in `PATHS.rejected`; the request policy with `-c` and
  * `--rate` over the other settings (`config.ts`, from the environment);
  * `goodreads.json` at `output`; with `--publish`, the S3 upload.
  */
 export const live = (flags: Flags, output = PATHS.output) => {
-  const fetched = PageSource.live.pipe(Layer.provide(RejectedPages.layer(PATHS.rejected)))
-  const pages = flags.savePages ? PageSource.saving(PATHS.pages).pipe(Layer.provide(fetched)) : fetched
+  const pages = PageSource.live.pipe(Layer.provide(RejectedPages.layer(PATHS.rejected)))
   return withPublisher(
     flags.publish,
     Layer.mergeAll(
@@ -99,8 +87,8 @@ export const live = (flags: Flags, output = PATHS.output) => {
 /**
  * `layer` and the upload: with `--publish`, the S3 upload, built before
  * `layer` (`provideMerge`; `mergeAll` builds side by side), so a missing S3
- * variable fails the run before the session is read or any request, as in
- * the old app; without, none.
+ * variable fails the run before the session is read or any request; without,
+ * none.
  */
 export const withPublisher = <A, E, R>(publish: boolean, layer: Layer.Layer<A, E, R>) =>
   publish ? layer.pipe(Layer.provideMerge(Publisher.s3())) : Layer.merge(layer, Publisher.none)
@@ -153,9 +141,7 @@ export const run = Effect.fn("run")(function*<R>(
 ) {
   const yesNo = (value: boolean) => (value ? "yes" : "no")
   yield* Effect.logInfo(
-    `scrape: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}, --save-pages ${
-      yesNo(flags.savePages)
-    }; goodreads.json: ${output}`
+    `scrape: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}; goodreads.json: ${output}`
   )
   const outcome = yield* Effect.gen(function*() {
     if (user === "") {

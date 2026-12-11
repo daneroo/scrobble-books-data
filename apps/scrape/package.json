@@ -3,7 +3,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "reference": "bun src/reference.ts",
+    "e2e:record": "bun --env-file=../../secrets/GOODREADS.env src/e2e.ts record",
+    "e2e:replay": "bun src/e2e.ts replay",
     "scrape": "bun --env-file=../../secrets/GOODREADS.env --env-file=../../secrets/S3.env src/main.ts",
     "cron": "bun src/cron.ts",
     "login": "bun src/login.ts",

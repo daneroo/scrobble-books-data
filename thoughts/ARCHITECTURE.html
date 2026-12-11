@@ -479,7 +479,7 @@
       <tr>
         <td><b>Behaviour kept, unless said</b></td>
         <td>
-          The dataset byte-identical by default; any change of behaviour named.
+          The dataset identical by default; any change of behaviour named.
         </td>
       </tr>
     </table>
@@ -608,103 +608,9 @@
 
     <h2>5. Blessing a change</h2>
     <p>
-      How do we know a new implementation is still right? Each kind of evidence
-      proves something and misses something; a change needs the evidence that
-      fits its kind, not all of it. Draft, to be settled with the owner.
+      The acceptance checks, each for the kind of change it blesses, are in
+      <code>AGENTS.md</code>, section Quality.
     </p>
-    <table>
-      <tr>
-        <th>Evidence</th>
-        <th>Proves</th>
-        <th>Misses, or costs</th>
-      </tr>
-      <tr>
-        <td><b>Tests on fakes</b> (175, 11 s, <code>TestClock</code>)</td>
-        <td>Logic and policies: retries, pauses, records, the composition.</td>
-        <td>Real HTML; real timing.</td>
-      </tr>
-      <tr>
-        <td>
-          <b>Frozen replay</b> (fake Goodreads → byte-identical to the old app's
-          frozen output; in CI)
-        </td>
-        <td>The whole pipeline's output is unchanged.</td>
-        <td>Only as real as the fake's pages, which we wrote.</td>
-      </tr>
-      <tr>
-        <td>
-          <b>Reference replay</b> (a run's saved real pages → byte-identical to
-          that run's output; local)
-        </td>
-        <td>Extraction on real HTML.</td>
-        <td>
-          Ages as Goodreads' HTML drifts: today's is from 2026-12-04, made by
-          the old app, 2,938 pages, local only.
-        </td>
-      </tr>
-      <tr>
-        <td>
-          <b>Shadow Run</b> (the candidate against live Goodreads, not
-          published; change capture diffs it against the published dataset)
-        </td>
-        <td>Everything, for real.</td>
-        <td>
-          An extra full scrape (load, WAF); real changes in between show up in
-          the diff.
-        </td>
-      </tr>
-      <tr>
-        <td>
-          <b>Production, with records and a rollback</b> (<code>runs.log</code>,
-          <code>changes.log</code>, later traces)
-        </td>
-        <td>
-          The Scrape's behaviour against Goodreads over time: the only evidence
-          for policy and traversal changes.
-        </td>
-        <td>
-          Slow (days); a bad Run reaches the consumer until the next good one.
-        </td>
-      </tr>
-    </table>
-    <table>
-      <tr>
-        <th>Kind of change</th>
-        <th>Blessed by</th>
-      </tr>
-      <tr>
-        <td>Restructuring, behaviour kept (most of axes A, C, D, G)</td>
-        <td>tests, frozen replay; reference replay if extraction code moved</td>
-      </tr>
-      <tr>
-        <td>Extraction or schema (axis F)</td>
-        <td>
-          tests, reference replay on a recent reference; every output difference
-          explained
-        </td>
-      </tr>
-      <tr>
-        <td>Scrape policy (rate, retries, pauses, timeouts)</td>
-        <td>tests on the test clock, then production over days</td>
-      </tr>
-      <tr>
-        <td>Traversal (axis B), records (axis E)</td>
-        <td>tests, then a shadow Run or production; the dataset identical</td>
-      </tr>
-    </table>
-    <div class="open">
-      <p>
-        <b>Is the reference mechanism good enough, or even needed?</b> It is the
-        only offline check of extraction on real HTML; without it, an extraction
-        change is checked only live. Its weakness is age. One option: a
-        production Run saves its pages now and then (<code>--save-pages</code>),
-        and the newest saved Run becomes the reference: never more than days
-        old, made by the current app, no extra load on Goodreads. Open: how
-        often, where it is kept (about 670 MB), whether the frozen replay is
-        still needed beside it (it is the one that runs in CI), and whether the
-        reference replay becomes a gate before each deploy.
-      </p>
-    </div>
 
     <h2>6. Then the climb</h2>
     <p>
@@ -746,7 +652,7 @@ bun run cron                      cron.ts: Schedule.cron, FiberHandle, overrun
       command and
       <code>--help</code>: <code>main.ts</code>, <code>cron.ts</code>,
       <code>monitor/monitor.ts</code>, <code>login.ts</code>, <code
-      >reference.ts</code>.
+      >e2e.ts</code>.
     </p>
 
     <h3>Lines</h3>
@@ -811,10 +717,6 @@ bun run cron                      cron.ts: Schedule.cron, FiberHandle, overrun
     <ul>
       <li>
         Are the concepts and their questions right now, and is one missing?
-      </li>
-      <li>
-        Blessing (section 5): is the evidence-by-kind table right, and what
-        becomes of the reference mechanism?
       </li>
       <li>Axis A first, then B?</li>
       <li>

@@ -36,10 +36,10 @@ const SidebarCounts = z.strictObject(
 
 /**
  * Parses a signed-in list page (`review/list/<user>`, table view). Every row
- * is validated with zod as it is parsed (S1).
+ * is validated with zod as it is parsed.
  *
  * Throws a `ScrapeFailure`: `layout-change` when a part of the page or a
- * row's cell is missing (S3), `parse-failure` when a value fails its schema.
+ * row's cell is missing, `parse-failure` when a value fails its schema.
  * Both name the page, and the row if there is one.
  */
 export function parseListPage(
@@ -220,7 +220,7 @@ function rawItem(
     isbn: text("isbn"),
     userRating: stars.attr("data-rating") !== undefined
       ? decimal(stars.attr("data-rating"))
-      // a book not yet published can't be rated: 0, as unrated (#28)
+      // a book not yet published can't be rated: 0, as unrated
       : stars.attr("data-pre-release") === "true"
       ? 0
       : undefined,
@@ -232,7 +232,7 @@ function rawItem(
     userTags: tags,
     averageRating: oneDecimal(text("avg_rating")),
     bookPublished: isoPublished(text("date_pub")),
-    // "1,280 pp" → "1280"; "unknown" → "0", as in the reference
+    // "1,280 pp" → "1280"; "unknown" → "0"
     numPages: pages === "unknown"
       ? "0"
       : (/^([\d,]+) pp$/.exec(pages)?.[1]?.replaceAll(",", "") ?? pages),

@@ -1,5 +1,4 @@
-// Copied from old-scraper:apps/scrape/src/list/scrape.ts, without fetchListPages (now
-// ../list-pages.ts, in Effect).
+// Pure; fetching the list pages is ../list-pages.ts, in Effect.
 import { ScrapeFailure } from "./failure.ts"
 import { EXCLUSIVE_SHELVES, type ExclusiveShelf } from "./goodreads.ts"
 import type { ListPage } from "./list-parse.ts"
@@ -13,9 +12,8 @@ export const PER_PAGE = 100
 export const MAX_PAGES = 400
 
 /**
- * A list page: all shelves, 100 per page, last updated first: the order of
- * the RSS feed, and of the reference copy (#31). An update on Goodreads
- * during a run shifts the pages, and the completeness checks fail that run.
+ * A list page: all shelves, 100 per page, last updated first. An update on
+ * Goodreads during a run shifts the pages, and the completeness checks fail that run.
  */
 export function listPageUrl(user: string, page: number): string {
   return `https://www.goodreads.com/review/list/${user}?shelf=%23ALL%23&per_page=${PER_PAGE}&sort=date_updated&order=d&page=${page}`
@@ -29,7 +27,7 @@ export interface Completeness {
 }
 
 /**
- * Checks that the list pages hold every book exactly once (C2, C3):
+ * Checks that the list pages hold every book exactly once:
  *
  * 1. every page's sidebar equals page 1's, its exclusive shelves and its
  *    tags, or the list changed during the run (`count-mismatch`);
@@ -135,18 +133,6 @@ export function checkCompleteness(pages: ReadonlyArray<ListPage>): Completeness 
   }
 
   return { counts, books: seen.size, pages: pages.length }
-}
-
-/** "counts match the sidebar: to-read 448, …; 1450 books on 15 pages" */
-export function formatCompleteness({
-  counts,
-  books,
-  pages
-}: Completeness): string {
-  const shelves = EXCLUSIVE_SHELVES.map(
-    (shelf) => `${shelf} ${counts[shelf]}`
-  ).join(", ")
-  return `counts match the sidebar: ${shelves}; ${books} books on ${pages} pages`
 }
 
 export function sum(counts: Record<ExclusiveShelf, number>): number {

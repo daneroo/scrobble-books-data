@@ -11,7 +11,7 @@ export const GOODREADS_CUE = `${import.meta.dir}/../../../cue/check-goodreads.cu
 /** Where a run's output goes. */
 export class Outputs extends Context.Service<Outputs, {
   /**
-   * Writes `goodreads` with the copied writer to a staged file beside the
+   * Writes `goodreads` with `serialize` to a staged file beside the
    * output, runs `cue vet` on it, and only then renames it over the output.
    * Any failure, a CUE failure (`cue-failure`) included, or an interruption,
    * leaves the output as it was; the staged file is always deleted.

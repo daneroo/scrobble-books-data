@@ -102,14 +102,13 @@ effectTest(
     Effect.gen(function*() {
       const args = scrapeArgs({
         publish: false,
-        savePages: true,
         concurrency: Option.some(2),
         rate: Option.some("0.5")
       })
       const { fiber, calls, lines } = yield* start({ args, took: () => "20 minutes" })
       expect(calls).toEqual([])
       expect(lines).toEqual([
-        "15:30:00 Info cron: schedule 4 0-22/2 * * * (UTC), overrun postpone; each run: bun run monitor before, bun run scrape --save-pages --concurrency 2 --rate 0.5, bun run monitor diff <its exit code>; next run 2026-11-16T16:04:00Z"
+        "15:30:00 Info cron: schedule 4 0-22/2 * * * (UTC), overrun postpone; each run: bun run monitor before, bun run scrape --concurrency 2 --rate 0.5, bun run monitor diff <its exit code>; next run 2026-11-16T16:04:00Z"
       ])
       yield* TestClock.adjust("6 hours")
       expect(scrapes(calls)).toEqual([
@@ -118,7 +117,6 @@ effectTest(
         ["20:04:00", "20:24:00", "exit 0"]
       ])
       expect(calls.find((call) => call.child === "scrape")!.args).toEqual([
-        "--save-pages",
         "--concurrency",
         "2",
         "--rate",
@@ -163,13 +161,13 @@ effectTest(
 
 test("the child gets only the flags the cron was given: -c or --rate left out stays out, so its environment applies", () => {
   const none = { concurrency: Option.none(), rate: Option.none() }
-  expect(scrapeArgs({ publish: false, savePages: false, ...none })).toEqual([])
-  expect(scrapeArgs({ publish: true, savePages: false, ...none })).toEqual(["--publish"])
-  expect(scrapeArgs({ publish: false, savePages: false, concurrency: Option.some(1), rate: Option.none() })).toEqual([
+  expect(scrapeArgs({ publish: false, ...none })).toEqual([])
+  expect(scrapeArgs({ publish: true, ...none })).toEqual(["--publish"])
+  expect(scrapeArgs({ publish: false, concurrency: Option.some(1), rate: Option.none() })).toEqual([
     "--concurrency",
     "1"
   ])
-  expect(scrapeArgs({ publish: false, savePages: false, concurrency: Option.none(), rate: Option.some("none") }))
+  expect(scrapeArgs({ publish: false, concurrency: Option.none(), rate: Option.some("none") }))
     .toEqual(["--rate", "none"])
 })
 

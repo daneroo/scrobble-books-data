@@ -76,8 +76,7 @@
   },
   "overrides": [
     {
-      // Copied from the old app (tag old-scraper) as is (its casts included); see
-      // thoughts/ARCHITECTURE.html (design axes)
+      // The domain code and the test helpers use type assertions (`as`).
       "files": ["apps/scrape/src/domain/**", "apps/scrape/src/testing/**"],
       "rules": { "typescript/no-unsafe-type-assertion": "off" }
     },

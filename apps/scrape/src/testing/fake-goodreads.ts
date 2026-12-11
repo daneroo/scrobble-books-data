@@ -3,8 +3,8 @@
  * scrubbed list page (`fixtures/list-page-1.html`), and review pages, with
  * no network.
  *
- * The list holds only the real exclusive shelves with their real counts as
- * seen in #28: to-read 448, currently-reading 8, read 786, did-not-finish 0,
+ * The list holds only the real exclusive shelves with their real counts:
+ * to-read 448, currently-reading 8, read 786, did-not-finish 0,
  * on-deck 208, 1450 books. Page 1 is the saved page itself; the other rows
  * are its rows again, under new review, book and work ids, on the shelves
  * needed to reach those counts, and last, the real rows of three ancient
@@ -32,25 +32,24 @@ export const SAVED_REVIEWS = {
   essentialism: "8869640622",
   /**
    * The other _Essentialism_: read in 2023, then rows of the Kindle edition
-   * in 2026; only its heading, review date and Reading Progress box
-   * (data/61-pages).
+   * in 2026; only its heading, review date and Reading Progress box.
    */
   otherEssentialism: "5557855762",
   /**
    * _The Diamond Age_: read 3 times, started, progress, finished; only its
-   * heading, review date and Reading Progress box (data/61-pages).
+   * heading, review date and Reading Progress box.
    */
   diamondAge: "426793453",
   /**
    * _The Great Code_: marked read, with no dates: an undated "Finished
    * Reading" row and no "Started Reading"; only its heading, review date and
-   * Reading Progress box (data/61-pages).
+   * Reading Progress box.
    */
   greatCode: "231375252",
   /**
    * _Critique of Pure Reason_: currently reading, and tagged long-term, with
    * its "Shelved as: long-term" row; only its heading, review date and
-   * Reading Progress box (data/61-pages, `-long-term`).
+   * Reading Progress box.
    */
   critique: "4039959353"
 } as const
@@ -159,7 +158,7 @@ export function bookPage(row: Row): string {
 /** The user id in the scrubbed fixture. */
 export const FIXTURE_USER = "1000000"
 
-/** The real counts (#28), in sidebar order. */
+/** The real counts, in sidebar order. */
 export const REAL_COUNTS: Readonly<Record<ExclusiveShelf, number>> = {
   "to-read": 448,
   "currently-reading": 8,
@@ -359,8 +358,8 @@ export function countsOf(rows: ReadonlyArray<Row>): Record<ExclusiveShelf, numbe
 
 /**
  * A list page: the saved page's frame, with these rows and sidebar counts;
- * each tag's sidebar count is its rows' in `list`, the whole list, as on the
- * captured page (data/61-pages/list-p12-long-term.html: "long-term (1)").
+ * each tag's sidebar count is its rows' in `list`, the whole list, as on
+ * Goodreads ("long-term (1)").
  */
 export function renderPage(
   rows: ReadonlyArray<Row>,

@@ -1,9 +1,8 @@
-// Copied from old-scraper:apps/scrape/src/outputs.ts: the writer (`serialize`) and what
-// a CUE failure reports, as pure functions; writing the file and running CUE
-// are ../outputs.ts, in Effect.
+// The writer (`serialize`) and what a CUE failure reports, as pure functions;
+// writing the file and running CUE are ../outputs.ts, in Effect.
 import type { Goodreads } from "./goodreads.ts"
 
-/** Deterministic (S8): 2-space JSON, as the published files have always been. */
+/** Deterministic: 2-space JSON, as the published files have always been. */
 export function serialize(value: Goodreads): string {
   return JSON.stringify(value, null, 2)
 }

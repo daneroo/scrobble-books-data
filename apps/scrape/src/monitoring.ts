@@ -9,7 +9,7 @@ import type { ScrapeError } from "./errors.ts"
  * Where the lines go (stdout, the run's log file) is `run-log.ts`.
  */
 
-/** A stage's progress is logged at most this often, as the old app's stdout. */
+/** A stage's progress is logged at most this often. */
 export const PROGRESS_EVERY = Duration.seconds(10)
 
 /** The stage a page's URL belongs to: `list`, `review` or `book`. */
@@ -163,8 +163,7 @@ export const countOf = (counts: ReadonlyArray<MetricCount>, attribute: string, v
 
 /**
  * `attempt`, measured: its outcome and time go to the metrics, and one line
- * to the log at debug level (the log file, not stdout), as the old app's
- * per-request lines.
+ * to the log at debug level (the log file, not stdout).
  */
 export const measured = <A>(url: string, attempt: Effect.Effect<A, ScrapeError>) =>
   Clock.currentTimeMillis.pipe(Effect.flatMap((start) =>

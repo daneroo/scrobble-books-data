@@ -33,5 +33,6 @@
 - **Saved session**: a Goodreads session saved as a file by a sign-in, its only
   writer; every run, in a container or not, reads it and never changes it. The
   scraper never signs in.
-- **Reference run**: a run saved with its pages and `goodreads.json`, which the
-  scraper must reproduce offline, byte for byte.
+- **Scrape recording**: every page of one scrape of Goodreads, saved with the
+  `goodreads.json` made from them; replaying it offline must give an identical
+  `goodreads.json`.

@@ -2,12 +2,12 @@ import { S3Client } from "bun"
 import { Config, Context, Effect, Layer, Redacted } from "effect"
 import { ScrapeError } from "./errors.ts"
 
-/** The object's key in the bucket: the old app's (`old-scraper:apps/scrape/src/upload.ts`). */
+/** The object's key in the bucket. */
 const OBJECT_KEY = "goodreads.json"
 
 /**
  * `--publish`: uploads a passing run's `goodreads.json` to the one public S3
- * object (`infra/s3/`), as the old app does (`old-scraper:apps/scrape/src/upload.ts`).
+ * object (`infra/s3/`).
  */
 export class Publisher extends Context.Service<Publisher, {
   /** Uploads the file at `path`; succeeds with where it went. */
@@ -22,9 +22,9 @@ export class Publisher extends Context.Service<Publisher, {
   /**
    * The upload with Bun's `S3Client` (Effect has none), the app key and its
    * bucket read from the environment (`secrets/S3.env`) when the layer is
-   * built: one unset or empty fails the run there (`missing-credentials`). No `AWS_*` variable or profile is used. Not retried, as in
-   * the old app. `endpoint` is for tests only (a fake S3); a real run uses
-   * AWS's.
+   * built: one unset or empty fails the run there (`missing-credentials`).
+   * No `AWS_*` variable or profile is used. Not retried. `endpoint` is for
+   * tests only (a fake S3); a real run uses AWS's.
    */
   static readonly s3 = ({ endpoint }: { endpoint?: string } = {}) =>
     Layer.effect(
@@ -36,8 +36,7 @@ export class Publisher extends Context.Service<Publisher, {
           S3_BUCKET: Config.String("S3_BUCKET").pipe(Config.withDefault("")),
           S3_REGION: Config.String("S3_REGION").pipe(Config.withDefault(""))
         })
-        // unset or empty, every one named, as the old app and a missing
-        // GOODREADS_USER report it
+        // unset or empty, every one named, as for a missing GOODREADS_USER
         const missing = Object.entries(env)
           .filter(([, value]) => (Redacted.isRedacted(value) ? Redacted.value(value) : value) === "")
           .map(([name]) => name)
