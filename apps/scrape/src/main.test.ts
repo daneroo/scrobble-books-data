@@ -48,8 +48,7 @@ const paths = (): Paths => ({
   output: join(dir, "goodreads.json"),
   logs: join(dir, "logs"),
   runs: join(dir, "runs.log"),
-  changes: join(dir, "changes.log"),
-  retired: [join(dir, "monitor")]
+  changes: join(dir, "changes.log")
 })
 
 /** A "before" that fails with `reason`, as a failed S3 fetch. */

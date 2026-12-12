@@ -71,8 +71,6 @@ export type Paths = {
   readonly runs: string
   /** One block per run: change capture (`change-capture/`). */
   readonly changes: string
-  /** Leftover folders, removed at each run's start if present. */
-  readonly retired?: ReadonlyArray<string>
 }
 
 /**
@@ -87,8 +85,6 @@ export const PATHS = {
   runs: `${ROOT}/data/scrape/runs.log`,
   /** Appended, never pruned. */
   changes: `${ROOT}/data/scrape/changes.log`,
-  /** Leftover: the folder of the old monitor command's files. */
-  retired: [`${ROOT}/data/scrape/monitor`],
   /** Rejected pages' bodies, kept across runs: the last `SCRAPE_REJECTED_KEPT` (default 100). */
   rejected: `${ROOT}/data/scrape/rejected`
 }
@@ -283,7 +279,7 @@ const recordRun = ({ paths, user }: { paths: Paths; user: string }) => <A, R>(ru
       // when it ends
       // oxlint-disable-next-line effecttsgo/strict-effect-provide
       Effect.provide(
-        RunLog.layer({ dir: paths.logs, runs: paths.runs, secrets: [user], retired: paths.retired ?? [] })
+        RunLog.layer({ dir: paths.logs, runs: paths.runs, secrets: [user] })
       ),
       Effect.provideService(Metric.MetricRegistry, new Map())
     )
@@ -332,7 +328,7 @@ const RUN_HELP =
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the pause ends before the run's timeout.
 
-Change capture: when the run starts, the public S3 object (a plain anonymous GET of MONITOR_BEFORE_URL, by default the object the mirror reads, at most 30 s; a failure never stops the run) is the "before". When the run ends, one block is appended to data/scrape/changes.log (kept forever, never pruned): what changed from the before to the records the run wrote, or "no changes"; "no before: <why>"; "run failed (<why>): nothing published"; or "run stopped: nothing published". A changes block: a header (time, the before's source and Last-Modified, book counts), WARN: lines first (more than 10 books added or removed, or one field changed on more than 50 books; also logged as warnings, never stopping anything), + added and ~ changed (each changed field on its own line, old → new; a list, an object or a string over 80 characters only as its length) in the new order, then - removed, titles cut at 30 characters, then "order: N moved" for books that moved relative to the others, with their old and new positions.
+Change capture: when the run starts, the public S3 object (a plain anonymous GET of the object the mirror reads, at most 30 s; a failure never stops the run) is the "before". When the run ends, one block is appended to data/scrape/changes.log (kept forever, never pruned): what changed from the before to the records the run wrote, or "no changes"; "no before: <why>"; "run failed (<why>): nothing published"; or "run stopped: nothing published". A changes block: a header (time, the before's source and Last-Modified, book counts), WARN: lines first (more than 10 books added or removed, or one field changed on more than 50 books; also logged as warnings, never stopping anything), + added and ~ changed (each changed field on its own line, old → new; a list, an object or a string over 80 characters only as its length) in the new order, then - removed, titles cut at 30 characters, then "order: N moved" for books that moved relative to the others, with their old and new positions.
 
 The run record: stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses and failures; data/scrape/logs/ gets one log per run with every line (each attempt's included), run.log while it runs, then run-until-<end>.log, the last SCRAPE_LOGS_KEPT (default 100) kept. Every run, passing, failed or stopped (SIGINT, SIGTERM), ends with its block, appended to data/scrape/runs.log (kept forever, never pruned) and logged: start and end (UTC), PASS, FAIL or STOPPED, time taken, books written, published, not published or upload failed (its reason); attempts by outcome; requests ok on the first try, retried then ok, or out of attempts; pauses by cause, the time paused, and Retry-After holds with the time held; the session's first read (first try or after retries) and its checks after pauses, ok or failed; each stage's latency (p50, p95, max); a failure's message, and the rejected page kept for it, if any; last, the memory the process holds after the run (rss and heap, after Chromium closed and a forced garbage collection). A run that finds the log of one that did not end first appends a DID NOT END block for it: its start, last write and last log line. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each.
 

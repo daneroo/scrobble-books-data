@@ -1,4 +1,4 @@
-import { Cause, Clock, Config, Effect, Exit, FileSystem, type Result, Schema } from "effect"
+import { Cause, Clock, Effect, Exit, FileSystem, type Result, Schema } from "effect"
 import { changes, type Entry, parse } from "./changes.ts"
 
 /**
@@ -36,7 +36,7 @@ const minute = (millis: number) => new Date(millis).toISOString().slice(0, 16).r
  * from: the one place that decides it.
  *
  * The public S3 object, fetched at the run's start (a plain anonymous HTTPS
- * GET of `MONITOR_BEFORE_URL`, by default the object the mirror reads), its
+ * GET of `MIRROR_URL`, the object the mirror reads), its
  * `Last-Modified` as where it came from: the last good publish, and it
  * works from a fresh deployment, with nothing kept locally.
  *
@@ -45,10 +45,9 @@ const minute = (millis: number) => new Date(millis).toISOString().slice(0, 16).r
  * `captureChanges` takes what it yields, and its block shows its `from`.
  */
 export const beforeSource: Effect.Effect<Before, BeforeFailed> = Effect.gen(function*() {
-  const url = yield* Config.String("MONITOR_BEFORE_URL").pipe(Config.withDefault(MIRROR_URL))
   const failed = (why: string) => new BeforeFailed({ reason: `S3 fetch failed (${why})` })
   const response = yield* Effect.tryPromise({
-    try: (signal) => fetch(url, { signal }),
+    try: (signal) => fetch(MIRROR_URL, { signal }),
     catch: (e) => failed(e instanceof Error ? e.message : String(e))
   })
   if (!response.ok) return yield* failed(`HTTP ${response.status}`)
@@ -62,8 +61,7 @@ export const beforeSource: Effect.Effect<Before, BeforeFailed> = Effect.gen(func
   Effect.timeoutOrElse({
     duration: FETCH_TIMEOUT,
     orElse: () => Effect.fail(new BeforeFailed({ reason: `S3 fetch failed (no answer in ${FETCH_TIMEOUT})` }))
-  }),
-  Effect.catchTag("ConfigError", (e) => Effect.fail(new BeforeFailed({ reason: `MONITOR_BEFORE_URL: ${e.message}` })))
+  })
 )
 
 /** The "before" as entries, and where it came from. */

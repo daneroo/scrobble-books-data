@@ -153,30 +153,6 @@ effectTest(
 )
 
 effectTest(
-  "a leftover scrape.log still gets its DID NOT END block, and the old scrape-until archives are deleted",
-  () =>
-    Effect.gen(function*() {
-      yield* Effect.promise(async () => {
-        const live = join(dir, "scrape.log")
-        await writeFile(live, "a scrape that did not end\n")
-        const at = new Date(Date.UTC(2026, 11, 4, 12, 30, 5))
-        await utimes(live, at, at)
-        await writeFile(join(dir, "scrape-until-2026-12-04T10-26-00Z.log"), "an old scrape\n")
-        await writeFile(join(dir, "scrape-until-2026-12-04T09-26-00Z-interrupted.log"), "an old stopped scrape\n")
-      })
-      const { files } = yield* logged(Effect.logInfo("the first run"))
-      expect(files).toEqual([
-        "run-until-1970-01-01T00-00-00Z.log",
-        "run-until-2026-12-04T12-30-05Z-interrupted.log"
-      ])
-      expect((yield* Effect.promise(() => readFile(runs, "utf8"))).split("\n").slice(0, 2)).toEqual([
-        "--- ? → 2026-12-04 12:30Z  DID NOT END",
-        "last log  a scrape that did not end"
-      ])
-    })
-)
-
-effectTest(
   "a runs.log that cannot be written stops neither the run nor the archiving of a leftover run.log; it is said, and both blocks still reach stdout and the run's log",
   () =>
     Effect.gen(function*() {
