@@ -21,7 +21,7 @@ const reader = (results: Array<Read>) => {
 
 const signedIn = (cookie: string): Read => Effect.succeed({ cookie, userAgent: "Chrome" })
 const signedOut: Read = Effect.fail(
-  new ScrapeError({ step: "login", mode: "signed-out", detail: "run bun run login", url: "https://www.goodreads.com/" })
+  new ScrapeError({ step: "login", mode: "signed-out", detail: "run just login", url: "https://www.goodreads.com/" })
 )
 
 effectTest(
@@ -38,11 +38,11 @@ effectTest(
 )
 
 effectTest(
-  "signed out when the run starts, it fails as signed-out before anything else, saying to run bun run login",
+  "signed out when the run starts, it fails as signed-out before anything else, saying to run just login",
   () =>
     Effect.gen(function*() {
       const error = yield* Effect.flip(Effect.void.pipe(Effect.provide(Session.fromReader(reader([signedOut]).read))))
-      expect(error).toMatchObject({ step: "login", mode: "signed-out", detail: "run bun run login" })
+      expect(error).toMatchObject({ step: "login", mode: "signed-out", detail: "run just login" })
     })
 )
 
@@ -136,7 +136,7 @@ afterEach(async () => {
 })
 
 effectTest(
-  "with no saved session file, the read fails as signed-out, saying to run bun run login in apps/scrape/, and opens no browser",
+  "with no saved session file, the read fails as signed-out, saying to run just login, and opens no browser",
   () =>
     Effect.gen(function*() {
       const chromium = fakeChromium()
@@ -146,7 +146,7 @@ effectTest(
       expect(error).toMatchObject({
         step: "login",
         mode: "signed-out",
-        detail: `no saved session (${join(dir, "auth.json")}): run bun run login in apps/scrape/`
+        detail: `no saved session (${join(dir, "auth.json")}): run just login`
       })
       expect(chromium.events()).toEqual([])
     })
@@ -203,14 +203,14 @@ effectTest(
 )
 
 effectTest(
-  "a saved session signed out fails the read as signed-out, saying to run bun run login in apps/scrape/",
+  "a saved session signed out fails the read as signed-out, saying to run just login",
   () =>
     Effect.gen(function*() {
       const { chromium, read } = yield* saved({ page: () => homePage("signed-out") })
       expect(yield* Effect.flip(read)).toMatchObject({
         step: "login",
         mode: "signed-out",
-        detail: "run bun run login in apps/scrape/",
+        detail: "run just login",
         url: "https://www.goodreads.com/"
       })
       expect(chromium.open()).toBe(0)

@@ -1,11 +1,10 @@
-import { BunRuntime, BunServices } from "@effect/platform-bun"
-import { Clock, Console, Effect, FileSystem, Layer, Path, Schema } from "effect"
+import { Clock, Console, Effect, FileSystem, Path, Schema } from "effect"
 import { Command } from "effect/cli"
-import { type BrowserError, Chromium, openGoodreads, signIn } from "./browser.ts"
+import { type BrowserError, openGoodreads, signIn } from "./browser.ts"
 import type { PageState } from "./domain/classify.ts"
 import { SESSION_DIR } from "./session.ts"
 
-/** `bun run login` failed, exit 1: the check could not tell, or the sign-in failed. Already printed. */
+/** `scraper login` failed, exit 1: the check could not tell, or the sign-in failed. Already printed. */
 export class LoginError extends Schema.TaggedError<LoginError>()("LoginError", {
   detail: Schema.String
 }) {}
@@ -40,7 +39,7 @@ const isDated = (name: string) => name.startsWith("auth.") && name.endsWith(".js
 const fail = (detail: string) => Console.error(detail).pipe(Effect.andThen(Effect.fail(new LoginError({ detail }))))
 
 /**
- * `bun run login` on the session folder `dir`, the saved session its
+ * `scraper login` on the session folder `dir`, the saved session its
  * `auth.json`. It prints the status only, never the session.
  *
  * 1. Checks `auth.json` headless, as a run reads it. Signed in: nothing to
@@ -104,7 +103,7 @@ export const login = Effect.fn("login")(function*(dir: string) {
   return yield* fail(`the check couldn't tell (${detail}): ${kept}`)
 }, Effect.catchTag("PlatformError", (e) => fail(`the session folder: ${e.message}`)))
 
-/** `bun run login` on the session folder `dir` (default `secrets/session/`); `--help` runs nothing. */
+/** `scraper login` on the session folder `dir` (default `secrets/session/`); `--help` runs nothing. */
 export const command = (dir = SESSION_DIR) =>
   Command.make("login", {}, () => login(dir)).pipe(
     Command.withDescription(
@@ -113,14 +112,6 @@ export const command = (dir = SESSION_DIR) =>
 First it checks auth.json headless, as a run reads it. Signed in: prints "signed in, nothing to do" and exits 0, no browser. Challenged by the WAF, or anything else it cannot tell: says so and exits 1, no browser; try again later. Signed out, or no file: a visible browser opens at the Goodreads home page, preloaded with the old auth.json if there is one. Sign in, then close the window.
 
 Closing it saves the session (if the browser quit or crashed instead, the last snapshot of its cookies, taken in memory after every page load and every 5 s) as auth.<UTC time>-pending.json and checks it headless, then names it by what it shows (-signed-in, -signed-out, -waf-challenge…). Signed in, it becomes auth.json; otherwise auth.json is unchanged, and the file is kept as a failed one (the last ${FAILED_KEPT} kept). Prints the status only, never the session. Exits 0 signed in or signed out, 1 when a check could not tell or the sign-in failed.`
-    )
+    ),
+    Command.withShortDescription("Sign in by hand, on the host: writes secrets/session/auth.json")
   )
-
-if (import.meta.main) {
-  command().pipe(
-    Command.run({ version: "0.0.0" }),
-    Effect.provide(Layer.merge(Chromium.playwright, BunServices.layer)),
-    // login prints its own failures
-    BunRuntime.runMain({ disableErrorReporting: true })
-  )
-}

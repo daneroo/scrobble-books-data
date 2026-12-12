@@ -124,7 +124,7 @@ export class PageSource extends Context.Service<PageSource, {
   /**
    * The pages `PageSource` returns, each also written to `dir` under its
    * saved-page name (`pageFileName`), so `PageSource.saved` reads `dir` back:
-   * how `bun run e2e:record` saves a scrape recording's pages. `dir` is
+   * how `bun run e2e record` saves a scrape recording's pages. `dir` is
    * emptied first, so it holds this run's pages only. A page that cannot be
    * written fails as `error`.
    */
@@ -154,7 +154,7 @@ export class PageSource extends Context.Service<PageSource, {
     )
 
   /**
-   * Pages from a scrape recording's `pages/` (`bun run e2e:replay`), each URL
+   * Pages from a scrape recording's `pages/` (`bun run e2e replay`), each URL
    * read from the file it was saved under (its `pageFileName`:
    * `list-pNN.html`, `review-<id>.html`, `book-<bookId>.html`). A saved page
    * is one the scrape accepted, so its body is returned as it is. A URL

@@ -3,7 +3,7 @@
 Canonical instructions for agents and humans. `CLAUDE.md` points here.
 
 scrobble-books-data scrapes Goodreads reading data into
-`data/scrape/goodreads.json`. `bun run publish` uploads it to one public S3
+`data/scrape/goodreads.json`. A run with `--publish` uploads it to one public S3
 object; `mirror-scrape-s3.yml` commits that object to `main` as the root
 `goodreads.json` when it changed, and fails when it is over 48 hours old.
 
@@ -35,10 +35,10 @@ The four acceptance checks come first, each for the changes it blesses:
 - `bun run ci` — after every edit, before every commit, at the root (the only
   one): dprint, oxlint, markdownlint, `tsc`, `bun test` (on the fake Goodreads,
   against the frozen fixtures, no network), CUE
-- `bun run e2e:replay` — before every commit touching the app: the scraper
+- `bun run e2e replay` — before every commit touching the app: the scraper
   offline on the scrape recording in `data/e2e/` must give an identical
   `goodreads.json`; no recording: say so, never skip it silently
-- `bun run e2e:record` — only when the owner asks: a full scrape of Goodreads
+- `bun run e2e record` — only when the owner asks: a full scrape of Goodreads
   that replaces the recording
 - fetching, retries, the cron and change capture — tests on `TestClock` before
   the change lands, then judged after deploy on `runs.log` and `changes.log`
@@ -49,15 +49,20 @@ The four acceptance checks come first, each for the changes it blesses:
 ## Layout
 
 The root holds tooling, agent and docs files, the published `goodreads.json`
-(git's copy of the S3 object, which no run writes) and the operator commands,
-which forward to the one app, `apps/scrape` (run in `apps/scrape/`, so path
-arguments are relative to it).
+(git's copy of the S3 object, which no run writes), and every command:
+
+- production in the `Justfile` (`just` lists them): the Docker recipes, the one
+  way to operate `infra/scrape/compose.yaml`, and `just login`, on the host,
+  outside any container;
+- everything else in the root `package.json` (the app's has no scripts):
+  `scraper` and `e2e` run Bun in `apps/scrape/` with the secrets' `--env-file`,
+  so path arguments are relative to it.
 
 ```text
 apps/scrape/          the scraper (below)
 data/                 local, gitignored
   scrape/             the scraper's folder
-  e2e/                the scrape recording (`bun run e2e:record`)
+  e2e/                the scrape recording (`bun run e2e record`)
 infra/scrape/         the Docker deployment: compose.yaml, data/ (the scraper's
                       folder, mounted at the app's data/scrape/)
 infra/s3/             the S3 bucket's scripts: the user runs them, agents never
@@ -70,8 +75,6 @@ thoughts/             temporary: ARCHITECTURE.html (the brief), BACKLOG.md
 - The app's runs write only to the scraper's folder: `goodreads.json`, `logs/`,
   `rejected/`, `runs.log` (one block per run), `changes.log` (one block per run,
   what changed book by book).
-- `Justfile` — Docker only, the one way to operate `infra/scrape/compose.yaml`
-  (`just` lists the recipes).
 - `thoughts/ARCHITECTURE.html` — the architecture brief (draft): concepts,
   criteria, design axes; read it before changing the app's structure.
 - `docs/adr/` — read the ones touching an area before changing it, and say so
@@ -79,17 +82,18 @@ thoughts/             temporary: ARCHITECTURE.html (the brief), BACKLOG.md
 
 ## The scraper
 
-`apps/scrape/`, in Effect v4, the only scraper. Each operator command (`scrape`,
-`publish`, `cron`, `login`, `e2e`) explains itself with `--help`; every setting
-is in `src/config.ts`. Read both before changing or running one.
+`apps/scrape/`, in Effect v4, the only scraper. Two entry points: `scraper`
+(`run`, `cron`, `login`, in `src/main.ts`) and `e2e` (`record`, `replay`); each
+command explains itself with `--help`, and every setting is in `src/config.ts`.
+Read both before changing or running one.
 
 - A run is one Bun process (apart from Chromium): the work (scrape, then
   publish) wrapped by change capture and the run record, at the top of
   `src/main.ts`; `cron` repeats it at each fire time, in the same process.
-- The saved session `secrets/session/auth.json` is written only by
-  `bun run login`, outside any container, and read by every run (why:
-  `docs/adr/0002-auth-as-storage-state.md`). Agents run `login` with `--help`
-  only.
+- The saved session `secrets/session/auth.json` is written only by `just login`,
+  outside any container, and read by every run (why:
+  `docs/adr/0002-auth-as-storage-state.md`). Agents run `just login` (and
+  `scraper login`) with `--help` only.
 - `src/change-capture/` imports nothing from the rest of the app (a test
   checks), so it can be removed with its line in `src/main.ts`.
 

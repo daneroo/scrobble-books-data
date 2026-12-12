@@ -62,7 +62,7 @@ export const replaying = (dir: string) =>
 export const replay = Effect.fn("replay")(function*(dir: string) {
   const [recorded, output] = [`${dir}/goodreads.json`, `${dir}-replay/goodreads.json`]
   const missing = [`${dir}/pages`, recorded].find((needed) => !existsSync(needed))
-  if (missing !== undefined) return yield* failed("no-recording", `${missing} is missing: run bun run e2e:record first`)
+  if (missing !== undefined) return yield* failed("no-recording", `${missing} is missing: run bun run e2e record first`)
   yield* removed(`${dir}-replay`)
   // any user will do: saved list pages are named by number only
   const run = yield* scrape("saved").pipe(Effect.provideService(References.MinimumLogLevel, "Error"))
@@ -119,8 +119,9 @@ const replayCommand = Command.make("replay", {}, () =>
   })).pipe(
     Command.provide(replaying(RECORDING)),
     Command.withDescription(
-      "The scraper offline on the scrape recording in data/e2e/: writes its goodreads.json to data/e2e-replay/ (CUE first) and compares it with the recording's. Identical: one line, data/e2e-replay/ deleted, exit 0. Different: where the first difference is and both paths, data/e2e-replay/ kept until the next replay, exit 1. No recording: run bun run e2e:record first."
-    )
+      "The scraper offline on the scrape recording in data/e2e/: writes its goodreads.json to data/e2e-replay/ (CUE first) and compares it with the recording's. Identical: one line, data/e2e-replay/ deleted, exit 0. Different: where the first difference is and both paths, data/e2e-replay/ kept until the next replay, exit 1. No recording: run bun run e2e record first."
+    ),
+    Command.withShortDescription("The scraper offline on the scrape recording: identical or not")
   )
 
 const recordCommand = Command.make("record", {}, () =>
@@ -135,8 +136,9 @@ const recordCommand = Command.make("record", {}, () =>
       )
     ),
     Command.withDescription(
-      "One real scrape of Goodreads, as bun run scrape does it (the saved session, GOODREADS_USER from secrets/GOODREADS.env, every setting from the environment: src/config.ts), saving every page in data/e2e.new/ with the goodreads.json made from them (CUE first), then swapped in for the scrape recording in data/e2e/, the previous one deleted. Never publishes; logs only to the terminal, no runs.log or changes.log. A failure leaves data/e2e/ as it was; the next record deletes data/e2e.new/ first. Rejected pages go to data/scrape/rejected/, as for any scrape, and the last line names them."
-    )
+      "One real scrape of Goodreads, as scraper run does it (the saved session, GOODREADS_USER from secrets/GOODREADS.env, every setting from the environment: src/config.ts), saving every page in data/e2e.new/ with the goodreads.json made from them (CUE first), then swapped in for the scrape recording in data/e2e/, the previous one deleted. Never publishes; logs only to the terminal, no runs.log or changes.log. A failure leaves data/e2e/ as it was; the next record deletes data/e2e.new/ first. Rejected pages go to data/scrape/rejected/, as for any scrape, and the last line names them."
+    ),
+    Command.withShortDescription("A real scrape of Goodreads, saved as the new scrape recording")
   )
 
 export const command = Command.make("e2e").pipe(

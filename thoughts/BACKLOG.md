@@ -9,11 +9,6 @@ Unvetted: what was seen in the code, not moves. They feed the design axes of
 `thoughts/ARCHITECTURE.html`; none is worked on its own until its axis is
 decided.
 
-- [ ] processes — a cron run is four Bun processes (`cron.ts` starts
-      `monitor before`, `scrape`, `monitor diff` through `package.json`
-      scripts); state passes through `monitor/before.json` and exit codes;
-      secrets come from `package.json`'s `--env-file`. Axes A (composition), G
-      (entry and settings).
 - [ ] run-outcome — how a run ended is written to global metrics, then read back
       by string attributes in the logger layer's finalizer to build `runs.log`;
       finalizer order carries meaning. Axes A (composition), E (records).

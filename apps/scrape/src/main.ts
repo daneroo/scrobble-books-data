@@ -14,9 +14,11 @@ import {
   Schedule
 } from "effect"
 import { Command, Flag } from "effect/cli"
+import { Chromium } from "./browser.ts"
 import { type Before, type BeforeFailed, beforeSource, captureChanges } from "./change-capture/capture.ts"
 import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
+import * as login from "./login.ts"
 import { failures, increment, publishes, runEnds } from "./monitoring.ts"
 import { Outputs } from "./outputs.ts"
 import { PageSource } from "./page-source.ts"
@@ -29,8 +31,9 @@ import { Session } from "./session.ts"
 
 // The top level. A run is the work (scrape, then publish), watched by
 // change capture (`changes.log`) and the run record (`runs.log`), in this
-// one Bun process (apart from Chromium). `bun run scrape` does one run
-// now; `bun run cron` one at each fire time.
+// one Bun process (apart from Chromium). The `scraper` entry point:
+// `scraper run` does one run now; `scraper cron` one at each fire time;
+// `scraper login` signs in (`login.ts`).
 
 /**
  * One run at each fire time of `schedule`, until stopped (SIGTERM,
@@ -102,7 +105,7 @@ export type Setup<R> = {
 }
 
 /**
- * The options of `bun run scrape` and `bun run cron`. `-c` and `--rate` are optional: given, each
+ * The options of `scraper run` and `scraper cron`. `-c` and `--rate` are optional: given, each
  * overrides its environment variable (`withFlags`); left out, the
  * environment's value is used, else the default (`config.ts`).
  */
@@ -324,7 +327,7 @@ const liveSetup = (flags: Flags) =>
 
 /** What a run does and writes, for both commands' `--help`. */
 const RUN_HELP =
-  `A run uses the saved Goodreads session, secrets/session/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run bun run login in apps/scrape/), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape/goodreads.json (not the repo's, which is the mirror's), checked by CUE first; with --publish, it uploads it. Any failure is named and fails the run; one before that write leaves that file as it was, while a failed upload, after it, keeps the new one. A run not ended within SCRAPE_RUN_TIMEOUT (default 55m) is stopped and fails.
+  `A run uses the saved Goodreads session, secrets/session/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run just login, on the host), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape/goodreads.json (not the repo's, which is the mirror's), checked by CUE first; with --publish, it uploads it. Any failure is named and fails the run; one before that write leaves that file as it was, while a failed upload, after it, keeps the new one. A run not ended within SCRAPE_RUN_TIMEOUT (default 55m) is stopped and fails.
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the pause ends before the run's timeout.
 
@@ -334,14 +337,15 @@ The run record: stdout shows each stage's progress at most every 10 s, retries, 
 
 GOODREADS_USER is read from secrets/GOODREADS.env, the S3 key from secrets/S3.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
 
-export const command = Command.make("scrape", flags, (flags) => Effect.flatMap(liveSetup(flags), oneRun)).pipe(
-  Command.withDescription(`One run, now; exits 1 if it fails. ${RUN_HELP}`)
+const runCommand = Command.make("run", flags, (flags) => Effect.flatMap(liveSetup(flags), oneRun)).pipe(
+  Command.withDescription(`One run, now; exits 1 if it fails. ${RUN_HELP}`),
+  Command.withShortDescription("One run, now: scrape, then with --publish upload")
 )
 
 /** The cron's own lines, between runs, in logfmt to stdout, as the runs' own. */
 const logger = Logger.layer([Logger.consoleLogFmt])
 
-export const cronCommand = Command.make("cron", flags, (flags) =>
+const cronCommand = Command.make("cron", flags, (flags) =>
   Effect.gen(function*() {
     // a bad schedule or run timeout fails the cron at once, before any run
     const schedule = yield* config.schedule
@@ -363,15 +367,22 @@ export const cronCommand = Command.make("cron", flags, (flags) =>
   )).pipe(
     Command.provide(logger),
     Command.withDescription(
-      `A run at each fire time of SCRAPE_SCHEDULE (default 4 */2 * * *, minute 4 of every second hour), in UTC, in this one process, until SIGTERM or SIGINT. No run at start: the first waits for the first fire time. A run still going at a fire time skips it: the next run is at the first fire time after it ends. A failed run is recorded, and the next fire time still runs. SIGTERM or SIGINT between runs exits at once, writing nothing; during a run, it stops the run (Chromium closes, STOPPED in runs.log, "run stopped" in changes.log), then exits. Each run is as bun run scrape's, with the same options: ${RUN_HELP}`
-    )
+      `A run at each fire time of SCRAPE_SCHEDULE (default 4 */2 * * *, minute 4 of every second hour), in UTC, in this one process, until SIGTERM or SIGINT. No run at start: the first waits for the first fire time. A run still going at a fire time skips it: the next run is at the first fire time after it ends. A failed run is recorded, and the next fire time still runs. SIGTERM or SIGINT between runs exits at once, writing nothing; during a run, it stops the run (Chromium closes, STOPPED in runs.log, "run stopped" in changes.log), then exits. Each run is as scraper run's, with the same options: ${RUN_HELP}`
+    ),
+    Command.withShortDescription("A run at each fire time of SCRAPE_SCHEDULE, until stopped")
   )
+
+/** `scraper`: the one entry point, `run`, `cron` and `login`; each `--help` runs nothing. */
+export const command = Command.make("scraper").pipe(
+  Command.withDescription("The scraper. Each subcommand's --help says what it does, and runs nothing."),
+  Command.withSubcommands([runCommand, cronCommand, login.command().pipe(Command.provide(Chromium.playwright))])
+)
 
 if (import.meta.main) {
   command.pipe(
     Command.run({ version: "0.0.0" }),
     Effect.provide(BunServices.layer),
-    // the run logs its own failure, to stdout and its log file
+    // a run logs its own failure, to stdout and its log file; login prints its own
     BunRuntime.runMain({ disableErrorReporting: true })
   )
 }

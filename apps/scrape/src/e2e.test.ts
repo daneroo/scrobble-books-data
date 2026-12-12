@@ -31,10 +31,10 @@ afterAll(async () => {
 const run = <A, E>(effect: Effect.Effect<A, E, BunServices.BunServices>) =>
   effect.pipe(Effect.provide(BunServices.layer), Effect.result, Effect.runPromise)
 
-/** `replay` on the recording in `recording`, run as `bun run e2e:replay` runs it. */
+/** `replay` on the recording in `recording`, run as `bun run e2e replay` runs it. */
 const replayed = (recording: string) => run(replay(recording).pipe(Effect.provide(replaying(recording))))
 
-/** `record` into `recording` from `fake`, run as `bun run e2e:record` runs it, but signed in to nothing. */
+/** `record` into `recording` from `fake`, run as `bun run e2e record` runs it, but signed in to nothing. */
 const recorded = (recordingDir: string, fake: FakeGoodreads) =>
   run(
     record(recordingDir, FIXTURE_USER).pipe(
@@ -126,7 +126,7 @@ test("a folder without the recording's goodreads.json is no recording: nothing i
   expect(failureOf(await replayed(pagesOnly))).toMatchObject({
     step: "setup",
     mode: "no-recording",
-    detail: `${pagesOnly}/goodreads.json is missing: run bun run e2e:record first`
+    detail: `${pagesOnly}/goodreads.json is missing: run bun run e2e record first`
   })
   expect(await Bun.file(`${pagesOnly}-replay`).exists()).toBe(false)
 })

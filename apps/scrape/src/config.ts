@@ -190,7 +190,7 @@ export const runTimeout = Config.Duration("SCRAPE_RUN_TIMEOUT").pipe(
 )
 
 /**
- * When `bun run cron` starts a run, a cron expression in UTC: minute 4 of
+ * When `scraper cron` starts a run, a cron expression in UTC: minute 4 of
  * every second hour (the default below; compose.yaml sets every hour).
  *
  * Parsed with `Cron.parse`, read only by the cron (`main.ts`), when it

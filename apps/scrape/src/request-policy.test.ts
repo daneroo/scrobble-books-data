@@ -443,13 +443,13 @@ effectTest(
     const goodreads = scripted(
       (url, attempt) => url === URL_B && attempt === 1 ? failure("waf-challenge", { ms: 100 }) : page(1_000),
       {},
-      Effect.fail(new ScrapeError({ step: "login", mode: "signed-out", detail: "run bun run login" }))
+      Effect.fail(new ScrapeError({ step: "login", mode: "signed-out", detail: "run just login" }))
     )
     return onPolicy(
       goodreads,
       Effect.gen(function*() {
         const results = yield* getAll([URL_A, URL_B, URL_C, URL_D])
-        expect(failedWith(results[1]!)).toMatchObject({ mode: "signed-out", detail: "run bun run login" })
+        expect(failedWith(results[1]!)).toMatchObject({ mode: "signed-out", detail: "run just login" })
         // d, waiting on the pause, fails with it too
         expect(failedWith(results[3]!).mode).toBe("signed-out")
         expect(goodreads.sessionChecks()).toEqual([80_100])

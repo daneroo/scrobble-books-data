@@ -12,11 +12,11 @@ import { increment, sessionReads } from "./monitoring.ts"
 export const SESSION_DIR = `${import.meta.dir}/../../../secrets/session`
 
 /** What to do when the saved session is signed out or missing. */
-const SIGN_IN = "run bun run login in apps/scrape/"
+const SIGN_IN = "run just login"
 
 /**
- * The saved session in `dir` (`auth.json`, written only by `bun run login`
- * in `apps/scrape/`), read in a fresh headless Chromium; never written.
+ * The saved session in `dir` (`auth.json`, written only by `just login`),
+ * read in a fresh headless Chromium; never written.
  * Missing, it is signed out.
  */
 export const readSavedSession = Effect.fn("readSavedSession")(function*(dir: string) {
@@ -58,14 +58,14 @@ export const readSavedSession = Effect.fn("readSavedSession")(function*(dir: str
 export type Credentials = { readonly cookie: string; readonly userAgent: string }
 
 /**
- * The Goodreads session `bun run login` saved; the scraper never signs in.
+ * The Goodreads session `just login` saved; the scraper never signs in.
  * Read when the run starts, before any request; the request policy checks
  * it again after every pause.
  */
 export class Session extends Context.Service<Session, {
   /**
    * Reads the saved session again; fails, naming what the home page showed
-   * (`signed-out`: run `bun run login`), if it is not signed in. Requests
+   * (`signed-out`: run `just login`), if it is not signed in. Requests
    * after it send what it read.
    */
   readonly check: Effect.Effect<void, ScrapeError>

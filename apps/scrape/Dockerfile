@@ -1,4 +1,4 @@
-# The image of infra/scrape/compose.yaml's scrape service: `bun run cron
+# The image of infra/scrape/compose.yaml's scrape service: `scraper cron
 # --publish` in apps/scrape/ (secrets/ mounted read-only, the saved session in
 # its session/).
 # Build context: the repo root; only what Dockerfile.dockerignore (beside this
@@ -22,14 +22,15 @@ ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/scrape/package.json apps/scrape/
-WORKDIR /app/apps/scrape
-# bun run setup: bun install (the workspace's, without the root's dev
-# toolchain), then the pinned Playwright's Chromium, with its system libraries
-# (apt); never `bunx playwright`
+# bun run setup (the root's): bun install (the workspace's, without the root's
+# dev toolchain), then the pinned Playwright's Chromium, with its system
+# libraries (apt); never `bunx playwright`
 RUN bun run setup --frozen-lockfile --production && \
     chmod -R a+rX /ms-playwright && \
     rm -rf /var/lib/apt/lists/*
 COPY cue/check-goodreads.cue /app/cue/
+# the app's folder, where compose's entrypoint runs src/main.ts
+WORKDIR /app/apps/scrape
 COPY apps/scrape/src src
 # the mount points; the run, as the host user, writes only in the mounts
 RUN mkdir -p /app/secrets /app/data/scrape

@@ -728,23 +728,50 @@ effectTest(
     })
 )
 
-test("--help lists the options with their defaults and the environment variable each overrides, and runs nothing", async () => {
-  const help = Bun.spawn([process.execPath, "src/main.ts", "--help"], { cwd: `${import.meta.dir}/..`, stdout: "pipe" })
-  const text = await new Response(help.stdout).text()
-  expect(await help.exited).toBe(0)
-  for (const option of ["--publish", "--concurrency, -c integer", "--rate string"]) {
-    expect(text).toContain(option)
-  }
-  expect(text).toContain("strictly sequential. Overrides SCRAPE_CONCURRENCY; default 3.")
-  expect(text).toContain("for no cap. Overrides SCRAPE_RATE; default 6.")
-  expect(text).toContain("data/scrape/runs.log")
+/** `bun run <args>` at the repo root, as the owner runs it: its exit code, stdout and stderr. */
+const spawned = async (args: ReadonlyArray<string>) => {
+  const child = Bun.spawn([process.execPath, "run", ...args], {
+    cwd: `${import.meta.dir}/../../..`,
+    stdout: "pipe",
+    stderr: "pipe"
+  })
+  const [stdout, stderr] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text()])
+  return { code: await child.exited, stdout, stderr }
+}
+
+// each root command and subcommand's --help: what it describes, and that it
+// runs nothing (no log line, no login status, nothing on stderr but the
+// script's own line)
+test.each([
+  [["scraper"], ["USAGE\n  scraper <subcommand>", "run ", "cron ", "login "]],
+  [["scraper", "run"], ["USAGE\n  scraper run", "data/scrape/runs.log"]],
+  [["scraper", "cron"], ["USAGE\n  scraper cron", "SCRAPE_SCHEDULE"]],
+  [["scraper", "login"], ["USAGE\n  scraper login", "Signs in to Goodreads"]],
+  [["e2e"], ["USAGE\n  e2e <subcommand>", "replay ", "record "]]
+])("bun run %p --help describes itself and runs nothing", async (args, says) => {
+  const { code, stdout, stderr } = await spawned([...args, "--help"])
+  expect(code).toBe(0)
+  expect(stdout).toStartWith("DESCRIPTION")
+  for (const text of says) expect(stdout).toContain(text)
+  expect(stdout).not.toContain("level=")
+  expect(stdout).not.toContain("no saved session (")
+  expect(stderr.trim().split("\n")).toHaveLength(1)
 })
 
-/** The options `bun run scrape` parses from `args`. */
+test("run --help lists the options with their defaults and the environment variable each overrides", async () => {
+  const { stdout } = await spawned(["scraper", "run", "--help"])
+  for (const option of ["--publish", "--concurrency, -c integer", "--rate string"]) {
+    expect(stdout).toContain(option)
+  }
+  expect(stdout).toContain("strictly sequential. Overrides SCRAPE_CONCURRENCY; default 3.")
+  expect(stdout).toContain("for no cap. Overrides SCRAPE_RATE; default 6.")
+})
+
+/** The options `scraper run` parses from `args`. */
 const parsed = (args: ReadonlyArray<string>) =>
   Effect.gen(function*() {
     const seen: Array<Flags> = []
-    const probe = Command.make("scrape", flags, (given) => Effect.sync(() => seen.push(given)))
+    const probe = Command.make("run", flags, (given) => Effect.sync(() => seen.push(given)))
     yield* Command.runWith(probe, { version: "0" })(args).pipe(Effect.provide(BunServices.layer))
     return seen[0]!
   })
