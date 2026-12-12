@@ -3,7 +3,25 @@ import * as config from "./config.ts"
 import * as RunsLog from "./runs-log.ts"
 
 /** The log of the run under way, in the logs directory. */
-export const LIVE_LOG = "scrape.log"
+export const LIVE_LOG = "run.log"
+
+/**
+ * Leftover log names from runs older than `run.log`: a `scrape.log` still
+ * gets its `DID NOT END` block; `scrape-until-…` archives are deleted.
+ */
+const OLD_LIVE_LOG = "scrape.log"
+const OLD_ARCHIVE = /^scrape-until-.*\.log$/
+
+/**
+ * The memory the process holds now, after a forced garbage collection
+ * (`Bun.gc(true)`): its resident set and its JavaScript heap in use, in
+ * bytes.
+ */
+const memoryNow = Effect.sync(() => {
+  Bun.gc(true)
+  const { rss, heapUsed } = process.memoryUsage()
+  return { rss, heap: heapUsed }
+})
 
 /** `2026-11-14T23-42-13Z`: an ISO time to the second, safe in a file name. */
 const fileTime = (millis: number) => new Date(millis).toISOString().replace(/\.\d+Z$/, "Z").replaceAll(":", "-")
@@ -40,30 +58,41 @@ export const pruneLogs = Effect.fn("pruneLogs")(function*(dir: string, kept: num
 })
 
 /**
- * The run's loggers, for as long as the layer lives: every line, in logfmt
- * (time, level, message, its log spans' times, its annotations), with
- * `secrets` redacted,
+ * One run's loggers, for as long as the layer lives (the run provides it
+ * to itself, so each run has its own): every line, in logfmt (time,
+ * level, message, its log spans' times, its annotations), with `secrets`
+ * redacted,
  * - to stdout from `Info` up: the run's progress, retries, timeouts,
  *   pauses, timings and failures, live (`docker logs`);
- * - to `dir/scrape.log`, every level, the per-attempt `Debug` lines
- *   included (`Logger.toFile`). When the layer ends, the file is flushed,
- *   renamed `scrape-until-<end>.log`, and all but the last
- *   `SCRAPE_LOGS_KEPT` (`config.logsKept`, read when the layer is built,
- *   default 100) files in `dir` are deleted. A `scrape.log` a run left without ending is renamed
- *   `scrape-until-<its last write>-interrupted.log` first, and said.
+ * - to `dir/run.log`, every level, the per-attempt `Debug` lines included
+ *   (`Logger.toFile`). When the layer ends, the file is flushed, renamed
+ *   `run-until-<end>.log`, and all but the last `SCRAPE_LOGS_KEPT`
+ *   (`config.logsKept`, read when the layer is built, default 100) files
+ *   in `dir` are deleted. A `run.log` (or an older `scrape.log`) a run left
+ *   without ending is renamed `run-until-<its last write>-interrupted.log`
+ *   first, and said; then the old `scrape-until-…` archives are deleted,
+ *   and each of `retired` (leftover folders: `data/scrape/monitor/`), if
+ *   present.
  *
  * `runs` (`runs.log`, `runs-log.ts`) gets one block per run, never pruned:
  * when the layer ends (pass, fail, SIGINT or SIGTERM), the run's block,
- * also logged (so in the run's log, before it is archived); when it starts
- * on a `scrape.log` left behind, that run's `DID NOT END` block first, also
- * logged. A block that cannot be appended is logged all the same, then the
- * append's failure; it never stops a run.
+ * its last line the memory the process holds then (after the run's own
+ * layers, Chromium included, have closed, and a forced garbage
+ * collection), also logged (so in the run's log, before it is archived);
+ * when it starts on a live log left behind, that run's `DID NOT END` block
+ * first, also logged. A block that cannot be appended is logged all the
+ * same, then the append's failure; it never stops a run.
  *
  * With `References.MinimumLogLevel` at `Debug` (`layer` sets it), so the
  * `Debug` lines reach the file.
  */
 export const layer = (
-  { dir, runs, secrets = [] }: { dir: string; runs: string; secrets?: ReadonlyArray<string> }
+  { dir, runs, secrets = [], retired = [] }: {
+    dir: string
+    runs: string
+    secrets?: ReadonlyArray<string>
+    retired?: ReadonlyArray<string>
+  }
 ) =>
   Layer.effect(
     Logger.CurrentLoggers,
@@ -82,13 +111,14 @@ export const layer = (
       const target = { file: runs, redact }
       yield* fs.makeDirectory(dir, { recursive: true })
       const live = paths.join(dir, LIVE_LOG)
-      let interrupted: { archived: string; block: ReadonlyArray<string> } | undefined
-      if (yield* fs.exists(live)) {
-        const info = yield* fs.stat(live)
+      const interrupted: Array<{ archived: string; block: ReadonlyArray<string> }> = []
+      for (const left of [live, paths.join(dir, OLD_LIVE_LOG)]) {
+        if (!(yield* fs.exists(left))) continue
+        const info = yield* fs.stat(left)
         const lastWrite = Option.match(info.mtime, { onNone: () => 0, onSome: (d) => d.getTime() })
         // runs.log never stops a run: a block it cannot append is still
         // logged, then the append's failure
-        const block = yield* fs.readFileString(live).pipe(
+        const block = yield* fs.readFileString(left).pipe(
           Effect.map((text) => RunsLog.didNotEnd({ text, lastWrite })),
           Effect.flatMap((block) =>
             RunsLog.append(target, block).pipe(
@@ -105,15 +135,18 @@ export const layer = (
             Effect.succeed([`runs.log: could not read the log of a run that did not end: ${e.message}`])
           )
         )
-        const archived = paths.join(dir, `scrape-until-${fileTime(lastWrite)}-interrupted.log`)
-        yield* fs.rename(live, archived)
-        interrupted = { archived, block }
+        const archived = paths.join(dir, `run-until-${fileTime(lastWrite)}-interrupted.log`)
+        yield* fs.rename(left, archived)
+        interrupted.push({ archived, block })
       }
+      const old = (yield* fs.readDirectory(dir)).filter((name) => OLD_ARCHIVE.test(name))
+      yield* Effect.forEach(old, (name) => fs.remove(paths.join(dir, name), { force: true }), { discard: true })
+      yield* Effect.forEach(retired, (path) => fs.remove(path, { recursive: true, force: true }), { discard: true })
       // registered before the file logger, so it runs after the logger's
       // last flush (finalizers run last in, first out)
       yield* Effect.addFinalizer(() =>
         Effect.gen(function*() {
-          const archived = paths.join(dir, `scrape-until-${fileTime(yield* Clock.currentTimeMillis)}.log`)
+          const archived = paths.join(dir, `run-until-${fileTime(yield* Clock.currentTimeMillis)}.log`)
           yield* fs.rename(live, archived)
           yield* pruneLogs(dir, kept)
           yield* Effect.logInfo(`log: ${archived}`).pipe(
@@ -128,7 +161,8 @@ export const layer = (
       // last flush: the block is in the run's log
       yield* Effect.addFinalizer((exit) =>
         Effect.gen(function*() {
-          const { lines, level } = yield* RunsLog.ended({ start, end: yield* Clock.currentTimeMillis, exit })
+          const end = yield* Clock.currentTimeMillis
+          const { lines, level } = yield* RunsLog.ended({ start, end, exit, memory: yield* memoryNow })
           // logged even when the append fails, then the append's failure
           const appended = yield* RunsLog.append(target, lines).pipe(Effect.result)
           for (const line of lines) yield* Effect.logWithLevel(level)(line)
@@ -137,9 +171,9 @@ export const layer = (
           }
         }).pipe(logged)
       )
-      if (interrupted !== undefined) {
-        yield* Effect.forEach(interrupted.block, (line) => Effect.logWarning(line), { discard: true }).pipe(logged)
-        yield* Effect.logWarning(`log: archived a run that did not end: ${interrupted.archived}`).pipe(logged)
+      for (const { archived, block } of interrupted) {
+        yield* Effect.forEach(block, (line) => Effect.logWarning(line), { discard: true }).pipe(logged)
+        yield* Effect.logWarning(`log: archived a run that did not end: ${archived}`).pipe(logged)
       }
       return loggers
     })

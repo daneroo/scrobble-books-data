@@ -13,7 +13,7 @@ test("with no environment variable, every setting is its default", () => {
     backoffStep: Duration.toMillis(settings.backoffStep),
     retryAfterCeiling: Duration.toMillis(settings.retryAfterCeiling),
     pauseLength: Duration.toMillis(settings.pauseLength),
-    schedule: Cron.format(settings.schedule)
+    runTimeout: Duration.toMillis(settings.runTimeout)
   }).toEqual({
     concurrency: 3,
     rate: 6,
@@ -25,14 +25,17 @@ test("with no environment variable, every setting is its default", () => {
     failuresInARow: 10,
     retriesBeforePause: 100,
     pauseLength: 80_000,
-    schedule: Cron.format(Cron.parseUnsafe("4 */2 * * *", "UTC"))
+    runTimeout: 55 * 60_000
   })
 })
 
+/** The cron's schedule, read alone: nothing else reads it. */
+const schedule = (env: Record<string, string>) => Effect.runSync(config.schedule.parse(ConfigProvider.fromEnv({ env })))
+
 test("the next scheduled run, by default: minute 4 of the next even hour, UTC", () => {
-  const { schedule } = read({})
-  expect(Cron.next(schedule, Date.UTC(2026, 11, 4, 10, 4)).toISOString()).toBe("2026-12-04T12:04:00.000Z")
-  expect(Cron.next(schedule, Date.UTC(2026, 11, 4, 23, 30)).toISOString()).toBe("2026-12-05T00:04:00.000Z")
+  const every2Hours = schedule({})
+  expect(Cron.next(every2Hours, Date.UTC(2026, 11, 4, 10, 4)).toISOString()).toBe("2026-12-04T12:04:00.000Z")
+  expect(Cron.next(every2Hours, Date.UTC(2026, 11, 4, 23, 30)).toISOString()).toBe("2026-12-05T00:04:00.000Z")
 })
 
 test("the environment overrides them", () => {
@@ -47,7 +50,7 @@ test("the environment overrides them", () => {
     SCRAPE_FAILURES_IN_A_ROW: "5",
     SCRAPE_RETRIES_BEFORE_PAUSE: "20",
     SCRAPE_PAUSE_LENGTH: "2 minutes",
-    SCRAPE_SCHEDULE: "4 * * * *"
+    SCRAPE_RUN_TIMEOUT: "30 minutes"
   })
   expect(settings).toMatchObject({
     concurrency: 1,
@@ -58,7 +61,10 @@ test("the environment overrides them", () => {
     retriesBeforePause: 20
   })
   expect(Duration.toMillis(settings.pauseLength)).toBe(120_000)
-  expect(Cron.next(settings.schedule, Date.UTC(2026, 11, 4, 10, 4)).toISOString()).toBe("2026-12-04T11:04:00.000Z")
+  expect(Duration.toMillis(settings.runTimeout)).toBe(30 * 60_000)
+  expect(Cron.next(schedule({ SCRAPE_SCHEDULE: "4 * * * *" }), Date.UTC(2026, 11, 4, 10, 4)).toISOString()).toBe(
+    "2026-12-04T11:04:00.000Z"
+  )
   expect(Duration.toMillis(settings.requestTimeout)).toBe(30_000)
   expect(Duration.toMillis(settings.backoffStep)).toBe(1_000)
   expect(Duration.toMillis(settings.retryAfterCeiling)).toBe(120_000)
@@ -85,7 +91,11 @@ test.each([
   ["0 attempts", { SCRAPE_ATTEMPTS: "0" }],
   ["a jitter of 1 (100%)", { SCRAPE_BACKOFF_JITTER: "1" }],
   ["0 failures in a row", { SCRAPE_FAILURES_IN_A_ROW: "0" }],
-  ["a schedule that is not a cron expression", { SCRAPE_SCHEDULE: "every two hours" }]
+  ["a run timeout that is not a duration", { SCRAPE_RUN_TIMEOUT: "an hour" }]
 ])("%s is a config error", (_, env) => {
   expect(() => read(env)).toThrow()
+})
+
+test("a schedule that is not a cron expression is a config error", () => {
+  expect(() => schedule({ SCRAPE_SCHEDULE: "every two hours" })).toThrow()
 })

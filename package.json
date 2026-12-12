@@ -25,7 +25,6 @@
     "login": "bun run --cwd apps/scrape login",
     "scrape": "bun run --cwd apps/scrape scrape",
     "publish": "bun run scrape --publish",
-    "monitor": "bun run --cwd apps/scrape monitor",
     "e2e:record": "bun run --cwd apps/scrape e2e:record",
     "e2e:replay": "bun run --cwd apps/scrape e2e:replay"
   },

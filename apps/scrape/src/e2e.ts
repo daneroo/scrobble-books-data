@@ -57,7 +57,7 @@ export const replaying = (dir: string) =>
  * replay deletes it first. Run on `replaying(dir)`.
  *
  * Wanted later: show a difference entry by entry through change capture
- * (`src/monitor/`), not only where `cmp` finds the first one.
+ * (`src/change-capture/`), not only where `cmp` finds the first one.
  */
 export const replay = Effect.fn("replay")(function*(dir: string) {
   const [recorded, output] = [`${dir}/goodreads.json`, `${dir}-replay/goodreads.json`]

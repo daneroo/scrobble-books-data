@@ -6,9 +6,10 @@ import { Config, Cron, Duration, Result, Schema } from "effect"
  * loop it governs, the Effect operator it is passed to and how it composes
  * with the others.
  *
- * They are read once, when a run's request policy is built
- * (`RequestPolicy.layer`, `request-policy.ts`), so a bad value fails the run
- * as a `ConfigError` before any request.
+ * They are read when a run's request policy is built (`RequestPolicy.layer`,
+ * `request-policy.ts`), so a bad value fails the run as a `ConfigError`
+ * before any request; `runTimeout` also when the run starts, and `schedule`
+ * only by the cron, when it starts.
  *
  * How one request composes them, outermost first: it holds one of
  * `concurrency` permits for its whole life, waits included; each of its
@@ -21,8 +22,8 @@ import { Config, Cron, Duration, Result, Schema } from "effect"
  * retries) or a WAF challenge pauses every request for `pauseLength`, or
  * until the hold-back if later; the session is checked, then every request
  * not yet done starts again with fresh attempts, the one that met the
- * trouble included. A pause is taken only if it ends before the next run of
- * `schedule`; otherwise the run fails.
+ * trouble included. A pause is taken only if it ends before `runTimeout`
+ * passes; otherwise the run fails.
  */
 
 /**
@@ -165,23 +166,36 @@ export const retriesBeforePause = Config.schema(
  * the session is checked once, then every waiting request starts again
  * with fresh `attempts`, the one that met the trouble included, each
  * taking a turn under `rate`. Trouble met during a pause joins it; trouble
- * after it starts a new one, bounded by `schedule`, not by a count.
+ * after it starts a new one, bounded by `runTimeout`, not by a count.
  */
 export const pauseLength = Config.Duration("SCRAPE_PAUSE_LENGTH").pipe(
   Config.withDefault(Duration.seconds(80))
 )
 
 /**
- * When runs are scheduled, a cron expression in UTC: minute 4 of every
- * second hour (the default below).
+ * The longest a run may take: 55 minutes, under the hour between fire times
+ * of the production schedule.
  *
- * Parsed with `Cron.parse`; `Cron.next` of the run's start, when its
- * request policy is built, is the bound on pauses: a pause is taken only
- * if it ends by then (`now + pauseLength`, or the hold-back if later, also
- * when a `Retry-After` during the pause moves it); otherwise the run fails with
- * the trouble that asked for it, leaving `goodreads.json` as it was. So a
- * run pauses as often as it can still end before the next one (about 70
- * pauses in 2 hours), never past it.
+ * Passed to `Effect.timeoutOrElse` around the whole work of a run (`main.ts`):
+ * when it passes, the work is interrupted (Chromium closes) and the run
+ * fails with mode `timeout` (step `run`), in `runs.log` and `changes.log`. It also
+ * bounds pauses: when a run's request policy and session are built, the
+ * time now plus this is the last a pause may end (`now + pauseLength`, or
+ * the hold-back if later, also when a `Retry-After` during the pause moves
+ * it); a pause that would end later is not taken, and the run fails with
+ * the trouble that asked for it, leaving `goodreads.json` as it was.
+ */
+export const runTimeout = Config.Duration("SCRAPE_RUN_TIMEOUT").pipe(
+  Config.withDefault(Duration.minutes(55))
+)
+
+/**
+ * When `bun run cron` starts a run, a cron expression in UTC: minute 4 of
+ * every second hour (the default below; compose.yaml sets every hour).
+ *
+ * Parsed with `Cron.parse`, read only by the cron (`main.ts`), when it
+ * starts: `Schedule.cron` waits for each fire time from the end of the
+ * last run, so a run still going at a fire time skips it.
  */
 export const schedule = Config.schema(
   Schema.String.check(
@@ -189,27 +203,6 @@ export const schedule = Config.schema(
   ),
   "SCRAPE_SCHEDULE"
 ).pipe(Config.withDefault("4 */2 * * *"), Config.map((text) => Cron.parseUnsafe(text, "UTC")))
-
-/**
- * What `bun run cron` (`cron.ts`) does when a fire time of `schedule` comes
- * while the run it started is still going: `postpone` (the default) or
- * `stop`. Either way, the fire time is logged with what was done.
- *
- * - `postpone`: the running run goes on; the fire time is skipped, so the
- *   next run is at the first fire time after the running one ends.
- * - `stop`: the running run, in whichever step (monitor before, scrape,
- *   monitor diff), is interrupted (its child gets SIGTERM, and is waited
- *   for), then the fire time's run starts. A stopped run gets no diff.
- *
- * Read when the cron starts; it governs the cron's `FiberHandle`, the one
- * running run: `postpone` leaves it as it is, `stop` clears it
- * (`FiberHandle.clear`, which waits for the child to end) before
- * `FiberHandle.run`. It composes with the pause bound: a run pauses only if
- * the pause ends before the next fire time, so under either setting a run
- * that pauses fails before that time; only a run slow without pausing
- * reaches it.
- */
-export const overrun = Config.Literals(["postpone", "stop"], "SCRAPE_OVERRUN").pipe(Config.withDefault("postpone"))
 
 /**
  * Run logs kept: 100, about 8 days at a run every two hours.
@@ -240,9 +233,6 @@ export const rejectedKept = Config.schema(
 /** How much a run keeps across runs: its logs and its rejected pages. */
 export const retentionSettings = Config.all({ logsKept, rejectedKept })
 
-/** What `bun run cron` reads when it starts (`cron.ts`). */
-export const cronSettings = Config.all({ schedule, overrun })
-
 /** All of the above, read at once (`RequestPolicy.layer`). */
 export const requestSettings = Config.all({
   concurrency,
@@ -255,5 +245,5 @@ export const requestSettings = Config.all({
   failuresInARow,
   retriesBeforePause,
   pauseLength,
-  schedule
+  runTimeout
 })

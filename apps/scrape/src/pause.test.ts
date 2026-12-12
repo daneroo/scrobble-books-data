@@ -86,7 +86,7 @@ effectTest(
 )
 
 effectTest(
-  "a run that can no longer end before the next scheduled run fails with its trouble, leaving goodreads.json as it was",
+  "a run whose next pause would end after its timeout fails with its trouble, leaving goodreads.json as it was",
   () =>
     Effect.gen(function*() {
       const earlier = "[\"an earlier run's goodreads.json\"]\n"
@@ -94,13 +94,13 @@ effectTest(
         await mkdir(dirname(output()), { recursive: true })
         await Bun.write(output(), earlier)
       })
-      // started at 11:58 UTC, the next run at 12:04: every review page is
+      // started at 11:58 UTC, its timeout at 12:04: every review page is
       // challenged; pauses until 11:59:20, 12:00:40, 12:02:00 and 12:03:20;
       // the next would end at 12:04:40
       const pages = fakePages(list)
       const { result, goodreads } = yield* run(
         (url, attempt) => url.includes("/review/show/") ? failure("waf-challenge") : pages(url, attempt),
-        { env: { SCRAPE_SCHEDULE: "4 */2 * * *" }, start: Date.UTC(2026, 11, 4, 11, 58) }
+        { env: { SCRAPE_RUN_TIMEOUT: "6 minutes" }, start: Date.UTC(2026, 11, 4, 11, 58) }
       )
       if (result._tag !== "Failure" || result.failure._tag !== "ScrapeError") {
         throw new Error("expected the run to fail with a ScrapeError")
@@ -108,7 +108,7 @@ effectTest(
       expect(result.failure).toMatchObject({
         mode: "waf-challenge",
         detail:
-          "status 202; no pause: it would end at 2026-12-04T12:04:40.000Z, after the next scheduled run at 2026-12-04T12:04:00.000Z"
+          "status 202; no pause: it would end at 2026-12-04T12:04:40.000Z, after the run's timeout at 2026-12-04T12:04:00.000Z"
       })
       expect(goodreads.sessionChecks().map((at) => new Date(at).toISOString().slice(11, 19))).toEqual([
         "11:59:20",

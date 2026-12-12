@@ -1,23 +1,23 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterEach, beforeEach, expect, test } from "bun:test"
-import { Effect, Exit, Logger, type Scope } from "effect"
-import { Command } from "effect/cli"
-import { TestClock, TestConsole } from "effect/testing"
+import { Effect, Logger, type Scope } from "effect"
+import { TestClock } from "effect/testing"
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type Before, BeforeFailed, command } from "./monitor.ts"
+import { type Before, BeforeFailed, captureChanges } from "./capture.ts"
 
-// `bun run monitor` at its entry point, on a temp data directory (the
-// monitor's `data/scrape/`), with a fake "before" source in place of the
-// S3 fetch. Nothing here imports from the rest of the app: a test of its
-// own, on the test clock.
+// Change capture around a work that returns `now`, on a temp `changes.log`,
+// with a fake "before" source in place of the S3 fetch. Nothing here
+// imports from the rest of the app: a test of its own, on the test clock.
+// How each kind of run's block reads (passed, failed, stopped, no before)
+// is tested on the run itself (`main.test.ts`).
 const effectTest = <A, E>(name: string, body: () => Effect.Effect<A, E, TestClock.TestClock | Scope.Scope>) =>
   test(name, () => Effect.runPromise(body().pipe(Effect.scoped, Effect.provide(TestClock.layer()))))
 
 let dataDir: string
 beforeEach(async () => {
-  dataDir = await mkdtemp(join(tmpdir(), "scrape-monitor-"))
+  dataDir = await mkdtemp(join(tmpdir(), "scrape-changes-"))
 })
 afterEach(async () => {
   await rm(dataDir, { recursive: true, force: true })
@@ -36,54 +36,33 @@ const books = (count: number, from = 1): Array<Book> =>
 
 const S3_FROM = "S3 2026-12-09 04:23Z"
 
-/** A source that yields `document`, from S3 at 04:23, and counts its calls. */
-const fakeSource = (document: unknown) => {
-  const calls = { count: 0 }
-  const source: Effect.Effect<Before, BeforeFailed> = Effect.sync(() => {
-    calls.count++
-    return { document: JSON.stringify(document, null, 2), from: S3_FROM }
-  })
-  return { source, calls }
-}
+/** A source that yields `document`, from S3 at 04:23. */
+const fakeSource = (document: unknown): Effect.Effect<Before, BeforeFailed> =>
+  Effect.sync(() => ({ document: JSON.stringify(document, null, 2), from: S3_FROM }))
 
-/** A source that fails with `reason`. */
-const failingSource = (reason: string) => Effect.fail(new BeforeFailed({ reason }))
+const changesLog = () => Effect.promise(() => readFile(join(dataDir, "changes.log"), "utf8"))
 
 /**
- * `bun run monitor <args>` at 2026-12-09 21:26 UTC on `dataDir` with
- * `source`: its exit, and its log lines (`LEVEL message`).
+ * A run at 2026-12-09 21:26 UTC whose work returns `now`, `before` its
+ * "before" source: `changes.log`, and the log lines (`LEVEL message`).
  */
-const monitor = (args: ReadonlyArray<string>, source: Effect.Effect<Before, BeforeFailed> = failingSource("unused")) =>
+const captured = (before: Effect.Effect<Before, BeforeFailed>, now: ReadonlyArray<Book>) =>
   Effect.gen(function*() {
     yield* TestClock.setTime(Date.parse("2026-12-09T21:26:30Z"))
     const logs: Array<string> = []
     const collect = Logger.make<unknown, void>(({ logLevel, message }) => {
       logs.push(`${logLevel} ${Array.isArray(message) ? message.join(" ") : String(message)}`)
     })
-    const exit = yield* Command.runWith(command({ dataDir, source }), { version: "0" })(args).pipe(
+    yield* Effect.succeed(now).pipe(
+      captureChanges({ log: join(dataDir, "changes.log"), before }),
       Effect.provide(BunServices.layer),
-      Effect.provide(Logger.layer([collect])),
-      Effect.exit
+      Effect.provide(Logger.layer([collect]))
     )
-    return { exit, logs }
+    return { text: yield* changesLog(), logs }
   })
 
-/** The data directory's `goodreads.json`: the scrape's output. */
-const scraped = (entries: ReadonlyArray<Book>) =>
-  Effect.promise(() => writeFile(join(dataDir, "goodreads.json"), JSON.stringify(entries, null, 2)))
-
-const changesLog = () => Effect.promise(() => readFile(join(dataDir, "changes.log"), "utf8"))
-
-/** `before` with `old` as the "before", then `diff 0` with `now` scraped: `changes.log`. */
-const compared = (old: ReadonlyArray<Book>, now: ReadonlyArray<Book>) =>
-  Effect.gen(function*() {
-    const before = yield* monitor(["before"], fakeSource(old).source)
-    expect(Exit.isSuccess(before.exit)).toBe(true)
-    yield* scraped(now)
-    const diff = yield* monitor(["diff", "0"])
-    expect(Exit.isSuccess(diff.exit)).toBe(true)
-    return { text: yield* changesLog(), logs: diff.logs }
-  })
+/** A run whose "before" is `old` and whose work returns `now`. */
+const compared = (old: ReadonlyArray<Book>, now: ReadonlyArray<Book>) => captured(fakeSource(old), now)
 
 effectTest(
   "an added book: a + line with its id and title; added at the top, it moves no other book",
@@ -280,93 +259,33 @@ effectTest("one field changed on 51 books: a WARN line first; on 50: none", () =
     expect(at.text.split("\n").filter((line) => line.startsWith("~"))).toHaveLength(50)
   }))
 
-effectTest("a failed scrape: scrape failed (exit N): no new data, whatever the files", () =>
-  Effect.gen(function*() {
-    yield* monitor(["before"], fakeSource(books(3)).source)
-    yield* scraped(books(4))
-    const { exit } = yield* monitor(["diff", "2"])
-    expect(Exit.isSuccess(exit)).toBe(true)
-    expect(yield* changesLog()).toBe("--- 2026-12-09 21:26Z  scrape failed (exit 2): no new data\n")
-  }))
-
 effectTest(
-  "no before: the last before.json is deleted before the fetch, so a failed fetch leaves none; diff says why",
+  "a before that is not a list of entries with an id is not used: no before, and why, also logged",
   () =>
     Effect.gen(function*() {
-      yield* monitor(["before"], fakeSource(books(3)).source)
-      expect(yield* Effect.promise(() => readdir(join(dataDir, "monitor")))).toContain("before.json")
-      const failed = yield* monitor(["before"], failingSource("S3 fetch failed (HTTP 403)"))
-      expect(Exit.isFailure(failed.exit)).toBe(true)
-      expect(failed.logs).toContain("Error before: S3 fetch failed (HTTP 403)")
-      expect(yield* Effect.promise(() => readdir(join(dataDir, "monitor")))).not.toContain("before.json")
-      yield* scraped(books(3))
-      yield* monitor(["diff", "0"])
-      expect(yield* changesLog()).toBe("--- 2026-12-09 21:26Z  no before: S3 fetch failed (HTTP 403)\n")
+      const { text, logs } = yield* captured(fakeSource({ books: [] }), books(3))
+      expect(text).toBe("--- 2026-12-09 21:26Z  no before: S3 2026-12-09 04:23Z: not a list\n")
+      expect(logs).toContain("Warn before: none: S3 2026-12-09 04:23Z: not a list")
     })
 )
 
-effectTest("no before, the before step never ended: diff says there is no before.json", () =>
+effectTest("a failed source: no before, and why", () =>
   Effect.gen(function*() {
-    yield* scraped(books(3))
-    yield* monitor(["diff", "0"])
-    expect(yield* changesLog()).toBe(
-      "--- 2026-12-09 21:26Z  no before: no before.json (the before step did not end)\n"
-    )
-  }))
-
-effectTest(
-  "diff deletes the before it used, whatever its block: a second diff after one before says no before",
-  () =>
-    Effect.gen(function*() {
-      const NO_BEFORE = "--- 2026-12-09 21:26Z  no before: no before.json (the before step did not end)"
-      const files = () => Effect.promise(() => readdir(join(dataDir, "monitor")))
-      // a diff with changes
-      yield* monitor(["before"], fakeSource(books(3)).source)
-      yield* scraped(books(4))
-      yield* monitor(["diff", "0"])
-      expect(yield* files()).toEqual([])
-      yield* monitor(["diff", "0"])
-      expect((yield* changesLog()).split("\n").at(-2)).toBe(NO_BEFORE)
-      // a failed scrape's diff
-      yield* monitor(["before"], fakeSource(books(4)).source)
-      yield* monitor(["diff", "1"])
-      expect(yield* files()).toEqual([])
-      yield* monitor(["diff", "0"])
-      expect((yield* changesLog()).split("\n").at(-2)).toBe(NO_BEFORE)
-    })
-)
-
-effectTest(
-  "a before that is not a list of entries with an id is not kept: no before, and why",
-  () =>
-    Effect.gen(function*() {
-      const failed = yield* monitor(["before"], fakeSource({ books: [] }).source)
-      expect(Exit.isFailure(failed.exit)).toBe(true)
-      yield* scraped(books(3))
-      yield* monitor(["diff", "0"])
-      expect(yield* changesLog()).toBe("--- 2026-12-09 21:26Z  no before: S3 2026-12-09 04:23Z: not a list\n")
-    })
-)
-
-effectTest("before keeps the document as fetched, and logs where it came from", () =>
-  Effect.gen(function*() {
-    const { source } = fakeSource(books(3))
-    const { logs } = yield* monitor(["before"], source)
-    const kept = yield* Effect.promise(() => readFile(join(dataDir, "monitor", "before.json"), "utf8"))
-    expect(kept).toBe(JSON.stringify(books(3), null, 2))
-    expect(logs.some((line) => line.startsWith(`Info before: ${S3_FROM}, 3 books`))).toBe(true)
+    const { text } = yield* captured(Effect.fail(new BeforeFailed({ reason: "S3 fetch failed (HTTP 403)" })), books(3))
+    expect(text).toBe("--- 2026-12-09 21:26Z  no before: S3 fetch failed (HTTP 403)\n")
   }))
 
 effectTest("changes.log is only appended to: an earlier block stays as it was", () =>
   Effect.gen(function*() {
     yield* Effect.promise(() => writeFile(join(dataDir, "changes.log"), "--- earlier block\n"))
-    yield* monitor(["diff", "1"])
-    yield* monitor(["diff", "3"])
+    yield* compared(books(3), books(3))
+    yield* compared(books(3), books(2))
     expect(yield* changesLog()).toBe(
       [
         "--- earlier block",
-        "--- 2026-12-09 21:26Z  scrape failed (exit 1): no new data",
-        "--- 2026-12-09 21:26Z  scrape failed (exit 3): no new data",
+        "--- 2026-12-09 21:26Z  before: S3 2026-12-09 04:23Z, 3 books → 3 books  no changes",
+        "--- 2026-12-09 21:26Z  before: S3 2026-12-09 04:23Z, 3 books → 2 books",
+        "- 3 \"Book 3\"",
         ""
       ].join("\n")
     )
@@ -375,28 +294,14 @@ effectTest("changes.log is only appended to: an earlier block stays as it was", 
 effectTest("the block is logged too, line by line", () =>
   Effect.gen(function*() {
     const { logs } = yield* compared(books(2), books(3))
-    expect(logs.filter((line) => line.startsWith("Info ---") || line.startsWith("Info +"))).toEqual([
+    expect(logs.filter((line) => line.startsWith("Info "))).toEqual([
+      `Info before: ${S3_FROM}, 2 books`,
       "Info --- 2026-12-09 21:26Z  before: S3 2026-12-09 04:23Z, 2 books → 3 books",
       "Info + 3 \"Book 3\""
     ])
   }))
 
-effectTest("--help describes before and diff, fetches nothing and writes nothing", () =>
-  Effect.gen(function*() {
-    const { source, calls } = fakeSource(books(1))
-    for (const args of [["--help"], ["before", "--help"], ["diff", "--help"]]) {
-      yield* monitor(args, source)
-    }
-    const text = (yield* TestConsole.logLines).map(String).join("\n")
-    expect(text).toContain("before")
-    expect(text).toContain("diff")
-    expect(text).toContain("changes.log")
-    expect(text).toContain("before.json")
-    expect(calls.count).toBe(0)
-    expect(yield* Effect.promise(() => readdir(dataDir))).toEqual([])
-  }).pipe(Effect.provide(TestConsole.layer)))
-
-test("nothing in the monitor's directory imports from the rest of the app", async () => {
+test("nothing in change capture's directory imports from the rest of the app", async () => {
   const files = (await readdir(import.meta.dir)).filter((name) => name.endsWith(".ts"))
   expect(files.length).toBeGreaterThan(1)
   for (const name of files) {

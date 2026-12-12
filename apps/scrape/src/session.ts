@@ -1,4 +1,4 @@
-import { Clock, Context, Cron, Duration, Effect, FileSystem, Layer, Path, Ref, Schedule } from "effect"
+import { Clock, Context, Duration, Effect, FileSystem, Layer, Path, Ref, Schedule } from "effect"
 import { Chromium, openGoodreads } from "./browser.ts"
 import * as config from "./config.ts"
 import { failureModeFor } from "./domain/page-state.ts"
@@ -93,15 +93,15 @@ export class Session extends Context.Service<Session, {
         )
         // the first read: a failure other than signed out (a home page that
         // timed out, was challenged or unknown) is tried again after a pause,
-        // as long as the run can still end before the next scheduled run;
+        // as long as the pause ends before the run's timeout;
         // signed out fails at once
         const pauseLength = yield* config.pauseLength
-        const nextRun = Cron.next(yield* config.schedule, yield* Clock.currentTimeMillis).getTime()
+        const deadline = (yield* Clock.currentTimeMillis) + Duration.toMillis(yield* config.runTimeout)
         const again = (error: ScrapeError) =>
           error.mode === "signed-out"
             ? Effect.succeed(false)
             : Clock.currentTimeMillis.pipe(
-              Effect.map((now) => now + Duration.toMillis(pauseLength) <= nextRun),
+              Effect.map((now) => now + Duration.toMillis(pauseLength) <= deadline),
               Effect.tap((fits) =>
                 fits
                   ? Effect.logWarning(

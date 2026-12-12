@@ -23,7 +23,7 @@ import {
  * `runs.log`: one block per run, appended, never pruned, read with `tail`.
  * Its only caller is the run log layer (`run-log.ts`), at its two points:
  * a run's end (`ended`), and a run's start when the last run left its
- * `scrape.log` behind (`didNotEnd`). Each builds the block's lines; the
+ * live log behind (`didNotEnd`). Each builds the block's lines; the
  * layer appends them (`append`) and logs them, even when the append fails,
  * so stdout, the run's log and `runs.log` say the same; each line in
  * `runs.log` is first passed through the layer's `redact`, as the loggers.
@@ -38,13 +38,15 @@ import {
  *   list     4.502s   6.066s   6.066s
  *   review   0.609s   1.014s  15.009s
  *   book     1.333s   1.778s   8.464s
+ * memory    rss 312 MB · heap 48 MB
  * ```
  *
  * Times in UTC; every count from the run's metrics (`monitoring.ts`). The
  * header's publish is `published`, `not published` or `upload failed:
  * <reason>`; a failed run adds `failure <message>` and, when the page
  * that failed it was kept as a rejected page (same page, same failure
- * mode), `rejected <file>`. Every line is one line: a value's line breaks
+ * mode), `rejected <file>`. The last line is the memory the process holds
+ * when the run ends (`memory`, in MB). Every line is one line: a value's line breaks
  * and other control characters are escaped (`\n`). A line with no
  * data is left out (no attempts: no `attempts`, `requests`, `pauses` or
  * `latency`, but `session` still, as a run that failed at the session read;
@@ -239,14 +241,23 @@ export const append = ({ file, redact }: Target, lines: ReadonlyArray<string>) =
     yield* fs.writeFileString(file, lines.map((line) => `${redact(line)}\n`).join(""), { flag: "a" })
   })
 
+/** `memory    rss 312 MB · heap 48 MB`: bytes, as whole MB. */
+const memoryLine = ({ rss, heap }: Memory) => {
+  const mb = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`
+  return `${label("memory")}rss ${mb(rss)} · heap ${mb(heap)}`
+}
+
+/** What the process holds, in bytes: its resident set, and its JavaScript heap in use. */
+export type Memory = { readonly rss: number; readonly heap: number }
+
 /**
  * The block of the run that started at `start` and ends now, at `end`
  * (its scope ending with `exit`): its outcome, time, books written, the
- * publish, and the run's metrics; a failure adds its `failure` line.
- * Returns the lines and the level to log them at.
+ * publish, and the run's metrics; a failure adds its `failure` line; the
+ * `memory` held then, last. Returns the lines and the level to log them at.
  */
 export const ended = Effect.fn("RunsLog.ended")(function*(
-  { start, end, exit }: { start: number; end: number; exit: Exit.Exit<unknown, unknown> }
+  { start, end, exit, memory }: { start: number; end: number; exit: Exit.Exit<unknown, unknown>; memory: Memory }
 ) {
   const { outcome, failure, rejected } = yield* outcomeOf(exit)
   const books = (yield* Metric.value(booksWritten)).value
@@ -255,7 +266,8 @@ export const ended = Effect.fn("RunsLog.ended")(function*(
     header(start, end, outcome, [...(books > 0 ? [`${books} books`] : []), published]),
     ...(yield* metricLines),
     ...(failure === undefined ? [] : [`${label("failure")}${failure}`]),
-    ...(rejected === undefined ? [] : [`${label("rejected")}${rejected}`])
+    ...(rejected === undefined ? [] : [`${label("rejected")}${rejected}`]),
+    memoryLine(memory)
   ].map(oneLine)
   return {
     lines,
@@ -270,7 +282,7 @@ const timeOf = (line: string | undefined) => {
 }
 
 /**
- * The block of a run that did not end, from the `scrape.log` it left
+ * The block of a run that did not end, from the live log it left
  * (`text`, last written at `lastWrite`): its start (its first line's time),
  * its last write, and its last line.
  */

@@ -35,10 +35,10 @@ const URL_B = "https://www.goodreads.com/b"
 const URL_C = "https://www.goodreads.com/c"
 
 /**
- * The next scheduled run a minute after the start: no 80 s pause fits, so a
- * request out of attempts fails the run instead of pausing it.
+ * A run timeout of a minute: no 80 s pause fits, so a request out of
+ * attempts fails the run instead of pausing it.
  */
-const NO_PAUSE = { SCRAPE_SCHEDULE: "* * * * *" }
+const NO_PAUSE = { SCRAPE_RUN_TIMEOUT: "1 minute" }
 
 /** The failure a request ended with; fails the test if it succeeded. */
 const failedWith = (result: Result.Result<unknown, ScrapeError>) => {
@@ -503,13 +503,13 @@ effectTest(
 )
 
 effectTest(
-  "a long Retry-After whose pause cannot end before the next scheduled run fails the run with the throttling, though 80 s would fit",
+  "a long Retry-After whose pause cannot end before the run's timeout fails the run with the throttling, though 80 s would fit",
   () => {
-    // the next run at 00:04 UTC, 240 s after the start; a 429 at 0 asks for
-    // 250 s: an 80 s pause would fit, the server's time does not
+    // the run's timeout 240 s after the start; a 429 at 0 asks for 250 s:
+    // an 80 s pause would fit, the server's time does not
     const goodreads = scripted(
       (url, attempt) => url === URL_A && attempt === 1 ? failure("too-many-requests", { retryAfter: 250 }) : page(),
-      { SCRAPE_SCHEDULE: "4 */2 * * *" }
+      { SCRAPE_RUN_TIMEOUT: "4 minutes" }
     )
     return onPolicy(
       goodreads,
@@ -518,7 +518,7 @@ effectTest(
         expect(failedWith(results[0]!)).toMatchObject({
           mode: "throttled",
           detail:
-            "status 429: asked to wait 4m 10s, more than 1m; no pause: it would end at 1970-01-01T00:04:10.000Z, after the next scheduled run at 1970-01-01T00:04:00.000Z"
+            "status 429: asked to wait 4m 10s, more than 1m; no pause: it would end at 1970-01-01T00:04:10.000Z, after the run's timeout at 1970-01-01T00:04:00.000Z"
         })
         expect(goodreads.startsOf(URL_A)).toEqual([0])
         expect(goodreads.sessionChecks()).toEqual([])
@@ -648,13 +648,13 @@ effectTest("the thresholds and the pause length come from the config", () => {
 })
 
 effectTest(
-  "a pause that would end after the next scheduled run is not taken: the request fails with its trouble",
+  "a pause that would end after the run's timeout is not taken: the request fails with its trouble",
   () => {
-    // the next run at 00:04 UTC, 240 s after the run's start: challenges at
+    // the run's timeout 240 s after its start: challenges at
     // 0.1 s and 80.2 s pause until 80.1 s and 160.2 s; one at 160.3 s would
     // pause until 240.3 s
     const goodreads = scripted((_, attempt) => attempt <= 3 ? failure("waf-challenge", { ms: 100 }) : page(), {
-      SCRAPE_SCHEDULE: "4 */2 * * *"
+      SCRAPE_RUN_TIMEOUT: "4 minutes"
     })
     return onPolicy(
       goodreads,
@@ -663,7 +663,7 @@ effectTest(
         expect(error).toMatchObject({
           mode: "waf-challenge",
           detail:
-            "status 202; no pause: it would end at 1970-01-01T00:04:00.300Z, after the next scheduled run at 1970-01-01T00:04:00.000Z"
+            "status 202; no pause: it would end at 1970-01-01T00:04:00.300Z, after the run's timeout at 1970-01-01T00:04:00.000Z"
         })
         expect(goodreads.startsOf(URL_A)).toEqual([0, 80_100, 160_200])
         expect(goodreads.sessionChecks()).toEqual([80_100, 160_200])

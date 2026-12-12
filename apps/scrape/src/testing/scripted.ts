@@ -32,14 +32,14 @@ export const failure = (mode: string, { retryAfter, ms = 0 }: { retryAfter?: num
 export const never: Effect.Effect<string, ScrapeError> = Effect.never
 
 /**
- * A schedule with its next run a year after any test's start, so no pause
- * meets the bound unless a test sets its own (`SCRAPE_SCHEDULE`).
+ * A run timeout of a year, so no pause meets the bound unless a test sets
+ * its own (`SCRAPE_RUN_TIMEOUT`).
  */
-const FAR_SCHEDULE = "0 0 1 1 *"
+const FAR_TIMEOUT = "365 days"
 
 /**
  * A run's `RequestPolicy` over a scripted `PageSource`, under `env` as the
- * config (no rate cap and a far schedule unless `env` sets them), with a
+ * config (no rate cap and a far run timeout unless `env` sets them), with a
  * `Session` whose check is `session` (by default, signed in), or, given
  * `read`, the session `read` returns, read as a run reads the saved one
  * (`Session.fromReader`: its first read retried, each check a new read);
@@ -79,7 +79,7 @@ export const scripted = (
     Layer.provide(source),
     Layer.provide(sessions),
     Layer.provide(
-      ConfigProvider.layer(ConfigProvider.fromUnknown({ SCRAPE_RATE: "none", SCRAPE_SCHEDULE: FAR_SCHEDULE, ...env }))
+      ConfigProvider.layer(ConfigProvider.fromUnknown({ SCRAPE_RATE: "none", SCRAPE_RUN_TIMEOUT: FAR_TIMEOUT, ...env }))
     )
   )
   return {

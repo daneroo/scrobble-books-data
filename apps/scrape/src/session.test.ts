@@ -1,6 +1,6 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterEach, beforeEach, expect } from "bun:test"
-import { Effect, Fiber } from "effect"
+import { ConfigProvider, Effect, Fiber } from "effect"
 import { TestClock } from "effect/testing"
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -46,6 +46,9 @@ effectTest(
     })
 )
 
+/** A run timeout of 4 minutes: 3 pauses of 80 s fit, not a 4th. */
+const FOUR_MINUTES = ConfigProvider.layer(ConfigProvider.fromUnknown({ SCRAPE_RUN_TIMEOUT: "4 minutes" }))
+
 const timedOut: Read = Effect.fail(
   new ScrapeError({
     step: "login",
@@ -72,13 +75,13 @@ effectTest(
 )
 
 effectTest(
-  "a first read that keeps failing fails the run once another pause would end after the next scheduled run",
+  "a first read that keeps failing fails the run once another pause would end after the run's timeout",
   () =>
     Effect.gen(function*() {
-      // the test clock starts at 00:00 UTC: the next run is at 00:04, so 3 pauses of 80 s fit, not a 4th
       const saved = reader(Array.from({ length: 10 }, () => timedOut))
       const fiber = yield* Effect.void.pipe(
         Effect.provide(Session.fromReader(saved.read)),
+        Effect.provide(FOUR_MINUTES),
         Effect.flip,
         Effect.forkChild
       )
@@ -111,6 +114,7 @@ effectTest(
         Effect.provide(
           Session.fromReader(Effect.fail(new ScrapeError({ step: "login", mode: "error", detail: "no browser" })))
         ),
+        Effect.provide(FOUR_MINUTES),
         Effect.flip,
         Effect.forkChild
       )

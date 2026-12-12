@@ -40,8 +40,8 @@ The four acceptance checks come first, each for the changes it blesses:
   `goodreads.json`; no recording: say so, never skip it silently
 - `bun run e2e:record` — only when the owner asks: a full scrape of Goodreads
   that replaces the recording
-- fetching, retries, the cron and the monitor — tests on `TestClock` before the
-  change lands, then judged after deploy on `runs.log` and `changes.log`
+- fetching, retries, the cron and change capture — tests on `TestClock` before
+  the change lands, then judged after deploy on `runs.log` and `changes.log`
 - `bun run fmt` — fix what it can when `ci` fails
 - `docs/tooling.md` — every tool and setting, and how local, GitHub and VS Code
   agree: read it before changing any of them
@@ -68,8 +68,8 @@ thoughts/             temporary: ARCHITECTURE.html (the brief), BACKLOG.md
 ```
 
 - The app's runs write only to the scraper's folder: `goodreads.json`, `logs/`,
-  `rejected/`, `runs.log` (one block per scrape), `changes.log` (one block per
-  run, what changed book by book), `monitor/`.
+  `rejected/`, `runs.log` (one block per run), `changes.log` (one block per run,
+  what changed book by book).
 - `Justfile` — Docker only, the one way to operate `infra/scrape/compose.yaml`
   (`just` lists the recipes).
 - `thoughts/ARCHITECTURE.html` — the architecture brief (draft): concepts,
@@ -80,18 +80,18 @@ thoughts/             temporary: ARCHITECTURE.html (the brief), BACKLOG.md
 ## The scraper
 
 `apps/scrape/`, in Effect v4, the only scraper. Each operator command (`scrape`,
-`publish`, `cron`, `monitor`, `login`, `e2e`) explains itself with `--help`;
-every setting is in `src/config.ts`. Read both before changing or running one.
+`publish`, `cron`, `login`, `e2e`) explains itself with `--help`; every setting
+is in `src/config.ts`. Read both before changing or running one.
 
-- A cron run is three child processes: `monitor before`, `scrape`,
-  `monitor diff`. Scrape and monitor as separate processes is today's shape
-  (`thoughts/ARCHITECTURE.html`, axis A).
+- A run is one Bun process (apart from Chromium): the work (scrape, then
+  publish) wrapped by change capture and the run record, at the top of
+  `src/main.ts`; `cron` repeats it at each fire time, in the same process.
 - The saved session `secrets/session/auth.json` is written only by
   `bun run login`, outside any container, and read by every run (why:
   `docs/adr/0002-auth-as-storage-state.md`). Agents run `login` with `--help`
   only.
-- `src/monitor/` imports nothing from the rest of the app (a test checks), so it
-  can be removed with its steps in `src/cron.ts`.
+- `src/change-capture/` imports nothing from the rest of the app (a test
+  checks), so it can be removed with its line in `src/main.ts`.
 
 ### Code and tests
 

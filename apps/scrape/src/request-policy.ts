@@ -1,17 +1,4 @@
-import {
-  Clock,
-  Context,
-  Cron,
-  Deferred,
-  Duration,
-  Effect,
-  Layer,
-  Metric,
-  Random,
-  Ref,
-  Schedule,
-  Semaphore
-} from "effect"
+import { Clock, Context, Deferred, Duration, Effect, Layer, Metric, Random, Ref, Schedule, Semaphore } from "effect"
 import { RateLimiter } from "effect/persistence"
 import * as config from "./config.ts"
 import { ScrapeError } from "./errors.ts"
@@ -76,8 +63,8 @@ const NO_FAILURES = { retries: 0, inARow: 0 }
  * temporary failures retried up to `attempts` with a linear backoff, and a
  * `Retry-After` holding back every start. Over that, a WAF challenge or
  * throttling pauses every request, then every request not yet done starts
- * again, from memory, as long as the pause ends before the next scheduled
- * run (`config.ts` has each number, and how they compose). One per run:
+ * again, from memory, as long as the pause ends before the run's timeout
+ * (`config.ts` has each number, and how they compose). One per run:
  * its state (permits, turns, hold-back, failure counts, pause) is shared
  * by all of the run's requests, whatever the stage.
  */
@@ -85,15 +72,15 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
   /**
    * The page at `url`, or the failure that ended it: the last temporary one
    * after every attempt ("after 6 attempts"), any other at once, or the
-   * trouble that asked for a pause when no pause can end before the next
-   * scheduled run, or the session's failure after a pause.
+   * trouble that asked for a pause when no pause can end before the run's
+   * timeout, or the session's failure after a pause.
    */
   get(url: string): Effect.Effect<string, ScrapeError>
 }>()("scrape/RequestPolicy") {
   /**
    * Reads the config once, when built, the run's start: a bad value fails
-   * here, as a `ConfigError`, before any request; the next scheduled run
-   * after now is the bound on pauses.
+   * here, as a `ConfigError`, before any request; now plus the run timeout
+   * is the bound on pauses.
    */
   static readonly layer = Layer.effect(
     RequestPolicy,
@@ -109,8 +96,8 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
       const failures = yield* Ref.make(NO_FAILURES)
       /** The pause under way, if any: done when requests may go on, or failed. */
       const pause = yield* Ref.make<Deferred.Deferred<void, ScrapeError> | undefined>(undefined)
-      /** No pause may end after this, the next scheduled run, in clock millis. */
-      const nextRun = Cron.next(settings.schedule, yield* Clock.currentTimeMillis).getTime()
+      /** No pause may end after this, the run's timeout from now, in clock millis. */
+      const deadline = (yield* Clock.currentTimeMillis) + Duration.toMillis(settings.runTimeout)
 
       /** The next turn under `rate`: one start per `1 / rate` s across the run. */
       const turn = settings.rate === "none" ? Effect.void : RateLimiter.sleep(limiter, {
@@ -258,7 +245,7 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
        * The pause `trouble` asks for: every request waits `pauseLength`, or
        * until the hold-back if later (a `Retry-After`, even one that
        * arrives during the pause), then the session is checked; or, if it
-       * would end after the next scheduled run, the run fails with
+       * would end after the run's timeout, the run fails with
        * `trouble`. Counted by `cause` (`causeOf`), with its time, and the
        * check's outcome.
        */
@@ -270,12 +257,12 @@ export class RequestPolicy extends Context.Service<RequestPolicy, {
             const now = yield* Clock.currentTimeMillis
             const end = Math.max(pauseEnd, yield* Ref.get(holdUntil))
             if (end <= now) break
-            if (end > nextRun) {
+            if (end > deadline) {
               return yield* restated(
                 trouble,
                 `${trouble.detail}; no pause: it would end at ${
                   new Date(end).toISOString()
-                }, after the next scheduled run at ${new Date(nextRun).toISOString()}`
+                }, after the run's timeout at ${new Date(deadline).toISOString()}`
               )
             }
             if (started) {

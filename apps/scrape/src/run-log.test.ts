@@ -45,16 +45,22 @@ const logged = <A, E>(
     )
   )
 
-/** `count` earlier logs in `dir`, an hour apart, the oldest first: `scrape-until-old-000.log`… */
+/** `count` earlier logs in `dir`, an hour apart, the oldest first: `run-until-old-000.log`… */
 const earlierLogs = (count: number) =>
   Effect.promise(async () => {
     for (let i = 0; i < count; i++) {
-      const name = join(dir, `scrape-until-old-${String(i).padStart(3, "0")}.log`)
+      const name = join(dir, `run-until-old-${String(i).padStart(3, "0")}.log`)
       await writeFile(name, `run ${i}\n`)
       const at = new Date(Date.UTC(2026, 0, 1) + i * 3_600_000)
       await utimes(name, at, at)
     }
   })
+
+/** A runs.log block's memory line: the numbers vary from run to run. */
+const MEMORY = /^memory {4}rss \d+ MB · heap \d+ MB$/
+
+/** `text`'s lines, each memory line as `memory …`. */
+const memoryless = (text: string) => text.split("\n").map((line) => (MEMORY.test(line) ? "memory …" : line))
 
 /** The lines with `text` in them. */
 const having = (lines: ReadonlyArray<string>, text: string) => lines.filter((line) => line.includes(text))
@@ -73,9 +79,9 @@ effectTest(
           yield* Effect.logError("FAIL after 1s: pages throttled")
         }).pipe(Effect.withLogSpan("run"))
       )
-      expect(files).toEqual(["scrape-until-1970-01-01T00-00-00Z.log"])
+      expect(files).toEqual(["run-until-1970-01-01T00-00-00Z.log"])
       const lines = (yield* read(files[0]!)).trimEnd().split("\n")
-      expect(lines).toHaveLength(5)
+      expect(lines).toHaveLength(6)
       expect(lines[0]).toContain("level=INFO")
       expect(lines[0]).toContain("message=\"review 372/1457 5.8/s\"")
       expect(lines[0]).toContain("run=0ms")
@@ -83,15 +89,16 @@ effectTest(
       expect(lines[1]).toContain("ok in 612 ms")
       expect(lines[2]).toContain("level=WARN")
       expect(lines[3]).toContain("level=ERROR")
-      // the run's block: no metrics, so its header only
+      // the run's block: no metrics, so its header, then the memory held
       const BLOCK = "--- 1970-01-01 00:00Z → 00:00Z  PASS 0s  not published"
       expect(lines[4]).toContain(`message="${BLOCK}"`)
-      expect(yield* Effect.promise(() => readFile(runs, "utf8"))).toBe(`${BLOCK}\n`)
+      expect(lines[5]).toMatch(/message="memory {4}rss \d+ MB · heap \d+ MB"/)
+      expect(memoryless(yield* Effect.promise(() => readFile(runs, "utf8")))).toEqual([BLOCK, "memory …", ""])
       // stdout: the same lines but the Debug one, then where the log is
-      expect(stdout).toHaveLength(5)
+      expect(stdout).toHaveLength(6)
       expect(stdout.some((line) => line.includes("level=DEBUG"))).toBe(false)
-      expect(stdout.slice(0, 4)).toEqual([lines[0]!, lines[2]!, lines[3]!, lines[4]!])
-      expect(stdout[4]).toContain(`log: ${join(dir, files[0]!)}`)
+      expect(stdout.slice(0, 5)).toEqual([lines[0]!, lines[2]!, lines[3]!, lines[4]!, lines[5]!])
+      expect(stdout[5]).toContain(`log: ${join(dir, files[0]!)}`)
     })
 )
 
@@ -100,11 +107,11 @@ effectTest("only the last 100 logs are kept by default: the oldest go when a run
     yield* earlierLogs(105)
     const { files } = yield* logged(Effect.logInfo("a run"))
     expect(files).toHaveLength(100)
-    expect(files).toContain("scrape-until-1970-01-01T00-00-00Z.log")
+    expect(files).toContain("run-until-1970-01-01T00-00-00Z.log")
     // 106 logs: the 6 oldest are gone
-    const kept = files.filter((name) => name.startsWith("scrape-until-old-"))
+    const kept = files.filter((name) => name.startsWith("run-until-old-"))
     expect(kept).toHaveLength(99)
-    expect(kept[0]).toBe("scrape-until-old-006.log")
+    expect(kept[0]).toBe("run-until-old-006.log")
   }))
 
 effectTest("SCRAPE_LOGS_KEPT sets how many logs are kept", () =>
@@ -112,9 +119,9 @@ effectTest("SCRAPE_LOGS_KEPT sets how many logs are kept", () =>
     yield* earlierLogs(5)
     const { files } = yield* logged(Effect.logInfo("a run"), [], { SCRAPE_LOGS_KEPT: "3" })
     expect(files).toEqual([
-      "scrape-until-1970-01-01T00-00-00Z.log",
-      "scrape-until-old-003.log",
-      "scrape-until-old-004.log"
+      "run-until-1970-01-01T00-00-00Z.log",
+      "run-until-old-003.log",
+      "run-until-old-004.log"
     ])
   }))
 
@@ -130,10 +137,10 @@ effectTest(
       })
       const { stdout, files } = yield* logged(Effect.logInfo("the next run"))
       expect(files).toEqual([
-        "scrape-until-1970-01-01T00-00-00Z.log",
-        "scrape-until-2026-12-04T12-30-05Z-interrupted.log"
+        "run-until-1970-01-01T00-00-00Z.log",
+        "run-until-2026-12-04T12-30-05Z-interrupted.log"
       ])
-      expect(yield* read("scrape-until-2026-12-04T12-30-05Z-interrupted.log")).toBe("a run that did not end\n")
+      expect(yield* read("run-until-2026-12-04T12-30-05Z-interrupted.log")).toBe("a run that did not end\n")
       // its block, appended to runs.log first, said first, then where it went
       expect((yield* Effect.promise(() => readFile(runs, "utf8"))).split("\n").slice(0, 2)).toEqual([
         "--- ? → 2026-12-04 12:30Z  DID NOT END",
@@ -146,7 +153,31 @@ effectTest(
 )
 
 effectTest(
-  "a runs.log that cannot be written stops neither the run nor the archiving of a leftover scrape.log; it is said, and both blocks still reach stdout and the run's log",
+  "a leftover scrape.log still gets its DID NOT END block, and the old scrape-until archives are deleted",
+  () =>
+    Effect.gen(function*() {
+      yield* Effect.promise(async () => {
+        const live = join(dir, "scrape.log")
+        await writeFile(live, "a scrape that did not end\n")
+        const at = new Date(Date.UTC(2026, 11, 4, 12, 30, 5))
+        await utimes(live, at, at)
+        await writeFile(join(dir, "scrape-until-2026-12-04T10-26-00Z.log"), "an old scrape\n")
+        await writeFile(join(dir, "scrape-until-2026-12-04T09-26-00Z-interrupted.log"), "an old stopped scrape\n")
+      })
+      const { files } = yield* logged(Effect.logInfo("the first run"))
+      expect(files).toEqual([
+        "run-until-1970-01-01T00-00-00Z.log",
+        "run-until-2026-12-04T12-30-05Z-interrupted.log"
+      ])
+      expect((yield* Effect.promise(() => readFile(runs, "utf8"))).split("\n").slice(0, 2)).toEqual([
+        "--- ? → 2026-12-04 12:30Z  DID NOT END",
+        "last log  a scrape that did not end"
+      ])
+    })
+)
+
+effectTest(
+  "a runs.log that cannot be written stops neither the run nor the archiving of a leftover run.log; it is said, and both blocks still reach stdout and the run's log",
   () =>
     Effect.gen(function*() {
       yield* Effect.promise(async () => {
@@ -173,7 +204,14 @@ effectTest("runs.log is only appended to: each run adds its block after the ones
     yield* logged(Effect.logInfo("a run"))
     yield* logged(Effect.logInfo("another run"))
     const BLOCK = "--- 1970-01-01 00:00Z → 00:00Z  PASS 0s  not published"
-    expect(yield* Effect.promise(() => readFile(runs, "utf8"))).toBe(`an earlier block\n${BLOCK}\n${BLOCK}\n`)
+    expect(memoryless(yield* Effect.promise(() => readFile(runs, "utf8")))).toEqual([
+      "an earlier block",
+      BLOCK,
+      "memory …",
+      BLOCK,
+      "memory …",
+      ""
+    ])
   }))
 
 effectTest("the Goodreads user is redacted on stdout and in the log file", () =>
