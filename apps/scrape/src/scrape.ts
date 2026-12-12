@@ -15,7 +15,8 @@ import { fetchReviewPages } from "./review-pages.ts"
  * first). Fail-closed: any failure is a `ScrapeError`, and `Outputs` is
  * left as it was. On a passing run, works listed twice and "date added"
  * unlike the "Shelved" day are logged as warnings, one line each with its
- * count, and returned with their details.
+ * count, and returned with their details, beside the records written
+ * (`goodreads`), for change capture.
  */
 export const scrape = Effect.fn("scrape")(function*(user: string) {
   const outputs = yield* Outputs
@@ -29,6 +30,7 @@ export const scrape = Effect.fn("scrape")(function*(user: string) {
   const warnings = yield* domain("checks", () => warningsOf(items))
   yield* Effect.forEach(warningLines(warnings), (line) => Effect.logWarning(line), { discard: true })
   return {
+    goodreads: items,
     books: completeness.books,
     pages: completeness.pages,
     reviewPages: reviewed.length,

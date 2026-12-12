@@ -1,6 +1,7 @@
-# The scraper in Docker (infra/scrape/compose.yaml): one service, scrape.
-# Needs only docker and just on the host; local, without Docker: the bun
-# scripts in package.json. Its data, apart from the local one:
+# Production only: the scraper in Docker (infra/scrape/compose.yaml), one
+# service, scrape, and the sign-in it needs. The Docker recipes need only
+# docker and just on the host; login also needs bun on the host. Every other
+# command is a bun script in the root package.json. The service's data:
 # infra/scrape/data/; it reads secrets/ (the saved session in secrets/session/)
 # read-only.
 
@@ -13,7 +14,7 @@ export GROUP_ID := `id -g`
 # List the recipes
 default:
     @just --list --unsorted
-    @echo "Local, without Docker: bun run publish (bun run scrape --help); sign in with bun run login, outside any container"
+    @echo "Without Docker: bun run scraper run --publish (bun run scraper --help)"
 
 # Build the image and start the service: scrape
 docker-start: mounts
@@ -23,9 +24,13 @@ docker-start: mounts
 docker-logs:
     {{ compose }} logs -f
 
-# Stop the service (a running scrape stops at once)
+# Stop the service (a run going stops: STOPPED in runs.log)
 docker-stop:
     {{ compose }} stop
+
+# Sign in by hand on the host, outside any container: secrets/session/auth.json
+login *args:
+    bun --cwd apps/scrape src/main.ts login {{ args }}
 
 # What the service mounts: secrets/ (read-only) must hold the two env files
 # and the saved session folder (a missing auth.json in it fails the runs as
@@ -38,7 +43,7 @@ mounts:
     for f in secrets/GOODREADS.env secrets/S3.env; do
       [ -f "$f" ] || { echo "missing $f (see secrets/README.md)" >&2; exit 1; }
     done
-    [ -d secrets/session ] || { echo "missing secrets/session/: run bun run login" >&2; exit 1; }
+    [ -d secrets/session ] || { echo "missing secrets/session/: run just login" >&2; exit 1; }
     mkdir -p infra/scrape/data
 
 # Check the image pins (tag@sha256) in the Dockerfile, and how to update

@@ -10,7 +10,7 @@ import { effectTest } from "./effect-test.ts"
 import { command, login } from "./login.ts"
 import { fakeChromium, type FakeOptions, homePage } from "./testing/fake-browser.ts"
 
-// `bun run login` on a temp session folder (never secrets/session/),
+// `scraper login` on a temp session folder (never secrets/session/),
 // with a fake Chromium, on the test clock.
 
 let dir: string
@@ -21,7 +21,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-/** The exit code `bun run login` ends with for `exit`, as its runtime maps it. */
+/** The exit code `scraper login` ends with for `exit`, as its runtime maps it. */
 const exitCode = (exit: Exit.Exit<unknown, unknown>) => {
   let code = -1
   Runtime.defaultTeardown(exit, (c) => (code = c))

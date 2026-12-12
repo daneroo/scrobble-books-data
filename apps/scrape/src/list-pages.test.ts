@@ -83,11 +83,11 @@ const stallTest = (
   { env, inFlight, timeoutMs }: { env: Record<string, string>; inFlight: number; timeoutMs: number }
 ) =>
   Effect.gen(function*() {
-    // one attempt, and the next scheduled run within a minute, so no 80 s pause fits:
+    // one attempt, and a run timeout of a minute, so no 80 s pause fits:
     // the timed-out request fails the run
     const transport = stallingTransport(stage, inFlight)
     const fiber = yield* fetchListPages(FIXTURE_USER).pipe(
-      Effect.provide(requestsOver(transport.send, { SCRAPE_ATTEMPTS: "1", SCRAPE_SCHEDULE: "* * * * *", ...env })),
+      Effect.provide(requestsOver(transport.send, { SCRAPE_ATTEMPTS: "1", SCRAPE_RUN_TIMEOUT: "1 minute", ...env })),
       Effect.flip,
       Effect.forkChild
     )

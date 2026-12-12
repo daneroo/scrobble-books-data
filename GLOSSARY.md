@@ -1,9 +1,14 @@
 # Glossary
 
-- **Run**: what the schedule starts, once at a time: from the settings to a
-  published dataset and the records of how it went.
-- **Scrape**: the part of a run that gets Goodreads' pages, despite sign-in,
-  rate limits, WAF challenges, throttling and timeouts.
+- **Run**: one pass, started by the schedule or by hand, one at a time: from the
+  settings to a published `goodreads.json` and the records of how it went.
+- **Scrape**: the part of a run that reads Goodreads' pages, despite sign-in,
+  rate limits, WAF challenges, throttling and timeouts, and makes
+  `goodreads.json` from them.
+- **Run record**: how one run went (its attempts, timeouts, retries, pauses and
+  how it ended), one block in `runs.log`.
+- **Change capture**: what changed in the published `goodreads.json`, entry by
+  entry, from one run to the next, one block per run in `changes.log`.
 - **Rate limit**: our cap on requests started per second (`--rate`). Ours, not
   Goodreads'.
 - **WAF challenge**: Goodreads' AWS Web Application Firewall answering a page

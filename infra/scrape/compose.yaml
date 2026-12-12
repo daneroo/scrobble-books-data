@@ -18,12 +18,21 @@ services:
     shm_size: 1gb
     volumes:
       # GOODREADS.env, S3.env and the saved session, session/ (auth.json,
-      # written only by bun run login, outside any container): the folder,
+      # written only by just login, outside any container): the folder,
       # not the file, so a new sign-in (renamed over auth.json) reaches the
       # next run
       - ../../secrets:/app/secrets:ro
       - ./data:/app/data/scrape
-    entrypoint: ["bun", "run", "cron", "--publish"]
+    # scraper cron --publish, Bun direct (no script), in apps/scrape/: the
+    # secrets' env files are relative to it
+    entrypoint: [
+      "bun",
+      "--env-file=../../secrets/GOODREADS.env",
+      "--env-file=../../secrets/S3.env",
+      "src/main.ts",
+      "cron",
+      "--publish",
+    ]
     environment:
       HOME: /tmp # the host user has no home in the image
       SCRAPE_SCHEDULE: "4 * * * *" # minute 4 of every hour, UTC

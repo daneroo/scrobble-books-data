@@ -28,7 +28,7 @@ the first failure (`&&`):
 | Lint TS | `lint:ts`   | `effect-tsgo oxlint -f unix`                         | `.oxlintrc.json` (and `tsconfig.json`) |
 | Lint Md | `lint:md`   | `markdownlint-cli2 "**/*.md"`                        | `.markdownlint-cli2.jsonc`             |
 | Types   | `check`     | `effect-tsgo tsc -p tsconfig.json`                   | `tsconfig.json`                        |
-| Tests   | `test`      | the app's `bun test`                                 | `apps/scrape/package.json`             |
+| Tests   | `test`      | `bun test` in `apps/scrape/`                         | none (Bun's defaults)                  |
 | Schema  | `cue`       | `cue vet check-goodreads.cue goodreads-example.json` | `cue/`                                 |
 
 `bun run fmt` fixes what can be fixed, in this order, and keeps going after a
@@ -125,8 +125,10 @@ default, with no flags (why not `.config/`:
 
 ### `package.json`
 
-The tools' versions and the scripts above. Workspaces `apps/*`, one lockfile;
-the app keeps its own scripts.
+The tools' versions and every script but the Docker ones (the `Justfile`'s): the
+scripts above, `setup`, `browser:install`, `browser:list`, and the app's
+commands, `scraper` and `e2e`, run in `apps/scrape/`. Workspaces `apps/*`, one
+lockfile; the app's `package.json` has no scripts.
 
 ### `.github/workflows/unit.yml`
 

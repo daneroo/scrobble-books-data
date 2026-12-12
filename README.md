@@ -10,7 +10,7 @@ and committed to `main`.
 Goodreads retired the RSS feed (404 since 2026-10-28) and shows GitHub's servers
 a captcha, so the scraper (`apps/scrape`) runs outside GitHub.
 
-**Publishing:** a passing `bun run publish` uploads `goodreads.json` to one
+**Publishing:** a passing run with `--publish` uploads `goodreads.json` to one
 public S3 object, <https://im-scrobble-books.s3.amazonaws.com/goodreads.json>.
 `mirror-scrape-s3.yml` commits it to `main` every two hours when it changed, and
 fails when it is over 48 hours old.
@@ -40,7 +40,8 @@ Browse the data in the browser (flatgithub.com is gone):
 - `.github/workflows/` — `mirror-scrape-s3.yml` (commits the S3 object to `main`
   if it changed; fails when it is over 48 hours old, or fails its CUE check),
   `unit.yml` (CI: `bun run ci`)
-- `Justfile` — the Docker recipes (`just` lists them)
+- `Justfile` — production: the Docker recipes and `just login` (`just` lists
+  them)
 - `infra/` — `scrape/` (the Docker deployment: compose file, data), `s3/` (the
   S3 bucket's scripts)
 - `thoughts/BACKLOG.md` — idea inbox
@@ -49,16 +50,14 @@ Browse the data in the browser (flatgithub.com is gone):
 
 ## Usage
 
-Use bun for local, just for Docker. The scraper never signs in: when runs fail
-as signed-out, run the login again.
+```text
+just login                                         sign in (production)
+just docker-start | docker-logs | docker-stop      the service
 
-```bash
-bun run setup     # bun install, then the pinned Chromium
-
-bun run login     # outside any container: sign in by hand, saved to secrets/session/auth.json (read locally and in Docker)
-bun run publish   # local: scrape to data/scrape/, then upload goodreads.json to S3
-
-just              # Docker: list the recipes (docker-start, docker-logs, ...)
+bun run scraper run [--publish] [-c N] [--rate R]  one run now
+bun run scraper cron [--publish] …                 a run at each fire time
+bun run e2e record | replay                        the offline end-to-end test
+bun run ci | fmt | test | setup | browser:install  development
 ```
 
 ## Development
@@ -69,10 +68,8 @@ bun run ci       # the gate: dprint check, oxlint, markdownlint, tsc, bun test, 
 bun run fmt      # fix formatting (and the lint fixes it can) when ci fails
 bun run outdated # dependency updates (bun run outdated:fix to apply)
 bun run git:log  # scrape commits per day
-bun run e2e:replay # the scraper offline on the scrape recording in data/e2e/: identical or not
-bun run e2e:record # a full scrape of Goodreads, saved as the new scrape recording
-
-bun run scrape --help  # the scraper: the single entry point
+bun run scraper --help  # the scraper: run, cron, login (each with --help)
+bun run e2e --help      # the offline end-to-end test: record, replay
 ```
 
 dprint and the linters skip the vendored agent skills, the lockfiles, the saved

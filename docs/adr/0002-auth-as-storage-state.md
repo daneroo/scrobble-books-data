@@ -2,7 +2,7 @@
 
 The scraper's Goodreads session is one file, `secrets/session/auth.json`
 (Playwright storage state), written only by a person signing in with
-`bun run login` in a visible browser outside any container, and read, never
+`just login` in a visible browser outside any container, and read, never
 written, by every run, locally and in Docker. It replaced three Chromium browser
 profiles, each tied to one OS by its cookie encryption and signed in on its own,
 one of them a manual copy that went stale (roadmap D2 and D3, decided in #98,
@@ -27,7 +27,7 @@ one of them a manual copy that went stale (roadmap D2 and D3, decided in #98,
   signed out (`login` checks first). Sign-ins are rate-sensitive: about 6 an
   hour once triggered device verification.
 - When the session expires, runs fail as signed out until someone runs
-  `bun run login`. How long a session lasts was not measured on purpose; only
+  `just login`. How long a session lasts was not measured on purpose; only
   sessions expiring in practice reopen write-back.
 - Docker mounts the folder, not the file, so a new sign-in, renamed over
   `auth.json`, reaches the next scheduled run without a restart.

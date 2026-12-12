@@ -85,7 +85,7 @@
           dataset and its records.
         </td>
         <td>What a run includes, or its order.</td>
-        <td><code>main.ts</code>, <code>cron.ts</code></td>
+        <td><code>main.ts</code></td>
       </tr>
       <tr>
         <td><b>Scrape</b></td>
@@ -173,7 +173,7 @@
         <td><b>Scheduling</b></td>
         <td>When do Runs happen, one at a time?</td>
         <td>The cadence or the overlap rule.</td>
-        <td><code>cron.ts</code></td>
+        <td><code>main.ts</code></td>
       </tr>
       <tr>
         <td><b>Sign-in</b></td>
@@ -636,7 +636,7 @@
       becomes permanent (a skill, <code>docs/</code>, perhaps GitHub issues).
     </p>
 
-    <h2>7. Today, in numbers</h2>
+    <h2>7. Before #118, in numbers</h2>
     <h3>A cron Run is four Bun processes</h3>
     <pre>
 bun run cron                      cron.ts: Schedule.cron, FiberHandle, overrun

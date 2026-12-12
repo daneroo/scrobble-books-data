@@ -1,5 +1,5 @@
 /**
- * For tests: a scrape recording's pages, as `bun run e2e:record` saves them
+ * For tests: a scrape recording's pages, as `bun run e2e record` saves them
  * in `data/e2e/pages/`, without running any scraper: each page the fake
  * Goodreads serves for `rows`, written under its saved-page name
  * (`pageFileName`), so `PageSource.saved` reads them.
