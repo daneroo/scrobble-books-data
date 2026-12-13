@@ -55,6 +55,7 @@ subagents. Read-only reviewers may run in parallel.
    Follow AGENTS.md for checks and ticket completion. Commit after checks pass
    so /code-review can compare SHA...HEAD against #N. Resolve findings and
    recheck any fixes before pushing. Parallel read-only reviewers are fine.
+   Update #N's original acceptance checklist and report any unchecked items.
    The coordinator reads your final reply here. Do not send a separate message.
    Start with "#N · done" or "#N · blocked". Give the commit, checks, acceptance
    evidence, review findings and any human step. If you need a decision, end
@@ -65,17 +66,31 @@ subagents. Read-only reviewers may run in parallel.
    `runId` (when present) with `t3_thread_wait` and
    `untilDelegatedWorkSettled: true`. On timeout follow `next` if present,
    otherwise wait again. Read the final reply with `t3_thread_read`.
-5. Review the committed diff yourself against #N. Check the branch, tests and
-   acceptance evidence. If a specific doubt remains, give a second reviewer
-   that question and the diff. Report the result here with the implementer’s
-   `link`. On failure, missing work or a pending decision, pause the sequence.
-   Relay answers or fixes with
-   `t3_thread_send` to the same implementer and repeat step 4 for the new T3 run.
-   Refresh dependencies before picking the next ticket.
+5. Review the committed diff yourself against #N. Check the branch and tests.
+   Re-read #N and compare its checkboxes with the evidence. Correct mismatches.
+   If a specific doubt remains, give a second reviewer that question and the
+   diff. Report the result here with the implementer’s `link`. On failure,
+   missing work or a pending decision, pause the sequence. Relay answers or
+   fixes with `t3_thread_send` to the same implementer and repeat step 4 for
+   the new T3 run. Refresh dependencies before picking the next ticket.
 
 ## Finish
 
 Review the complete change against the parent with `/code-review` from the
 spec's base. Handle fixes sequentially in the responsible implementer threads.
-Report the branch, commits, ticket links, checks and outstanding decisions.
-Follow the project's rules for closing the parent, opening a PR and merging.
+
+Before closing the spec, reconcile pending checks on each ticket, even closed
+ones. Record the owner's assessment on the ticket or link to it there. Tick
+criteria now verified. Leave unmet criteria unticked and record any explicit
+owner acceptance of the exception. Keep the spec open for unresolved checks.
+
+## Delivery
+
+The coordinator handles the PR and merge. Follow the project's rules and
+honour decisions already made. If delivery is undecided, ask the owner once
+whether to leave the branch pushed, open a PR for review, or open and merge
+after checks pass. Permission to open a PR alone leaves merging to the owner.
+
+Verify and report the branch, pushed commits, ticket links, checks, PR link
+and status (or no PR), and whether the change reached the target branch.
+Name who takes any remaining step.
