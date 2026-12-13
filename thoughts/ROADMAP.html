@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scraper roadmap · scrobble-books-data</title>
+    <style>
+    :root {
+      color-scheme:light dark;
+      --page:#fbfaf5; --paper:#fffefa; --ink:#172f2d; --sub:#495e5d;
+      --rule:#d0dcd6; --green:#076750; --tint:#e3f1e8; --rust:#96421f;
+      --mono:ui-monospace,Menlo,monospace;
+    }
+    @media(prefers-color-scheme:dark) {
+      :root { --page:#11201f; --paper:#192a29; --ink:#edf5ed; --sub:#b3c9c5;
+        --rule:#39514c; --green:#86dac3; --tint:#203c35; --rust:#ffb586 }
+    }
+    * { box-sizing:border-box }
+    body { margin:0 auto; max-width:980px; background:var(--page); color:var(--ink);
+      font:16px/1.5 system-ui,sans-serif; padding:0 28px 34px }
+    header,footer,.title,.meta,nav { display:flex; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; gap:8px 20px }
+    header { padding:20px 0 14px; border-bottom:1px solid var(--rule) }
+    header b,.mark,.status,dt,.step { font:600 12px/1.5 var(--mono); text-transform:uppercase;
+      letter-spacing:.07em; color:var(--green) }
+    nav,footer,.meta { font-size:14px }
+    h1,h2,h3,p,ul,dl { margin:0 }
+    h1,h2 { font:normal clamp(1.55rem,3.2vw,2.05rem)/1.15 Georgia,serif; letter-spacing:-.02em; text-wrap:balance }
+    h1 { font-size:clamp(2.15rem,5.3vw,3.2rem) }
+    h3 { font-size:1.03rem; line-height:1.35 }
+    p { margin-top:8px; max-width:82ch }
+    a { color:var(--green); text-decoration-thickness:1px; text-underline-offset:3px }
+    a:hover,summary:hover { color:var(--rust) }
+    a:focus-visible,summary:focus-visible { outline:2px solid var(--rust); outline-offset:3px }
+    section { margin:26px 0; scroll-margin-top:12px }
+    .title { margin:22px 0 10px }
+    .status { color:var(--rust) }
+    .focus { background:var(--paper); border:1px solid var(--rule); border-top:4px solid var(--green);
+      padding:18px 21px; margin-top:18px }
+    .focus h2 { margin-top:4px }
+    .focus p { max-width:none }
+    .meta { border-top:1px solid var(--rule); margin-top:15px; padding-top:12px; color:var(--sub) }
+    code { font: .9em var(--mono); overflow-wrap:anywhere }
+    .steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:16px }
+    .steps div { border-left:2px solid var(--rule); padding-left:13px }
+    .steps p,dd,td,.small { font-size:15px; color:var(--sub); margin-top:4px }
+    .steps h3 { margin-top:4px }
+    details { margin-top:13px; border-top:1px solid var(--rule) }
+    summary { padding:12px 0 0; color:var(--green); font-weight:600; cursor:pointer }
+    dl { display:grid; grid-template-columns:115px auto; gap:9px 12px; margin-top:12px }
+    dd { margin:0 }
+    dt { padding-top:2px }
+    .line { display:flex; flex-wrap:wrap; align-items:center; gap:7px;
+      margin:12px 0; font-size:15px }
+    .line b { padding:5px 10px; background:var(--tint); border-radius:5px; font-weight:550 }
+    .line i { font-style:normal; color:var(--green) }
+    table { border-collapse:collapse; margin-top:12px; width:100%; font-size:15px }
+    th,td { border-bottom:1px solid var(--rule); padding:10px 12px 10px 0; vertical-align:top; text-align:left }
+    th { font-weight:600 } tr th:first-child { width:25% } tr th:last-child { width:25% }
+    td:last-child { width:24%; padding-right:0 }
+    thead th { font-size:13px; color:var(--sub); background:var(--tint); padding:7px 0 }
+    td:first-child,th:first-child { padding-left:9px }
+    footer { border-top:1px solid var(--rule); padding-top:14px; color:var(--sub) }
+    @media(max-width:650px) {
+      body { padding:0 16px 25px }
+      .focus { padding:15px }
+      section { margin:21px 0 }
+      .steps,dl { grid-template-columns:1fr; gap:6px }
+      .steps div { margin-top:5px }
+      .steps p { margin-top:2px }
+      th,td { display:block; border:0; width:100%!important; padding:2px 0!important }
+      td:last-child {font-size:14px;color:var(--green)}
+      tr { display:block; padding:10px 0; border-bottom:1px solid var(--rule) }
+      thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    }
+    @media print {
+      body { background:white; font-size:11pt; padding:0 }
+      nav {display:none}
+      tr, .focus, details, .steps {break-inside:avoid}
+    }
+    </style>
+  </head>
+  <body id="top">
+    <header>
+      <b>scrobble-books-data · 12 Dec 2026</b>
+      <nav aria-label="Roadmap">
+        <a href="#now">First proposal</a><a href="#map">Design</a><a
+          href="#choices"
+        >Candidates</a><a href="#learn">Lessons</a>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <h1>Scraper roadmap</h1><span class="status"
+        >Working draft · No active spec</span>
+      </div>
+      <p>
+        Make the scraper easy to follow, one change at a time. Keep a change
+        when the code is easier to explain and the reading history is just as
+        safe.
+      </p>
+      <section class="focus" id="now">
+        <div class="mark">
+          First proposal &nbsp; / &nbsp; Awaiting discussion
+        </div>
+        <h2>Where does a stopped run get its label?</h2>
+        <p>
+          When a run stops, the program stores <code>STOPPED</code> in a counter
+          and reads it back to write <code>runs.log</code>. Try passing the
+          result directly to the writer.
+        </p>
+        <p>
+          <strong>Why first?</strong> One detour disappears. We can test the
+          change offline without altering the page order, upload behaviour or
+          data the site reads.
+        </p>
+        <div class="steps">
+          <div>
+            <span class="step">01 · Decide</span><h3>Read both paths</h3>
+            <p>
+              Trace <code>STOPPED</code> in the <a href="#map">map below</a>. Is
+              the direct path clearer?
+            </p>
+          </div>
+          <div>
+            <span class="step">02 · Try</span><h3>Make one change</h3>
+            <p>
+              Agree on the T3 Code, herdr and skills workflow. Open the spec and
+              child ticket. Implement just that ticket.
+            </p>
+          </div>
+          <div>
+            <span class="step">03 · Review</span><h3>Try it without a tour</h3>
+            <p>
+              Close the conversation. Find the label in code. Predict what
+              happens if appending the block fails.
+            </p>
+          </div>
+        </div>
+        <details>
+          <summary>Proposed scope and acceptance checks</summary>
+          <p>
+            <strong>Spec</strong> · The parent GitHub issue would cover making
+            the end of a run easy to explain. Its child issues are the tickets.
+            Link the parent here once filed.
+          </p>
+          <p>
+            <strong>First child ticket</strong> · Pass the result to the
+            formatter. Remove the counters that encode the ending. Keep the
+            timing, memory and retry measurements. Preserve both log formats.
+          </p>
+          <dl>
+            <dt>Behaviour</dt>
+            <dd>
+              Stop a fake run. Find one STOPPED block with its counts in both
+              the run record and the archived log. A failure still names its
+              cause. A second run starts with fresh counts.
+            </dd>
+            <dt>Design</dt>
+            <dd>
+              Trace the result to the block without decoding a counter. Show the
+              deleted path. Check the log still flushes before it is archived.
+            </dd>
+            <dt>Evidence</dt>
+            <dd>
+              Use the <a href="../AGENTS.md#quality">project checks</a>,
+              including CI and identical offline replay. Record what the owner
+              could explain unaided. Mark any later observation still open.
+            </dd>
+          </dl>
+        </details>
+        <div class="meta">
+          <span>Next decision · Is this the right first change?</span><a
+            href="ARCHITECTURE-codex-astro-6.3.html#end"
+          >Read the evidence →</a>
+        </div>
+      </section>
+      <section id="goals">
+        <h2>What guides each choice</h2>
+        <div class="steps">
+          <div>
+            <h3>Protect the feed</h3>
+            <p>
+              Preserve years of reading history. Keep personal activity fresh.
+              Daily book details are fine. Respect one account’s traffic budget.
+            </p>
+          </div>
+          <div>
+            <h3>Keep the code readable</h3>
+            <p>
+              Give each rule one owner. Use Effect where it clarifies waiting,
+              failure or cleanup. Keep page checks easy to read on their own.
+            </p>
+          </div>
+          <div>
+            <h3>Learn what travels</h3>
+            <p>
+              Keep page selection, fetch order and storage easy to change
+              separately. Try the review method in another project before making
+              it a convention.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="map">
+        <h2>One run, today and proposed</h2>
+        <p class="small">
+          The same run can start on a schedule in Docker or by hand on the
+          development machine.
+        </p>
+        <div class="line" aria-label="Normal order of work">
+          <b>Saved session</b><i>→</i><b>List</b><i>→</i><b>Reviews</b><i
+          >→</i><b>Books</b><i>→</i><b>Check and write</b><i>→</i><b>Optional
+            upload</b>
+        </div>
+        <p class="small">
+          The run record surrounds change capture, which surrounds the work
+          above. Keep that order. The first proposal changes only how the run
+          record learns the result.
+        </p>
+        <dl>
+          <dt>Today</dt>
+          <dd>
+            <code>main.ts</code> sees an interruption → counts <code
+            >STOPPED</code> via <code>monitoring.ts</code> → <code
+            >runs-log.ts</code> looks up that count.
+          </dd>
+          <dt>Proposed</dt>
+          <dd>
+            <code>main.ts</code> passes the result → <code>runs-log.ts</code>
+            prints <code>STOPPED</code> alongside measurements. <code
+            >run-log.ts</code> keeps the file open until the block is written.
+          </dd>
+        </dl>
+        <p class="small">
+          <a href="ARCHITECTURE-codex-astro-6.3.html#map"
+          >Explore the file map and Effect policies</a>
+        </p>
+        <details id="usage">
+          <summary>Two ways to use the scraper · production and ad hoc</summary>
+          <dl>
+            <dt>Production</dt>
+            <dd>
+              The <a href="../infra/scrape/compose.yaml">Docker service</a>
+              stays up between scheduled runs. Each passing scrape publishes to
+              S3. It runs on Galois, the development Mac, for now. The service
+              will move.
+            </dd>
+            <dt>Ad hoc</dt>
+            <dd>
+              On the Mac, a single run writes locally unless publishing is
+              requested. A person signs in outside Docker to save the session.
+              Both kinds of run read it. Coordinate live requests with
+              production even after the hosts separate.
+            </dd>
+            <dt>Local e2e</dt>
+            <dd>
+              <a href="../apps/scrape/src/e2e.ts">Record</a> contacts Goodreads
+              and saves the pages and output without publishing. Replay uses
+              those pages offline and compares the resulting JSON byte for byte.
+              It tests the path from pages to file. It skips sign-in,
+              publication and the site.
+            </dd>
+          </dl>
+        </details>
+        <details id="schema">
+          <summary>One public file · where should we check it?</summary>
+          <p>
+            The scraper uses Zod to check values extracted from pages. <a
+              href="../apps/scrape/src/outputs.ts"
+            >The writer</a> runs CUE on the complete file before replacing the
+            old one. <a href="../apps/scrape/src/scrape.test.ts#L108">A test</a>
+            checks assembled output with Zod. The scrobbleCast site checks
+            downloads with <a
+              href="../../scrobbleCast/site/src/schema/goodreads.ts"
+            >its own manually copied Zod schema</a>.
+          </p>
+          <p>
+            <strong>Keep CUE as a second check.</strong> Whether it belongs in
+            every run is open. Before moving it, decide what must block
+            publication. If we try Effect Schema, compare the same good and
+            deliberately broken examples across all three. Decide which rules it
+            would own before maintaining another definition.
+          </p>
+        </details>
+      </section>
+      <section id="choices">
+        <h2>What else could improve?</h2>
+        <p class="small">
+          Reconsider these after the first review. Choose the next real
+          obstacle. None is scheduled.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Candidate</th>
+              <th scope="col">What would become easier?</th>
+              <th scope="col">When to consider it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a href="ARCHITECTURE-codex-astro-6.3.html#entry">Page order</a>
+              </th>
+              <td>
+                Follow one review and its book without reading
+                progress-reporting code.
+              </td>
+              <td>Before changing fetch order</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="ARCHITECTURE-codex-astro-6.3.html#retry"
+                >Request recovery</a>
+              </th>
+              <td>
+                Predict when one page retries, everyone waits or the run stops.
+              </td>
+              <td>Before tuning waits</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="ARCHITECTURE-codex-astro-6.3.html#g0">Settings</a>
+              </th>
+              <td>Change a default once and see it in help and in the run.</td>
+              <td>At the next setting change</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="ARCHITECTURE-codex-astro-6.3.html#quality"
+                >Help and comments</a>
+              </th>
+              <td>
+                Find what to do when a run fails. Remove claims the code no
+                longer supports.
+              </td>
+              <td>When instructions mislead</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href="ARCHITECTURE-codex-astro-6.3.html#safety"
+                >Page validation</a>
+              </th>
+              <td>
+                Distinguish missing history from a change to the page layout.
+              </td>
+              <td>When a rule is uncertain</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="small">
+          <strong>Before recording again</strong> · <a
+            href="ARCHITECTURE-codex-astro-6.3.html#safety"
+          >Check that a failed folder swap cannot lose the previous
+            recording.</a> Treat this separately from readability work.
+        </p>
+      </section>
+      <section id="learn">
+        <h2>What did we learn?</h2>
+        <p>
+          <strong>Baseline · <a
+              href="https://github.com/daneroo/scrobble-books-data/pull/121"
+            >One process</a></strong> made the order visible at the top of a
+          run. Offline replay matched. The result still takes a detour one level
+          down. Next time, read beyond the first screen.
+        </p>
+        <p class="small">
+          <strong>First review pending.</strong> After each change, add a dated
+          note here and link the closed spec. Keep detailed evidence on the
+          child tickets.
+        </p>
+        <details>
+          <summary>Four questions for the review</summary>
+          <dl>
+            <dt>Software</dt>
+            <dd>What disappeared? What still works, and how do we know?</dd>
+            <dt>Reader</dt>
+            <dd>
+              What could the owner explain without help? Where did they
+              hesitate?
+            </dd>
+            <dt>Criteria</dt>
+            <dd>Which check caught a problem? What did the checks miss?</dd>
+            <dt>Process</dt>
+            <dd>
+              What should we repeat or drop when working with an agent? Which
+              question deserves the next pass?
+            </dd>
+          </dl>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Update when a decision changes or a review ends.</span>
+      <nav aria-label="References">
+        <a href="../docs/history.md">Project history</a><a
+          href="ARCHITECTURE-codex-astro-6.3.html"
+        >Full assessment</a><a href="#top">Top ↑</a>
+      </nav>
+    </footer>
+  </body>
+</html>

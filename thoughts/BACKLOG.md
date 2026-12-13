@@ -6,8 +6,8 @@ dropped, promoted to a GitHub issue, or refined into `docs/`.
 ## Architecture observations
 
 Unvetted: what was seen in the code, not moves. They feed the design axes of
-`thoughts/ARCHITECTURE.html`; none is worked on its own until its axis is
-decided.
+`thoughts/ARCHITECTURE-opus-5.5.html`; none is worked on its own until its axis
+is decided.
 
 - [ ] run-outcome — how a run ended is written to global metrics, then read back
       by string attributes in the logger layer's finalizer to build `runs.log`;

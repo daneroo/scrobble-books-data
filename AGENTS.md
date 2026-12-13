@@ -46,8 +46,9 @@
 
 - Read relevant [ADRs](docs/adr/) and flag conflicts. Use
   [glossary](GLOSSARY.md) terms. See [domain docs](docs/agents/domain.md).
-- Before structural changes read [the brief](thoughts/ARCHITECTURE.html). Before
-  tooling changes read [tooling](docs/tooling.md).
+- Before structural changes read
+  [the brief](thoughts/ARCHITECTURE-opus-5.5.html). Before tooling changes read
+  [tooling](docs/tooling.md).
 - For Effect v4, use `AGENTS.md`, `ai-docs/` and `src/` in
   `apps/scrape/node_modules/effect/` over skills or memory. Migration notes live
   in `~/.cache/effect-4.2.0`. Use `effectTest` with `bun test`.
