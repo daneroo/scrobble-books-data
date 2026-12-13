@@ -1,5 +1,7 @@
 # Glossary
 
+## Scraper
+
 - **Run**: one pass, started by the schedule or by hand, one at a time: from the
   settings to a published `goodreads.json` and the records of how it went.
 - **Scrape**: the part of a run that reads Goodreads' pages, despite sign-in,
@@ -41,3 +43,22 @@
 - **Scrape recording**: every page of one scrape of Goodreads, saved with the
   `goodreads.json` made from them; replaying it offline must give an identical
   `goodreads.json`.
+
+## Tickets and T3 Code
+
+- **Spec** — the parent GitHub issue describing a feature to deliver through a
+  set of tickets.
+- **Ticket** — a child GitHub issue with its own acceptance criteria.
+- **Thread** — a T3 Code conversation. Use “thread” here to keep “session” for
+  Goodreads sign-in.
+- **T3 run** — one turn in a thread. A thread can span several T3 runs. “Run” on
+  its own means a scraper run.
+- **Coordinator** — the thread where the owner starts a spec. It assigns tickets
+  one at a time, checks the results and reports back to the owner.
+- **Implementer** — a separate top-level thread that works on one ticket. The
+  coordinator reads its final reply for the result or a question.
+- **Invoker** — the person or thread that requested the work. The owner invokes
+  the coordinator. The coordinator invokes each implementer.
+
+See [`/t3-implement-spec`](.agents/skills/t3-implement-spec/SKILL.md) for thread
+titles and handoffs.

@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ARCHITECTURE-codex-astro-6.3.html</title>
+    <style>
+    :root{color-scheme:light dark;--paper:#fcfbf7;--ink:#202e30;--dim:#536567;--rule:#ced8d4;--teal:#066659;--wash:#e7f2ed;--warm:#973e1b}
+        @media(prefers-color-scheme:dark){:root{--paper:#152123;--ink:#e5edeb;--dim:#adbfbd;--rule:#3c5253;--teal:#89dcc3;--wash:#203737;--warm:#ffba88}}
+        *{box-sizing:border-box}
+        body{margin:0 auto;padding:0 26px 5rem;max-width:1020px;background:var(--paper);color:var(--ink);font:17px/1.58 system-ui,sans-serif}
+        header{padding-top:1.5rem;border-top:6px solid var(--teal);line-height:1.46}
+        h1,.kicker,code,pre,.num,footer{font-family:ui-monospace,Menlo,monospace}
+        h1{font-weight:500;font-size:1rem;margin:.35rem 0 1.3rem}
+        .kicker,.num{letter-spacing:.08em;font-size:.79rem;color:var(--warm);font-weight:700}
+        h2{font:normal clamp(1.9rem,4.6vw,2.85rem)/1.12 Georgia,serif;letter-spacing:-.024em;margin:.5rem 0 1.3rem;text-wrap:balance}
+        header h2{margin-bottom:.9rem}
+        h3{color:var(--teal);margin:2rem 0 .6rem;line-height:1.24;font-size:1.28rem}
+        p,li,aside{max-width:78ch}
+        header p,header li{max-width:none}
+        p{margin:.85rem 0}
+        ol,ul{padding-left:1.5em}li{padding-left:.25em;margin:.48em 0}li::marker{color:var(--warm);font-weight:bold}
+        a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.17em;overflow-wrap:anywhere}
+        a:hover{color:var(--warm)}
+        a:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+        header li a{font-weight:700}aside,.next,pre{background:var(--wash);padding:.9rem 1.1rem;border-left:3px solid var(--teal);margin:1.25rem 0}
+        code,pre{font-size:.88em;overflow-wrap:anywhere}
+        pre{white-space:pre-wrap;line-height:1.62}
+        nav{display:flex;gap:.48rem 1.2rem;flex-wrap:wrap;padding:.6rem 0;font-size:.91rem;font-weight:600}
+        section,footer{border-top:1px solid var(--rule);margin-top:2.8rem;padding-top:1.5rem;scroll-margin-top:1rem}
+        .back{float:right;font-size:.85rem}
+        table{border-collapse:collapse;width:100%;font-size:.93em;line-height:1.5;margin:1.3rem 0 2rem}
+        th,td{padding:.73rem .85rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+        thead{background:var(--wash);color:var(--teal)}
+        tbody th{width:22%;font-weight:600}
+        .files th{width:31%}.files th a{font:normal .9rem/1.42 ui-monospace,Menlo,monospace}.files small{font-size:.8rem;display:block;margin-top:.32rem;color:var(--dim)}
+        footer{font-size:.86rem;color:var(--dim)}
+        @media(max-width:690px){body{padding:0 16px 3rem;font-size:16px}h1{overflow-wrap:anywhere;font-size:.89rem}table,tbody,th,td,tr{display:block}thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}td,th{border:0;padding:.22rem 0}tr{padding:.65rem 0;border-bottom:1px solid var(--rule)}tbody th,.files th{width:100%;color:var(--teal)}td[data-label]:before{content:attr(data-label) "  ·  ";font-size:.85rem;font-weight:600;color:var(--dim)}.files small{display:inline;margin-left:.45rem}}
+        @media print{body{font-size:11pt;padding:0;background:white;color:#111}nav,.back{display:none}h2,h3{break-after:avoid}tr,aside,pre{break-inside:avoid}header{break-after:page}a{color:#15584c}}
+        @media(max-width:690px){header{padding-top:.8rem;line-height:1.38}header h1{margin-bottom:.75rem}header h2{font-size:1.65rem}header .kicker{font-size:.66rem;letter-spacing:.04em}header ol{margin:.6rem 0}header .next{padding:.55rem .7rem;margin:.7rem 0}}
+        .atlas{--text:var(--foreground);--soft:color-mix(in srgb,var(--foreground) 58%,var(--muted-foreground));--line:var(--border);--one:var(--chart-1);--two:var(--chart-2);--three:var(--chart-3);--mono:var(--font-mono);--washbox:var(--card);--r:var(--radius);font-size:14px;line-height:1.42;color:var(--text);position:relative;overflow-wrap:anywhere}
+    .atlas *{box-sizing:border-box}
+    .atlas>input{position:absolute;width:1px;height:1px;opacity:0}
+    .atlas .choice{display:flex;border-bottom:1px solid var(--line);gap:18px;margin-bottom:12px}
+    .atlas label{cursor:pointer;color:var(--soft);font-size:14px}
+    .atlas .choice label{font-weight:600;padding:6px 0 9px;border-bottom:3px solid transparent}
+    .atlas #pathview:checked~.choice [for=pathview],.atlas #filesview:checked~.choice [for=filesview]{border-color:var(--one);color:var(--text)}
+    .atlas #pathview:focus-visible~.choice [for=pathview],.atlas #filesview:focus-visible~.choice [for=filesview]{outline:2px solid var(--one)}
+    .atlas #filesview:checked~.pathview,.atlas #pathview:checked~.filesview,.atlas #policies:not(:checked)~.track span,.atlas #policies:not(:checked)~.track .policy{display:none}
+    .atlas #policies{accent-color:var(--one);vertical-align:middle;margin:0 3px 0 0}
+    .atlas .track{margin:13px 0}
+    .atlas .bracket{border-left:3px solid var(--one);padding:2px 0 1px 15px;margin:8px 0}
+    .atlas .bracket>strong{color:var(--one);display:block;margin-bottom:3px}
+    .atlas .compare{border-color:var(--two)}.atlas .compare>strong{color:var(--two)}.atlas .work{border-color:var(--three)}.atlas .work>strong{color:var(--three)}
+    .atlas .event{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1.15fr);align-items:start;gap:4px 10px;padding:9px 0}
+    .atlas .event+.event{border-top:1px solid var(--line)}
+    .atlas i{font:600 13px/22px var(--mono);text-align:center;display:block;border:1px solid var(--line);border-radius:50%}
+    .atlas small,.atlas .key,.atlas .both,.atlas span{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+    .atlas .event small,.atlas em,.atlas .lane b{font:500 12px/1.55 var(--mono);letter-spacing:-.01em}
+    .atlas .event small{margin-top:3px}
+    .atlas .policy{border-radius:var(--r);padding:16px;background:var(--washbox);border:1px solid var(--line);font-size:13px;margin:5px 0}
+    .atlas .key{margin:10px 0}
+    .atlas .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+    .atlas .across,.atlas .both{grid-column:1/-1}
+    .atlas .across{font-weight:650;margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
+    .atlas .lane{border-left:3px solid var(--three);padding:0 0 0 12px}
+    .atlas .lane strong{display:block;color:var(--three);font-size:13px;margin-bottom:6px}
+    .atlas .propose{border-color:var(--two)}.atlas .propose strong{color:var(--two)}
+    .atlas .lane b{font-weight:650;font-size:13px}.atlas u{text-decoration:none;display:block;line-height:18px;color:var(--soft)}
+    @media(max-width:565px){.atlas .bracket{padding-left:8px}.atlas .event{grid-template-columns:22px minmax(0,1fr);gap:3px 7px}.atlas .event span{grid-column:2}.atlas .pair{column-gap:6px}.atlas .lane{padding-left:7px}.atlas .lane b{font-size:11.5px}}
+    @media print{.atlas .choice,.atlas label,.atlas input{display:none}.atlas .pathview,.atlas .filesview,.atlas .track span,.atlas .policy{display:block!important}.atlas .filesview{break-before:page}.atlas .event,.atlas .lane{break-inside:avoid}}
+    .atlas #policies:not(:checked)~.track .event small{display:none}
+    .atlas #policies:not(:checked)~.track .event{grid-template-columns:24px minmax(0,1fr)}
+    @media print{.atlas .event small{display:block!important}}.atlas .tree{font-size:13px;color:var(--soft);line-height:1.7;margin:14px 0}.atlas .tree div{border-left:2px solid var(--line);margin:4px 0 4px 3px;padding-left:12px}.atlas .tree b{font:600 12.5px/1.6 var(--mono);color:var(--text)}
+    .atlas{--foreground:var(--ink);--muted-foreground:var(--dim);--chart-1:var(--teal);--chart-2:var(--warm);--chart-3:var(--ink);--border:var(--rule);--font-mono:ui-monospace,Menlo,monospace;--radius:.55rem;--card:var(--wash);margin:1rem 0 2rem;font-size:16px}
+    .atlas .key,.atlas .both,.atlas span,.atlas .policy{font-size:14px}
+    </style>
+  </head>
+  <body>
+    <header id="top">
+      <div class="kicker">
+        SCROBBLE BOOKS DATA &nbsp; / &nbsp; 12 DEC 2026 &nbsp; / &nbsp;
+        a4f623306
+      </div>
+      <h1>ARCHITECTURE-codex-astro-6.3.html</h1>
+      <h2>Can you follow one review all the way through?</h2>
+      <p>
+        <strong>Quality means you can explain each step, predict what survives a
+          failure and change one rule in one place.</strong>
+      </p>
+      <p>
+        <strong>Keep Effect.</strong> The top of a run reads like your
+        description of the job. One level down, the code hides who decides what
+        happens next.
+      </p>
+      <ol>
+        <li>
+          <a href="#end">Give the run record the actual result.</a> Delete the
+          counters used to reconstruct it. Keep the measurements.
+        </li>
+        <li>
+          <a href="#entry">Follow one review.</a> Let the scraper choose page
+          order. Keep each review with its book.
+        </li>
+        <li>
+          <a href="#retry">Make recovery readable.</a> Separate retrying one
+          page from pausing everyone. Share one deadline.
+        </li>
+      </ol>
+      <p class="next">
+        <strong>Start small.</strong> Where does a stopped run get its label?
+        Try the first change alone. Keep it if you can answer more easily and
+        the checks still pass. <a href="#loop">Decide the first step.</a>
+      </p>
+    </header>
+    <nav aria-label="Contents">
+      <a href="#objectives">Purpose</a><a href="#loop">How to use this</a><a
+        href="#map"
+      >Run and file diagrams</a><a href="#planning">Issues and tickets</a><a
+        href="#transfer"
+      >Connections</a><a href="#walk">Run</a><a href="#end">1 · Result</a><a
+        href="#entry"
+      >2 · Review</a><a href="#retry">3 · Recovery</a><a href="#safety"
+      >Failure risks</a><a href="#quality">Quality checks</a><a href="#effect"
+      >Effect</a><a href="#process">Process</a><a href="#future"
+      >Future changes</a><a href="#files">57 files</a>
+    </nav>
+    <main>
+      <section id="objectives">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          01 / 12
+        </div>
+        <h2>What should this scraper be good at?</h2>
+        <h3>What matters in this personal project</h3>
+        <p>
+          You want to see last night’s progress, rating, review or shelf change
+          as soon as is practical. A day is fine for book descriptions and
+          average ratings. Preserve more than a decade of reading history. Be
+          gentle with Goodreads. Then use this small app to learn patterns you
+          would willingly repeat in the next scraper. The wider goal is to get
+          better at directing and judging work by coding agents across your
+          projects.
+        </p>
+        <p>
+          A <strong>snapshot</strong> is the whole list as seen on one pass. A
+          <strong>review</strong> is your entry, even if you wrote no text. Its
+          <code>id</code> identifies the review. <code>bookId</code> identifies
+          an edition. <code>workId</code> groups editions of the same work. Two
+          editions can legitimately share a work. Keep those three names
+          distinct whenever “book” could mean more than one thing.
+        </p>
+        <p>
+          A full pass can rebuild the history Goodreads still shows, including
+          past progress, shelves and dates. It cannot recover every old
+          description, an edit reverted between visits, or the precise moment
+          you changed a rating. A difference between snapshots tells us what we
+          saw. It rarely proves who changed it or when.
+        </p>
+        <h3>Why the old script felt easier</h3>
+        <p>
+          The <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/e26fac54f/apps/scrape/src/scrape.js#L29-L68"
+          >Deno loop</a> kept the reader’s place. Read a page of the RSS feed, a
+          machine-readable list. Add its entries. Continue until done. But its
+          broad error catch could also end the loop on a broken page and leave a
+          partial result to write. Recover its direct order. Keep today’s
+          refusal to replace good data with an incomplete list.
+        </p>
+        <p>
+          In early 2025 both Deno and the Bun rewrite still had the feed. The
+          latter added progress. Losing RSS in 2026 changed the job. One list
+          row now leads to two separate web pages. The site can change their
+          structure, ask the browser for verification or slow requests. The <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/3b687fa95/thoughts/ROADMAP.html"
+          >Effect roadmap</a> covers the later rewrite. Its best idea was making
+          the new program earn trust by producing the same file.
+        </p>
+        <h3>Who reads the result</h3>
+        <p>
+          The known client is <a
+            href="../../scrobbleCast/site/src/data/books.ts#L25"
+          >scrobbleCast/site</a>. It loads the public file from S3, the online
+          object store. It checks the data, keeps a copy and finds a book by
+          <code>bookId</code>. Its <a
+            href="../../scrobbleCast/site/src/books/list.tsx#L163"
+          >list</a> uses <code>userUpdatedAt</code> and draws <a
+            href="../../scrobbleCast/site/src/books/list.tsx#L12"
+          >progress</a> from the timeline. The site treats the file’s
+          modification time as the feed update. A freshly uploaded file need not
+          mean that every entry was just checked.
+        </p>
+        <p>
+          Keep the public JSON file as the agreement with this client. The root
+          copy in Git is a scheduled mirror. A run writes a separate local file.
+        </p>
+        <h3 id="transfer">Where a change can cross projects</h3>
+        <p>
+          <strong>Data for a client.</strong> The books scraper exists to feed
+          <code>scrobbleCast/site</code>. The two live in different repositories
+          for practical reasons. The public file is their meeting point. If the
+          meaning of a timeline row or the freshness of an entry changes, check
+          how the site will present it. A change to the internal run record
+          should leave that agreement alone.
+        </p>
+        <p>
+          <strong>Signals for monitoring.</strong> IM-QCIC helps you see whether
+          your home systems are working. For example, <code>go-ted-1k</code> and
+          <code>scrobbleCast/js</code> emit events through NATS, a messaging
+          system. Those events can be useful to a monitoring project even when
+          monitoring is incidental to the producer’s main purpose. This is a
+          separate relationship from the books feed.
+        </p>
+        <p>
+          <strong>Planning question.</strong> Who reads this file, event or log,
+          and what do they infer when it is late or absent? Check the actual
+          reader before promising compatibility. A repository boundary alone
+          cannot answer that question.
+        </p>
+      </section>
+      <section id="loop">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          02 / 12
+        </div>
+        <h2>How to use this review</h2>
+        <aside>
+          <strong>Decision to make now</strong> · Should the code that receives
+          a run’s result pass it directly to the run record? Open the <a
+            href="#map"
+          >two views of the program</a>. Follow a stopped run. Decide whether
+          removing the conversion into counters makes the answer easier to find.
+          That is the only design decision proposed for the first pass.
+        </aside>
+        <p>
+          This is a dated review. Use it to pick a problem and challenge a
+          proposed solution. The <a href="#files">file notes</a> are evidence to
+          revisit when a file changes. A finding can be true and still be too
+          minor to act on. The <a href="#safety">failure risks</a> need separate
+          decisions. In particular, revisit the recording swap before making
+          another recording.
+        </p>
+        <h3 id="planning">From a question to work on GitHub</h3>
+        <p>
+          In this workflow a <strong>spec</strong> is the parent GitHub issue
+          for one feature or coherent change. Its child issues are <strong
+          >tickets</strong>. Each ticket delivers an independently checkable
+          part. The parent holds the goal and the limits shared by all the
+          tickets. For example, <a
+            href="https://github.com/daneroo/scrobble-books-data/issues/118"
+          >#118</a> covered one process and one command. Its children dealt with
+          the run and the commands separately.
+        </p>
+        <p>
+          A line in <code>thoughts/BACKLOG.md</code> is a personal reminder. It
+          can expire without a decision. Before planning any work, establish the
+          problem again from a concrete example, the current code and the
+          owner’s priorities.
+        </p>
+        <h3>Proposed scope, still open for discussion</h3>
+        <p>
+          <strong>Candidate spec · Make the end of a run easy to
+            explain.</strong> The reader can follow a pass, failure or
+          interruption from the work to one printed result. Preserve both logs,
+          the checked file and existing measurements. Leave request order,
+          retries, storage and upload wording alone. If the reader can already
+          follow the result comfortably, drop this proposal.
+        </p>
+        <p>
+          <strong>First child ticket · Give the formatter the actual
+            result.</strong> Use the checks below. Keep the change small enough
+          to read together. Add another child only if there is a separate
+          outcome to verify. The other two architecture ideas can wait. No
+          GitHub issue has been created.
+        </p>
+        <h3>What should last?</h3>
+        <ul>
+          <li>
+            <strong>During the decision</strong> · Use the current and proposed
+            views side by side. Keep them in <code>thoughts/</code> while the
+            proposed paths are uncertain. Plan one change at a time.
+          </li>
+          <li>
+            <strong>During the work</strong> · Once agreed, put the scope in the
+            parent GitHub issue. Put the acceptance criteria and evidence on the
+            child. The agent should be able to start from that child, its parent
+            and the repo instructions.
+          </li>
+          <li>
+            <strong>After the work</strong> · Keep behaviour in tests, precise
+            names in the glossary and hard-to-reverse decisions with their
+            reasons in <code>docs/adr/</code>. Keep a small map of the actual
+            program in the README only if it helps a returning reader find the
+            right code. Leave changing policy values in configuration.
+          </li>
+          <li>
+            <strong>When the review has served its purpose</strong> · Retire its
+            proposals, line counts and file notes. Carry a practice to another
+            project when you can explain which mistake it prevented. Keep T3
+            Code, herdr and the choice of skills for the separate discussion of
+            how to execute one ticket.
+          </li>
+        </ul>
+        <h3>Can someone judge this ticket without the conversation?</h3>
+        <p>
+          An <strong>acceptance criterion</strong> says what someone must be
+          able to observe to call the change successful. Evidence is the test
+          result, example or reader’s answer that shows whether it happened.
+          Before starting, describe a result that would fail each criterion.
+        </p>
+        <pre>Who has trouble doing what? Give one real example.
+Which decision will become easier to find?
+What stays unchanged, including on failure?
+What can the reader stop learning, tracing or maintaining?
+How will we check each claim? What must wait for real use?</pre>
+        <h3 id="example">Acceptance criteria for the first child</h3>
+        <ul>
+          <li>
+            <strong>Behaviour.</strong> Stop a fake run during a request. Expect
+            one <code>STOPPED</code> block with the counts so far. Find it in
+            the archived log too. A named failure still shows its reason. Check
+            the run and log tests described in <a href="#end"
+            >the worked example</a>.
+          </li>
+          <li>
+            <strong>Design.</strong> Trace the label from the result to the
+            printed block. The trace must work without looking up a metric. Show
+            which conversion disappeared. A new table of labels that the writer
+            has to read back would fail this check.
+          </li>
+          <li>
+            <strong>Understanding.</strong> With the conversation closed, the
+            owner points to where stop and failure diverge. Then predict what
+            appears if appending the block fails. Compare the answer with the
+            test. Leave this check open until the owner has tried it.
+          </li>
+        </ul>
+        <p>
+          The last check is about learning. If it fails, name the first line
+          that needed explanation. That tells us more about the next attempt
+          than a request to “improve readability”.
+        </p>
+
+        <h3>A small review you can run again</h3>
+        <p>
+          Start with the last question that made you ask an AI to explain the
+          code. Pick a question about a real run. Use the same question to
+          accept or discard the change. The three recommendations here are
+          choices for separate passes. Stop after any one.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">What to do</th>
+              <th scope="col">What counts as progress</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1 · Before</th>
+              <td data-label="What to do">
+                Start at the command. Predict one success and one failure.
+                Follow the names in the editor. Mark the first line you cannot
+                explain.
+              </td>
+              <td data-label="What counts as progress">
+                You can point to the detour. An example is “I have the failure
+                in hand. Why must I search measurements for it?”
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">2 · Choose</th>
+              <td data-label="What to do">
+                Name the one fact that should have one owner. State what must
+                stay the same. Try deletion first. Sketch the caller after the
+                cut.
+              </td>
+              <td data-label="What counts as progress">
+                A decision, special case or translation disappears. Moving the
+                same puzzle behind a new name earns nothing.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">3 · Change</th>
+              <td data-label="What to do">
+                Make one reversible change. Keep unrelated cleanup and new
+                behaviour out. Use the highest test that can show the
+                difference.
+              </td>
+              <td data-label="What counts as progress">
+                One small change is reviewable without a tour. No second
+                implementation survives “just in case”.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">4 · Check</th>
+              <td data-label="What to do">
+                Run the project checks below. Close the view showing changed
+                lines. Read the resulting code from the caller down. Ask the
+                original question again.
+              </td>
+              <td data-label="What counts as progress">
+                You can say what happens, where to change it, and what is safe
+                on failure. If only the AI can explain it, simplify again or
+                drop it.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">5 · Stop</th>
+              <td data-label="What to do">
+                Record the answer and evidence in the existing review. No new
+                planning document. Return to an ordinary task.
+              </td>
+              <td data-label="What counts as progress">
+                After a few passes, trace a whole run again. If local wins added
+                global steps, remove the least useful step before adding
+                another.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Size as a warning sign</h3>
+        <p>
+          Before <a
+            href="https://github.com/daneroo/scrobble-books-data/issues/119"
+          >#119</a> there were <strong>4,878</strong> nonblank production lines.
+          At <a href="https://github.com/daneroo/scrobble-books-data/pull/121"
+          >#121</a> there were <strong>4,662</strong>. I counted <code
+          >apps/scrape/src</code> at the parent of <code>d84ee4c75</code> and at
+          <code>a4f623306</code>. I grouped test files, <code>testing/</code>
+          and <code>effect-test.ts</code> together. This explains the ten-line
+          difference from the pull request’s totals. Of today’s production
+          lines, 1,637 start with a comment marker after trimming spaces, about
+          35%. This is a rough count.
+        </p>
+        <p>
+          The important deletion was the need to reconstruct one run across
+          processes. Counting lines would underrate it. Look for repeated
+          decisions, handoffs and the number of ideas you need at once. A longer
+          spelling can win if it exposes a safety rule. A shorter one loses if
+          the reader must reconstruct that rule.
+        </p>
+      </section>
+      <section id="walk">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          03 / 12
+        </div>
+        <h2>From a scheduled start to a public file</h2>
+        <h3>Read in this order</h3>
+        <p>
+          A <strong>run</strong> is one scheduled or manual pass, including its
+          records. A <strong>scrape</strong> reads pages and makes the checked
+          local file. <strong>Publish</strong> means upload it when requested. A
+          <strong>wrapper</strong> is a function that takes work, does something
+          around it and preserves its result. The diagram follows the successful
+          path. For the proposed changes, switch to the file view.
+        </p>
+        <h3 id="map">One run and the code behind it</h3>
+        <div class="atlas">
+          <input type="radio" name="view" id="pathview" checked><input
+            type="radio"
+            name="view"
+            id="filesview"
+          >
+          <div class="choice">
+            <label for="pathview">One run</label><label for="filesview"
+            >Files today and proposed</label>
+          </div>
+          <div class="pathview">
+            <input id="policies" type="checkbox" checked><label for="policies">
+              Show file names and Effect policies</label>
+            <div class="track">
+              <div class="event">
+                <i>1</i><b>Start one run<small>main.ts</small></b><span>Run now
+                  or wait for the schedule. <em>Schedule.cron</em> skips times
+                  missed during a run.</span>
+              </div>
+              <div class="bracket">
+                <strong>Run record · open the log</strong><span>Start fresh
+                  measurements for this run.</span>
+                <div class="bracket compare">
+                  <strong>Change capture · get the previous copy</strong><span
+                  >Read the public copy. Wait up to 30 seconds. Continue if
+                    unavailable.</span>
+                  <div class="bracket work">
+                    <strong>Timed work</strong><span><em>timeoutOrElse</em>
+                      covers setup through optional upload. Default 55
+                      minutes.</span>
+                    <div class="event">
+                      <i>2</i><b>Read the saved session<small>session.ts ·
+                          browser.ts</small></b><span>Open Chromium, read
+                        credentials and close it. A signed-out session ends the
+                        run.</span>
+                    </div>
+                    <div class="pages">
+                      <div class="event">
+                        <i>3</i><b>Read and check the list of reviews<small
+                          >list-pages.ts</small></b><span>Page one gives the
+                          count. Check the whole list before fetching
+                          details.</span>
+                      </div>
+                      <div class="event">
+                        <i>4</i><b>Read all review pages<small
+                          >review-pages.ts</small></b><span>Check shelves and
+                          derive reads. A mismatch stops the scrape here.</span>
+                      </div>
+                      <div class="event">
+                        <i>5</i><b>Read books and assemble entries<small
+                          >book-pages.ts</small></b><span>Check the edition.
+                          Combine its fields with the reviewed entry.</span>
+                      </div>
+                      <div class="policy">
+                        <b>Every page in steps 3–5</b> ·
+                        request-policy.ts<br>Defaults allow 3 requests at once
+                        and 6 attempt starts per second. One try gets 15
+                        seconds. <em>Effect.retry</em> can try up to 6 times per
+                        batch. A challenge or exhausted batch can pause
+                        everyone, check the session and begin another batch.
+                      </div>
+                    </div>
+                    <div class="event">
+                      <i>6</i><b>Replace the local file<small>scrape.ts ·
+                          outputs.ts</small></b><span>Check a temporary file
+                        with CUE before renaming it. Report warnings.</span>
+                    </div>
+                    <div class="event">
+                      <i>7</i><b>Upload if requested<small
+                        >publisher.ts</small></b><span>Only with <em
+                        >--publish</em>. An upload failure can leave a new local
+                        file.</span>
+                    </div>
+                  </div>
+                  <div class="event">
+                    <i>8</i><b>Write changes.log<small
+                      >change-capture/capture.ts</small></b><span><em
+                      >onExit</em> compares entries on success or explains why
+                      it could not.</span>
+                  </div>
+                </div>
+                <div class="event">
+                  <i>9</i><b>Write runs.log<small>run-log.ts ·
+                      runs-log.ts</small></b><span>Record the result and
+                    measurements. Flush the log before archiving it.</span>
+                </div>
+              </div>
+            </div>
+            <div class="key">
+              Read down for order. Nested lines show what each wrapper encloses.
+              Turning off the notes leaves the same work in the same order.
+            </div>
+          </div>
+          <div class="filesview">
+            <div class="key">
+              Keep this structure under <em>apps/scrape/src/</em>. Lines group
+              the files by job. The three proposals below change who makes a
+              decision within that structure.
+            </div>
+            <div class="tree">
+              <b>main.ts · config.ts</b> &nbsp; Start and configure a run
+              <div>
+                <b>run-log.ts · runs-log.ts · monitoring.ts</b> &nbsp; Record
+                the run
+                <div>
+                  <b>change-capture/</b> &nbsp; Compare snapshots
+                  <div>
+                    <b>scrape.ts</b> &nbsp; Make the file
+                    <div>
+                      <b>list-pages.ts · review-pages.ts · book-pages.ts</b>
+                      <div>
+                        <b>request-policy.ts → page-source.ts</b> &nbsp; Get
+                        pages<br><b>session.ts → browser.ts</b> &nbsp; Read
+                        credentials
+                      </div>
+                      <b>domain/</b> &nbsp; Parse, check and assemble<br><b
+                      >outputs.ts</b> &nbsp; Validate and replace
+                    </div>
+                    <b>publisher.ts</b> &nbsp; Upload on request
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="key">
+              Separate commands · <em>login.ts</em> saves the session. <em
+              >e2e.ts</em> records or replays a scrape.
+            </div>
+            <div class="pair">
+              <div class="across">01 &nbsp; Who decides how the run ended?</div>
+              <div class="lane">
+                <strong>Today</strong><b>main.ts</b><small>Receives the
+                  result</small><u>↓</u><b>monitoring.ts</b><small>Stores labels
+                  and messages as counts</small><u>↓</u><b>runs-log.ts</b><small
+                >Recovers the result from counts</small>
+              </div>
+              <div class="lane propose">
+                <strong>Proposed first change</strong><b>main.ts</b><small
+                >Passes the result directly</small><u>↓</u><b
+                >runs-log.ts</b><small>Formats it with the measurements</small>
+              </div>
+              <div class="both">
+                Keep <em>run-log.ts</em> responsible for the open file, final
+                flush and archive. Keep timing and counts in <em
+                >monitoring.ts</em>.
+              </div>
+              <div class="across">02 &nbsp; Who runs a batch of pages?</div>
+              <div class="lane">
+                <strong>Today</strong><b>scrape.ts</b><u>↓</u><b
+                >list-pages.ts<br>review-pages.ts<br>book-pages.ts</b><u>↓</u><b
+                >monitoring.ts</b><small>Launches the tasks and reports
+                  progress</small>
+              </div>
+              <div class="lane propose">
+                <strong>Proposed</strong><b>scrape.ts</b><small>Chooses the
+                  order</small><u>↓</u><b
+                >list-pages.ts<br>review-pages.ts<br>book-pages.ts</b><small>Run
+                  the batches. Keep each row with its result.</small>
+              </div>
+              <div class="both">
+                Keep the checks in <em>domain/</em>. Progress reporting can
+                observe each task without scheduling it.
+              </div>
+              <div class="across">03 &nbsp; When is it too late to wait?</div>
+              <div class="lane">
+                <strong>Today</strong><b>config.ts</b><small>One
+                  duration</small><u>↓</u><b
+                >main.ts<br>session.ts<br>request-policy.ts</b><small>Three
+                  different starting times</small>
+              </div>
+              <div class="lane propose">
+                <strong>Proposed</strong><b>main.ts</b><small>Sets one end time
+                  when timed work starts</small><u>↓</u><b
+                >session.ts<br>request-policy.ts</b><small>Both check the same
+                  time left</small>
+              </div>
+              <div class="both">
+                Keep the per-attempt timeout separate. The earlier read of the
+                public copy has its own limit.
+              </div>
+            </div>
+          </div>
+        </div>
+        <p>
+          Follow <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L45-L60"
+          >main.ts 45-60</a> → <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L208-L241"
+          >main.ts 208-241</a> → <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/scrape.ts#L21-L40"
+          >scrape.ts 21-40</a>. Read the wrappers in <code>oneRun</code> from
+          the work outwards. At execution the outer record starts first. A
+          scheduled pass shares the Bun process with later passes. The <a
+            href="../infra/scrape/compose.yaml#L38"
+          >deployed schedule</a> is hourly at minute four. The program’s default
+          is every two hours. A missed time is skipped. The next run gets fresh
+          measurements. The earlier question about fetch order has a definite
+          answer today. All reviews precede all book pages.
+        </p>
+        <p>
+          A <strong>saved session</strong> is a file made by the owner’s
+          interactive sign-in. A run reads it through Chromium, the browser, to
+          get the information needed for requests. It never renews the saved
+          file. Keep <a href="../docs/adr/0002-auth-as-storage-state.md"
+          >the sign-in decision</a>. Most of the browser complexity is already
+          behind a useful boundary.
+        </p>
+        <h3>Follow one book page</h3>
+        <p>
+          A <strong>schema</strong> is an executable set of rules for a value. A
+          <strong>parser</strong> turns page text into data. A <strong
+          >pure</strong> rule gets all its inputs as arguments. It can reject
+          bad input without needing a browser, clock or file. These are five
+          questions for the reader. They can live in a single function.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Question</th>
+              <th scope="col">Where the answer belongs</th>
+              <th scope="col">What happens today</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Did we get a usable page?</th>
+              <td data-label="Where the answer belongs">
+                Page source and request policy
+              </td>
+              <td data-label="What happens today">
+                A successful web response can still be a sign-in or verification
+                page. Recognise that before treating it as book data. See <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.ts#L63-L82"
+                >page-source.ts 63-82</a>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Is this the expected structure?</th>
+              <td data-label="Where the answer belongs">Book parser</td>
+              <td data-label="What happens today">
+                Find the embedded page data. Require exactly one matching
+                edition and its contributor and work. Missing structure stops
+                the scrape. See <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-parse.ts#L71-L100"
+                >domain/book-parse.ts 71-100</a>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">What values are there?</th>
+              <td data-label="Where the answer belongs">Same parser</td>
+              <td data-label="What happens today">
+                Extract work, description, author and the viewer’s update time.
+                A missing time has a fallback. See <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-parse.ts#L101-L112"
+                >domain/book-parse.ts 101-112</a>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Are those values allowed?</th>
+              <td data-label="Where the answer belongs">Page schema</td>
+              <td data-label="What happens today">
+                Check the extracted values with Zod, the library used for page
+                rules. A malformed value must name the page. See <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-parse.ts#L112-L121"
+                >domain/book-parse.ts 112-121</a>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Do the pages agree?</th>
+              <td data-label="Where the answer belongs">
+                Entry and whole-list checks
+              </td>
+              <td data-label="What happens today">
+                Check shelf agreement first. Fill in a missing update time from
+                this edition’s timeline. Count suspicious differences. CUE, a
+                separate file checker, checks the finished JSON before
+                replacement.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The best division here is by what can go wrong. A missing author link
+          is a structure failure. A malformed field is a value failure. A
+          different shelf on two valid pages is a disagreement. Waiting longer
+          cannot fix a changed tag reliably. Keep markup knowledge out of
+          retries. Avoid a compulsory five-file pattern for each kind of page.
+        </p>
+        <h3>Which way may code depend?</h3>
+        <p>
+          A <strong>dependency</strong> is something code must know to do its
+          job. Read a row as permission to use the middle column. These rules
+          describe the target. They do not require new folders.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Owner</th>
+              <th scope="col">May know</th>
+              <th scope="col">Must be able to ignore</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Entry and settings</th>
+              <td data-label="May know">
+                Commands, defaults, paths, real implementations and which
+                wrappers to use
+              </td>
+              <td data-label="Must be able to ignore">
+                HTML tags, shelf rules, calculations inside a retry
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Scrape</th>
+              <td data-label="May know">
+                Order, what to fetch, pure checks, the page reader and the
+                checked writer
+              </td>
+              <td data-label="Must be able to ignore">
+                Session cookies, how upload works, log files
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Domain</th>
+              <td data-label="May know">
+                Page shapes, dates, identities, agreement, allowed values,
+                output fields
+              </td>
+              <td data-label="Must be able to ignore">
+                Effect, browser, network, clocks, file paths, records
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Outside operations</th>
+              <td data-label="May know">
+                The browser, page transport, waiting, files and upload. They may
+                use pure rules and report measurements.
+              </td>
+              <td data-label="Must be able to ignore">
+                The entry command, display layout and who consumes a log
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Records</th>
+              <td data-label="May know">
+                The result of the work and measurements it observed. Change
+                capture also needs the previous document.
+              </td>
+              <td data-label="Must be able to ignore">
+                How to fetch the next page, make a retry decision or start
+                publishing
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The entry point chooses the parts. An operation may report an
+          observation as it happens. It should never ask a report what to do
+          next. Today the most surprising reversal is that <code
+          >monitoring.stage</code> runs every batch. A more subtle one is that
+          the log’s closing code must discover how the work ended.
+        </p>
+      </section>
+      <section id="end">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          04 / 12
+        </div>
+        <h2>The run already knows how it ended</h2>
+        <h3>1 · Give the run record the actual result</h3>
+        <p>
+          <strong>Worked example.</strong> A signal stops the run during a page
+          request. Where does <code>STOPPED</code> come from? An Effect <strong
+          >exit</strong> is the value describing success or failure, including
+          interruption. A <strong>metric</strong> is a measurement such as a
+          count or a time. The program already has the exit.
+        </p>
+        <pre>Today
+  exit → recordEnd → runEnds and failures → outcomeOf → run block
+  logger closes → its own exit is also available as a fallback
+
+Proposed
+  exit → choose the label and failure once → run block
+  measurements → counts, timing and memory for that same block</pre>
+        <p>
+          Today <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L276-L303"
+          >main.ts 276-303</a> writes the label into a frequency count. For
+          failures it also stores a message, mode and page address. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/runs-log.ts#L201-L229"
+          >runs-log.ts 201-229</a> reads them back and matches rejected files.
+          <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.ts#L126-L154"
+          >run-log.ts 126-154</a> arranges the order in which the block is
+          written, log text is flushed and the file is archived. That ordering
+          protects real data. The detour through metrics protects no extra
+          information I can see.
+        </p>
+        <p>
+          <strong>First cut.</strong> Inside the lifetime of the open log, let
+          the code that receives the work’s exit finish the block. Pass the exit
+          directly to the formatter. Use its failure mode and address to find
+          the rejected file as today. Keep a single owner for appending. Delete
+          <code>recordEnd</code>’s translation into <code>runEnds</code> and
+          <code>failures</code> and the reverse translation. Keep the
+          interruption warning. Leave the upload and write measurements alone in
+          this pass.
+        </p>
+        <p>
+          A <strong>scope</strong> sets the lifetime of a resource. A <strong
+          >finalizer</strong> is work done when that lifetime ends. The exit of
+          the logger’s scope need not tell the history of the work inside it.
+          Simply deleting the counters and leaning on the fallback would be a
+          poor fix. Write the block while the log is open. Then flush and
+          archive. Handle an earlier failure to open the log separately.
+        </p>
+        <p>
+          <strong>Acceptance.</strong> Without knowing the metric names, trace a
+          pass, a named failure with a rejected page, an unexpected bug and a
+          stop. See one correct block in each case where the log opened. Keep
+          redaction, the block in the archived file, failed-append reporting and
+          independent counts across two scheduled runs. Use <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L373-L446"
+          >main.test.ts 373-446</a>, <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L486-L544"
+          >main.test.ts 486-544</a>, <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L686-L743"
+          >main.test.ts 686-743</a> and <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.test.ts#L129-L193"
+          >run-log.test.ts 129-193</a>. Add only missing cases. Revert the
+          sketch if it needs a second store of the result.
+        </p>
+        <h3>Why the two wrappers differ</h3>
+        <p>
+          <strong>Change capture</strong> asks what differs between an earlier
+          public snapshot and the returned entries. It needs one read before
+          work and one comparison afterwards. A failed read leaves a reason. The
+          full scrape can continue. The directory is largely independent.
+          Removing it also means removing its setup input and test wiring,
+          beyond just deleting one line.
+        </p>
+        <p>
+          <strong>The run record</strong> asks what happened while work ran.
+          Time, starts, retries, waits and memory have to be observed even on a
+          stop. The outer wrapper owns their lifetime and summary. Measure a
+          page at the page attempt, where its duration is known. A wrapper
+          cannot recover that from the list of entries. Memory sampled at the
+          end tells us little about the peak.
+        </p>
+        <p>
+          Keep the two visible calls in <code>oneRun</code>. They share the idea
+          of enclosing work. Their inputs and failure rules differ. A common
+          list of plug-ins would hide the crucial order and make change capture
+          harder to remove.
+        </p>
+      </section>
+      <section id="entry">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          05 / 12
+        </div>
+        <h2>Keep each review with its pages</h2>
+        <h3>2 · Follow a review through the scrape</h3>
+        <p>
+          Today the list, review and book arrays belong together by position. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-check.ts#L23-L54"
+          >domain/review-check.ts 23-54</a> trusts <code>reviews[i]!</code>. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-check.ts#L16-L42"
+          >domain/book-check.ts 16-42</a> trusts <code>books[i]!</code>. The
+          exclamation mark tells TypeScript to assume a value exists. It checks
+          nothing at runtime. The current fetches preserve order. This is a cost
+          to the reader and a hazard for a future change in ordering. I found no
+          evidence of a current mix-up.
+        </p>
+        <p>
+          <strong>Small first cut.</strong> Put the iteration now inside <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/monitoring.ts#L192-L221"
+          >monitoring.ts 192-221</a> under the scrape’s control. Let the
+          surrounding progress code time a batch and count completions. Keep the
+          same batches, request limits and progress text. If the batch loop
+          still reads well beside its progress code, move the whole loop to the
+          scraper and leave measurements as calls within it. No new general
+          scheduler is needed.
+        </p>
+        <p>
+          <strong>Then try this reading order.</strong> This is a sketch of
+          responsibilities. Keep the existing early shelf check and its complete
+          list of mismatches.
+        </p>
+        <pre>rows = read and check the full list
+reviewed = attach reviews to their rows, check shelves, derive reads
+entries = for each reviewed row, fetch its book and complete that row
+write the checked entries in list order</pre>
+        <p>
+          Keep the original row beside the response in each task. Pass one
+          reviewed row and one parsed book to a pure function. This removes the
+          second index lookup. If results ever arrive separately, check their
+          identities before joining them. Do not build three maps just to avoid
+          an index. Keep the public field order that replay checks.
+        </p>
+        <p>
+          <strong>Acceptance.</strong> Delay the first review so a later one
+          finishes first. Use two editions with the same shelf and different
+          progress. Verify the exact output order and association. A shelf
+          mismatch must still stop before any book request. Disabling progress
+          text must leave the request sequence alone. Changing fetch order or
+          selecting fewer rows is a separate experiment.
+        </p>
+      </section>
+      <section id="retry">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          06 / 12
+        </div>
+        <h2>Which clock and which attempt?</h2>
+        <h3>3 · Make recovery readable</h3>
+        <p>
+          A <strong>request</strong> asks for one page. An <strong
+          >attempt</strong> is one try. A <strong>batch of attempts</strong>
+          here means the tries allowed before a shared pause. A <strong
+          >verification challenge</strong> is a response asking the browser to
+          prove it may proceed. A <strong>rate limit</strong> spaces attempt
+          starts. <strong>Concurrency</strong> caps the requests in progress,
+          including those waiting to retry. A <strong>hold-back</strong> is the
+          earliest time the site permits another start via <code
+          >Retry-After</code>. A <strong>pause</strong> stops new starts across
+          this run and checks the session before resuming.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When this happens</th>
+              <th scope="col">What the current policy does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">A temporary error</th>
+              <td data-label="What the current policy does">
+                A timeout, a network error, status 429 (too many requests) or a
+                server error can trigger another attempt. The delay grows, with
+                some randomness. The site’s requested wait still applies to
+                everyone.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">A verification challenge or too many failures</th>
+              <td data-label="What the current policy does">
+                One request takes responsibility for pausing. Others join it. A
+                late response can extend the wait. A failed session check can
+                trigger another pause. Signed out ends the run.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Six temporary failures at the defaults</th>
+              <td data-label="What the current policy does">
+                The inner retry stops. The outer retry can pause, check the
+                session and start another batch. The same request can succeed on
+                attempt seven. It still counts once as “out of attempts”.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">An ordinary permanent failure</th>
+              <td data-label="What the current policy does">
+                Stop. Attempt totals still help, but the three request
+                categories leave this case out. Their sum at <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/runs-log.ts#L163-L172"
+                >runs-log.ts 163-172</a> can undercount requests.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The seven-attempt example is already a test at <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L269-L287"
+          >main.test.ts 269-287</a>. Read <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L225-L232"
+          >request-policy.ts 225-232</a> beside <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L306-L344"
+          >request-policy.ts 306-344</a>. The contradiction is in the names and
+          promises. Changing the retry count to satisfy the glossary could
+          change live behaviour.
+        </p>
+        <p>
+          <strong>First cut.</strong> Name the unit of each limit in the
+          glossary, setting and report. Keep the existing count under a label
+          such as “exhausted a batch”. If final outcomes are wanted later, count
+          them separately. Decide in one place which failures mean try again,
+          pause everyone, or stop. Use a fixed set of names for the decisions
+          the compiler can check. Avoid a new class for every error message.
+        </p>
+        <p>
+          <strong>Next independent cut.</strong> Start one deadline when the
+          timed work begins. Today <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L252-L268"
+          >main.ts 252-268</a> starts a timeout. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/session.ts#L98-L104"
+          >session.ts 98-104</a> and <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L94-L100"
+          >request-policy.ts 94-100</a> each add the full duration to a later
+          time. With a 60-second allowance and 20 seconds spent in setup, a
+          50-second pause can appear to fit. The outer timer can cut it short.
+          This can change the reason given for stopping. The outer timer still
+          applies.
+        </p>
+        <p>
+          Pass the same end time to both decisions. Keep the separate 30-second
+          limit on reading the prior snapshot outside this timer unless you
+          deliberately change its meaning. With a controlled clock, spend time
+          in setup first. Check a wait just inside and just outside the
+          remaining time, a later hold-back and two simultaneous failures.
+          Preserve one session check per successful shared pause. No new network
+          experiment is needed.
+        </p>
+      </section>
+      <section id="safety">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          07 / 12
+        </div>
+        <h2>What survives a failure?</h2>
+        <p>
+          These are findings from reading the code. I saw no evidence of lost
+          data. Treat a change to what gets published or accepted as its own
+          decision. Do not bury it inside a readability change.
+        </p>
+        <h3>Protect the previous recording before the next record</h3>
+        <p>
+          A <strong>recording</strong> is saved page text plus its expected
+          output for offline comparison. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.ts#L100-L110"
+          >e2e.ts 100-110</a> moves the old folder under <code
+          >.new/previous</code>, then moves <code>.new</code> into place. The
+          section resists ordinary Effect interruption. A failed second rename
+          or abrupt process death can still leave the only old copy under <code
+          >.new</code>. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.ts#L83-L91"
+          >e2e.ts 83-91</a> deletes that folder at the start of the next
+          recording. The risk concerns the test recording, separate from the
+          public feed.
+        </p>
+        <p>
+          Before the next record, refuse to clear a directory that holds the
+          only previous copy. Recover it first or stop with its location.
+          Simulate the second rename failing in a temporary folder, start again
+          and prove the previous recording remains readable. The passing replay
+          never exercises this swap.
+        </p>
+        <h3>Tell the truth about publication</h3>
+        <p>
+          A failed scrape before replacement leaves the previous local file in
+          place. Once <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/outputs.ts#L51-L64"
+          >outputs.ts 51-64</a> renames the checked file, later failures cannot
+          undo it. A failure during upload can therefore leave a new local file.
+          The write at <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/publisher.ts#L58-L68"
+          >publisher.ts 58-68</a> gets no cancellation signal. Losing a response
+          after the remote store accepted the bytes is possible. The words
+          “nothing published” in <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.ts#L108-L112"
+          >change-capture/capture.ts 108-112</a> claim knowledge the caller may
+          lack.
+        </p>
+        <p>
+          Distinguish <strong>never attempted</strong>, <strong
+          >confirmed</strong> and <strong>unconfirmed</strong> at the point of
+          upload. A fake store can accept bytes and drop the reply. Check both
+          records and the bytes. Until that distinction exists, a neutral “run
+          failed” is more accurate than guessing. An ordinary run without <code
+          >--publish</code> can still compare local output against public data.
+          Label that comparison accordingly.
+        </p>
+        <h3>Guard the history the file checker cannot see</h3>
+        <p>
+          <strong>A changed timeline marker can look like an empty
+            history.</strong> <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-parse.ts#L65-L72"
+          >domain/review-parse.ts 65-72</a> requires the container. If the row
+          class changes, it finds zero rows. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/goodreads.ts#L435-L445"
+          >domain/goodreads.ts 435-445</a> and <a
+            href="../cue/check-goodreads.cue#L313"
+          >CUE line 313</a> allow an empty list. When the book supplies an
+          update time, assembly can pass. The existing shelved-day warning is a
+          clue. It cannot prevent replacement.
+        </p>
+        <p>
+          Try a fake page with the container intact and the row class changed. I
+          counted 1,464 entries in the saved recording and 1,464 in the Git
+          copy. Each file had zero empty timelines, 1,464 distinct review ids
+          and 1,464 distinct edition ids. These snapshots cannot prove a
+          universal rule. I would refuse a sudden loss of every timeline in a
+          nonempty full scrape. That is a proposed new safety rule. Validate it
+          separately.
+        </p>
+        <p>
+          <strong>A date can be valid text and an impossible day.</strong> <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/timeline.ts#L42-L46"
+          >domain/timeline.ts 42-46</a> sends day numbers to <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-parse.ts#L308-L316"
+          >domain/list-parse.ts 308-316</a>. The calendar calculation can roll
+          February 31 into March. Check a leap day, a bad day and a deliberately
+          partial date before changing it. Keep a real undated finish in the
+          read count.
+        </p>
+        <h3>What if even logging fails?</h3>
+        <p>
+          The record starts before change capture. If opening its folder fails,
+          neither block may exist. The scheduled loop at <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L45-L48"
+          >main.ts 45-48</a> lets failed runs pass so the next one can run. Test
+          a broken log directory and require one visible diagnostic outside the
+          failed file logger. Preserve the different rule for an append failure
+          after work has run. That failure must not turn a successful upload
+          into another scrape.
+        </p>
+      </section>
+      <section id="quality">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          08 / 12
+        </div>
+        <h2>How to judge a file</h2>
+        <p>
+          Apply these questions to the file being changed. A row passes only
+          when you can demonstrate the answer. Skip a row if the file makes no
+          such decision. “Can I explain it?” is for the owner. The examples
+          below are my reading of the code.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Show this to pass</th>
+              <th scope="col">Example today</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Read every line</th>
+              <td data-label="Show this to pass">
+                From a caller, say what enters, what leaves, what can fail and
+                what each line changes. Repeat at the next level without
+                referring to the ticket.
+              </td>
+              <td data-label="Example today">
+                <code>scrape</code> mostly passes. The two nested retries
+                require reconstructing when the count resets.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Separate jobs</th>
+              <td data-label="Show this to pass">
+                Imports fit the ownership table. Changing a delay cannot alter a
+                parser. Removing progress output cannot change order.
+              </td>
+              <td data-label="Example today">
+                Pure timeline rules pass. <code>stage</code> chooses how
+                requests are launched.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Hide difficulty</th>
+              <td data-label="Show this to pass">
+                A <strong>deep module</strong> has a small interface that hides
+                several decisions. Remove the module in your head. Would its
+                caller have to learn real rules?
+              </td>
+              <td data-label="Example today">
+                <code>Outputs.write</code> hides file checking, cleanup and
+                replacement. A file that merely forwards arguments is <strong
+                >shallow</strong>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Own a decision once</th>
+              <td data-label="Show this to pass">
+                Change one default or rule. There is one executable definition.
+                Tests may independently state the expected value.
+              </td>
+              <td data-label="Example today">
+                <code>config.ts</code> repeats 3 and 6 for help. Counting two
+                copies of a rule in agreement today still fails.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Use Effect deliberately</th>
+              <td data-label="Show this to pass">
+                Name the failure, waiting rule, replaceable operation or
+                lifetime managed by each use. Otherwise try a plain function.
+              </td>
+              <td data-label="Example today">
+                Browser cleanup earns its scope. Reconstructing the exit from
+                metrics fails.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Test behaviour</th>
+              <td data-label="Show this to pass">
+                A test still passes after an internal rename or regrouping. A
+                change in observable behaviour fails it.
+              </td>
+              <td data-label="Example today">
+                Offline replay is strong for output. Counting calls to helpers
+                would couple tests to a particular implementation.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Write useful prose</th>
+              <td data-label="Show this to pass">
+                Remove the comment. Did a reader lose a reason, hidden
+                constraint or surprising fact that is true now? Help shows
+                action, consequence and recovery quickly.
+              </td>
+              <td data-label="Example today">
+                The reason for a neighbouring temporary file earns its line. The
+                promised read-count warnings fail.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Name the same thing the same way</th>
+              <td data-label="Show this to pass">
+                Pick a term in a setting. Its glossary entry, test and report
+                must count the same thing.
+              </td>
+              <td data-label="Example today">
+                “Attempt” needs the distinction between a request and one batch.
+                “Published” needs a confirmed upload.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>What to keep in the code, help and glossary</h3>
+        <p>
+          Keep comments about ambiguous evidence, such as why other editions are
+          excluded or why a time is missing. Leave detailed observations with a
+          date in the schema reference or a test. Remove prose that restates the
+          next five calls or repeats defaults. Keep the canonical meaning of a
+          field near its check. Search for the warning a comment promises before
+          trusting it.
+        </p>
+        <p>
+          <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/goodreads.ts#L346-L368"
+          >domain/goodreads.ts 346-368</a> promises two read-count warnings. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-parse.ts#L103-L118"
+          >domain/list-parse.ts 103-118</a> validates the hidden count and
+          returns it. The scrape takes only <code>items</code>. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/warnings.ts#L39-L43"
+          >domain/warnings.ts 39-43</a> reports repeated works and differences
+          in shelving day. Delete the unsupported claims and the unused returned
+          count. Keep the existing input validation until you separately decide
+          whether the hidden field should still block a run.
+        </p>
+        <p>
+          In the <a href="../GLOSSARY.md">glossary</a>, make publishing optional
+          in “Run”. Separate a public comparison from an actual publication in
+          “Change capture”. Bound a pause by the work deadline. A scheduled
+          start can be skipped. The current glossary’s six-attempt limit and
+          next scheduled time mislead the reader. Define review, edition and
+          work there too.
+        </p>
+        <h3>A shorter opening for run help</h3>
+        <pre>Read all shelves using the saved session.
+Check the result and replace data/scrape/goodreads.json.
+Add --publish to upload the checked file to S3.
+If signed out, use just login on the host.
+See runs.log for failures and changes.log for differences.</pre>
+        <p>
+          Keep each flag’s override, default and unit beside that flag. Keep
+          scheduling and skipped starts in the scheduled command. Put the
+          detailed recovery rules in one reference. Check by asking a reader
+          where the file goes and whether an ordinary run uploads. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L761-L787"
+          >main.test.ts 761-787</a> checks the presence of information. It
+          cannot tell whether a person can find it.
+        </p>
+      </section>
+      <section id="effect">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          09 / 12
+        </div>
+        <h2>Where Effect helps</h2>
+        <h3>A reading key for the installed Effect 4.2.0</h3>
+        <p>
+          An <a href="../apps/scrape/node_modules/effect/src/Effect.ts#L118"
+          >Effect</a> describes work. Read <code>Effect.Effect&lt;A, E,
+            R&gt;</code> as “succeeds with A, may fail in the expected way E,
+          needs R”. A <strong>defect</strong> is an unexpected bug. An <strong
+          >interruption</strong> is a request to stop. They can appear in an
+          exit even when the type lists no expected failure. The <a
+            href="../apps/scrape/node_modules/effect/AGENTS.md#L11"
+          >installed guidance</a> and source below are from this checkout.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When you see</th>
+              <th scope="col">Read it as</th>
+              <th scope="col">Judgment here</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <code>gen</code>, <code>fn</code>, <code>yield*</code>
+              </th>
+              <td data-label="Read it as">
+                <a href="../apps/scrape/node_modules/effect/src/Effect.ts#L2268"
+                >Run steps in order</a>. <a
+                  href="../apps/scrape/node_modules/effect/src/Effect.ts#L25174"
+                >Name a function</a> when its name helps trace work. <code
+                >yield*</code> gets a result or lets failure leave the sequence.
+              </td>
+              <td data-label="Judgment here">
+                Prefer the direct order in <code>scrape</code>. A short <code
+                >pipe</code> applies wrappers in written order. Avoid switching
+                between both styles inside a simple decision.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Service and layer</th>
+              <td data-label="Read it as">
+                A <a
+                  href="../apps/scrape/node_modules/effect/src/Context.ts#L210"
+                >service</a> names a capability. A <a
+                  href="../apps/scrape/node_modules/effect/src/Layer.ts#L1404"
+                >layer</a> describes how to build it. <a
+                  href="../apps/scrape/node_modules/effect/src/Layer.ts#L2077"
+                >Providing</a> supplies what another part needs.
+              </td>
+              <td data-label="Judgment here">
+                Keep replaceable page, browser and output operations. Build live
+                choices at the entry point. A disabled publisher that crashes if
+                called is evidence of an awkward choice at setup.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Typed failure</th>
+              <td data-label="Read it as">
+                A <a
+                  href="../apps/scrape/node_modules/effect/src/Schema.ts#L17891"
+                >tagged error</a> has a name callers can match. An <a
+                  href="../apps/scrape/node_modules/effect/src/Exit.ts#L61"
+                >exit</a> also describes unsuccessful completion.
+              </td>
+              <td data-label="Judgment here">
+                Keep the conversion from parser errors at the edge. <code
+                >ScrapeError</code> is named, but its <code>mode</code> is any
+                string. A spelling mistake can silently change retry policy.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Schedule</code></th>
+              <td data-label="Read it as">
+                <a href="../apps/scrape/node_modules/effect/src/Effect.ts#L8064"
+                >Retry</a> can use a <a
+                  href="../apps/scrape/node_modules/effect/src/Schedule.ts#L1318"
+                >delay rule</a>. <a
+                  href="../apps/scrape/node_modules/effect/src/Schedule.ts#L830"
+                >Cron</a> represents recurring clock times.
+              </td>
+              <td data-label="Judgment here">
+                One request’s delay and the schedule of runs fit well. Many
+                requests sharing a pause need shared state. Hiding that
+                coordination in another delay rule would cost clarity.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><code>Config</code></th>
+              <td data-label="Read it as">
+                <a href="../apps/scrape/node_modules/effect/src/Config.ts#L1274"
+                >Validate a setting</a>, supply a <a
+                  href="../apps/scrape/node_modules/effect/src/Config.ts#L834"
+                >default</a> and <a
+                  href="../apps/scrape/node_modules/effect/src/ConfigProvider.ts#L993"
+                >give flags priority</a>.
+              </td>
+              <td data-label="Judgment here">
+                Keep validated settings. Print the resolved values from the same
+                read used for work. Preserve a helpful diagnostic when reading
+                fails.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Scope and <code>onExit</code></th>
+              <td data-label="Read it as">
+                <a
+                  href="../apps/scrape/node_modules/effect/src/Effect.ts#L14268"
+                >Acquire and release</a> pair resource use with cleanup. <a
+                  href="../apps/scrape/node_modules/effect/src/Effect.ts#L14896"
+                >onExit</a> sees the result on success, failure and stop.
+                Cleanup can itself fail.
+              </td>
+              <td data-label="Judgment here">
+                Use scopes for tabs, temporary files and progress timers. Catch
+                expected reporting failures locally. Let work decide its result.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Shared state</th>
+              <td data-label="Read it as">
+                A <a href="../apps/scrape/node_modules/effect/src/Ref.ts#L178"
+                >Ref</a> holds a changing value. A <a
+                  href="../apps/scrape/node_modules/effect/src/Deferred.ts#L178"
+                >Deferred</a> lets several tasks wait for one result. A <a
+                  href="../apps/scrape/node_modules/effect/src/Semaphore.ts#L677"
+                >semaphore</a> limits work with permits.
+              </td>
+              <td data-label="Judgment here">
+                One shared wake-up after a pause is valuable. Keep its ownership
+                inside request policy. The rest of the app should need only “get
+                this page”.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Metrics</th>
+              <td data-label="Read it as">
+                <a href="../apps/scrape/node_modules/effect/src/Metric.ts#L3141"
+                >Update</a> a measurement and <a
+                  href="../apps/scrape/node_modules/effect/src/Metric.ts#L3867"
+                >read a snapshot</a> of measurements.
+              </td>
+              <td data-label="Judgment here">
+                Good for distributions of page times. A failure message stored
+                as a metric key has to be decoded again. Pass that information
+                directly.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <strong>As a learning project</strong>, keep one good example of each
+          useful technique in ordinary production code. To learn a different way
+          to validate one page, compare the exact failure a changed page gives
+          you. Replace the old way only if you prefer what you can read and
+          diagnose. Converting every pure parser to Effect just to finish a
+          migration would teach less about where Effect earns its keep.
+        </p>
+      </section>
+      <section id="process">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          10 / 12
+        </div>
+        <h2>What to repeat from issues 115–121</h2>
+        <h3>Keep the questions. Drop the required design contest.</h3>
+        <p>
+          The <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/thoughts/ARCHITECTURE.html#L34"
+          >brief, lines 34–64</a> starts with the method. It asks for at least
+          five alternatives per design axis, a comparison table and two
+          independent sessions. An <strong>axis</strong> here is a broad topic
+          such as composition or records. The <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/thoughts/ARCHITECTURE.html#L66"
+          >questions about each concept</a> and <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/thoughts/ARCHITECTURE.html#L405"
+          >visible order and failure criteria</a> are useful. The <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/thoughts/ARCHITECTURE.html#L616"
+          >small review and three-step reassessment</a> are worth keeping.
+        </p>
+        <p>
+          The question “Where does STOPPED come from?” spans both composition
+          and records. We can answer it without choosing a design for every part
+          of either topic. <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L276-L288"
+          >main.ts 276-288</a> gives each run a fresh collection. The real issue
+          is the round trip through it. The draft also asks how to compose a run
+          after <a
+            href="https://github.com/daneroo/scrobble-books-data/issues/118"
+          >#118</a> already chose a working answer.
+        </p>
+        <p>
+          I would replace the front of the brief with four short parts. First,
+          say whose reading history matters, how fresh it should be and what
+          must survive failure. Second, show one run and one review in order.
+          Third, give each decision one owner with the checks above. Finally,
+          keep one open reader question with its smallest proposed deletion and
+          evidence. Let the rest be reference. Use alternatives only when there
+          is a real choice to settle.
+        </p>
+        <h3>What the last two changes teach</h3>
+        <p>
+          I read the issue bodies and available comments, then compared their
+          claims with the merged source. <a
+            href="https://github.com/daneroo/scrobble-books-data/pull/121"
+          >#121</a> is the pull request. <a
+            href="https://github.com/daneroo/scrobble-books-data/issues/118"
+          >#118</a> has no issue comments and <a
+            href="https://github.com/daneroo/scrobble-books-data/pull/121"
+          >#121</a> has no separate discussion to assess. The written record
+          supports judgments about results and handoffs. It cannot tell us how
+          many hours an individual session took.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Evidence</th>
+              <th scope="col">What worked</th>
+              <th scope="col">What to change next time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/issues/115"
+                >#115</a> and <a
+                  href="https://github.com/daneroo/scrobble-books-data/issues/116"
+                >#116</a>
+              </th>
+              <td data-label="What worked">
+                The question was excellent. Can we tell offline whether the same
+                pages produce the same bytes? Replay answers it. The recording
+                test replaced a narrower test of page saving. Review protected
+                the two moves from ordinary interruption.
+              </td>
+              <td data-label="What to change next time">
+                The implementation comment explicitly attributes the choice of
+                synchronous file checks and a comparison process to the size
+                limit. Twelve lines became a design argument. Choose the clearer
+                failure behaviour. Check the failed second move too.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/issues/117"
+                >#117</a>
+              </th>
+              <td data-label="What worked">
+                Removing stale project history helped. Review caught an obsolete
+                open question left outside the ticket.
+              </td>
+              <td data-label="What to change next time">
+                The author reports dropping two reasons around browser loading
+                and session retries. A search for old words can pass while the
+                reason for a safeguard disappears. Judge a reader’s next
+                question instead.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/issues/118"
+                >#118</a>
+              </th>
+              <td data-label="What worked">
+                It began with a concrete complaint. Following one scheduled run
+                meant following four processes and files between them. One
+                process and two wrappers answered it.
+              </td>
+              <td data-label="What to change next time">
+                Keep the problem, order and promises about skipped runs. A
+                second description of every command and every old count adds
+                little once the code and tests show them.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/issues/119"
+                >#119</a>
+              </th>
+              <td data-label="What worked">
+                Tests covered two runs in one process and a controlled clock.
+                The closing note disclosed that the earlier S3 read is outside
+                the timeout and log setup can fail first. <a
+                  href="https://github.com/daneroo/scrobble-books-data/commit/6d3ff58b3"
+                >Review</a> removed one-time cleanup from every run.
+              </td>
+              <td data-label="What to change next time">
+                Ask reviewers to trace one stop and a failure before the first
+                log line. A clean first screen did not expose the extra
+                translation further down.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/issues/120"
+                >#120</a>
+              </th>
+              <td data-label="What worked">
+                A distinct change to operating commands made sense. The owner
+                challenged an unnecessary stop before deployment. The team
+                changed the sequence between runs and recorded the deviation.
+              </td>
+              <td data-label="What to change next time">
+                Specify the outcome “do not interrupt a running scrape”.
+                Prescribing an extra stop added work. A help check that proves
+                nothing ran is useful. It leaves ease of reading untested.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/pull/121"
+                >#121</a>
+              </th>
+              <td data-label="What worked">
+                The merge reports 14 successful runs. Process memory stayed
+                between 223 and 240 MB in those samples. That is better evidence
+                about the new process than a diagram.
+              </td>
+              <td data-label="What to change next time">
+                Fourteen samples cannot rule out a slow leak. Report how long
+                you observed it. Recheck during normal operation before closing
+                a longer-term question.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>What to preserve across handoffs</h3>
+        <p>
+          Use the <a href="#planning">parent issue</a> to keep the goal visible
+          across its children. In review, check which decisions the next reader
+          would have to rediscover.
+        </p>
+        <p>
+          One session per ticket worked when the two pieces could be judged
+          separately, as with run composition and command names. It cost extra
+          handoffs when each writer found references outside a narrow edit list.
+          Give the session ownership of the question and directly affected
+          prose. In review, read the final code without the ticket first. Then
+          check the evidence. Reserve a second independent design exercise for a
+          hard-to-reverse choice.
+        </p>
+        <h3>Keep the existing checks and know their limits</h3>
+        <p>
+          A <strong>test seam</strong> is the point where we can substitute a
+          fake for a real operation. Start as close as possible to what a user
+          observes. Go lower only to force a condition or observe something the
+          higher test cannot see. A <strong>fixture</strong> is fixed input or
+          expected output. A <strong>controlled clock</strong> lets a test
+          advance time without waiting.
+        </p>
+        <ul>
+          <li>
+            <strong>Every edit.</strong> Keep <a href="../AGENTS.md#quality"
+            >AGENTS.md Quality</a> and root <code>bun run ci</code>. Formatting,
+            Oxlint, Markdown checks, TypeScript, fake-site tests and the CUE
+            example each answer a different question. The example alone cannot
+            validate today’s data. The writer checks the actual file.
+          </li>
+          <li>
+            <strong>Before an app commit.</strong> Run <code>bun run e2e
+              replay</code>. Report a missing recording. A matching file proves
+            agreement on those pages. It says little about current login,
+            timing, live page recognition, publication or who made a change.
+            Refresh the recording only at the owner’s request.
+          </li>
+          <li>
+            <strong>Before changes to requests, retries, scheduling or change
+              capture land.</strong> Use <code>TestClock</code> through <code
+            >effectTest</code>. Check starts, waits, the file left behind and
+            the final report. After deployment, compare ordinary <code
+            >runs.log</code> and <code>changes.log</code> blocks. A new attempt
+            count without a changed page count deserves an explanation.
+          </li>
+          <li>
+            <strong>Before calling it easier.</strong> Read the finished path in
+            about ten minutes. Ask what will survive a stop. Write down the
+            first surprise. That is the next candidate, even if all mechanical
+            checks passed.
+          </li>
+        </ul>
+        <h3>Which tooling choices travel well?</h3>
+        <p>
+          Root CI passed during this review with 172 tests. Oxlint also printed
+          122 warnings. Of these, 108 concern library features marked unstable.
+          Nine concern repeated calls to supply dependencies. All nine are in
+          tests. Four concern error class types and one suggests a simpler error
+          handler. Treat the repeated warnings as groups. Review the first group
+          when upgrading Effect. Check the test setup when you next work on
+          those tests. The count alone gives no reason to rewrite the scraper.
+        </p>
+        <p>
+          Keep <a href="../docs/tooling.md#L5">one root tool setup</a>, the same
+          checks in the editor and automation, and explicit app commands. The
+          root <a href="../package.json#L14">test script</a> enters only <code
+          >apps/scrape</code>. When a second app arrives, prove its tests
+          actually run before calling the setup shared. Copy the pattern of a
+          small program, checked output and replaceable outside operations. Wait
+          for another real use before extracting a package.
+        </p>
+      </section>
+      <section id="future">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          11 / 12
+        </div>
+        <h2>Keep future choices inexpensive</h2>
+        <h3>Three changes the design should leave cheap</h3>
+        <p>
+          <strong>Which entries are fetched?</strong> The list requests <code
+          >sort=date_updated</code> at <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-check.ts#L18-L20"
+          >domain/list-check.ts 18-20</a>. Its exact ordering value is not
+          exposed. <code>userUpdatedAt</code> can come from an edition’s
+          timeline instead. The first unchanged row cannot establish that later
+          personal changes are absent. Keep the full pass as the reference. A
+          future partial pass needs a valid prior snapshot to update. If that is
+          missing, do a full pass or leave the file untouched. Never treat an
+          unseen entry as a deletion.
+        </p>
+        <p>
+          <strong>In what order?</strong> Separate selection from fetching all
+          reviews first or fetching a book and review together. Both
+          alternatives must share one request policy. Pairing pages changes when
+          a failed shelf check saves traffic. It may add requests. Compare total
+          attempts, pauses and elapsed time together. A faster run alone is a
+          poor reason to switch.
+        </p>
+        <p>
+          <strong>Where is data stored?</strong> Keep JSON for the one site. A
+          database would earn its place if individual updates or queries become
+          painful. Even then it could produce exactly the current file. The
+          client need not change at the same time. Treat the earlier snapshot
+          for updating as required input to the work. The optional copy used for
+          reporting has a different job.
+        </p>
+        <h3>One account, one traffic budget</h3>
+        <p>
+          Use saved data and observations from ordinary full runs first. If you
+          later want evidence about a particular kind of edit, you control the
+          one upstream account. Change one thing deliberately and check where it
+          appeared over time. Record counterexamples. No brief trial proves a
+          permanent ordering guarantee.
+        </p>
+        <p>
+          The limiter in <a
+            href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L349"
+          >request-policy.ts 349</a> is in memory. Independent processes and
+          hosts can each believe they have the whole allowance. Treat all
+          traffic for this account as one budget, whatever the site actually
+          uses to enforce its limits. Any future authorised live trial should
+          have an exclusive window coordinated with production across hosts. No
+          such trial was part of this review.
+        </p>
+        <aside>
+          <strong>Where to stop now.</strong> Keep full runs, saved login, the
+          public file and the existing tooling. Try the stopped-run reading
+          exercise. If the new path makes sense without a tour, repeat the
+          process for the next question that actually slows you down.
+        </aside>
+      </section>
+      <section id="files">
+        <a href="#top" class="back">Back to top ↑</a><div class="num">
+          12 / 12
+        </div>
+        <h2>File by file</h2>
+        <p>
+          All 57 TypeScript files under <code>apps/scrape/src/</code> at the
+          reviewed commit. The links open the numbered lines on GitHub. Use
+          these notes when you next touch a file. They are not a queue of 57
+          changes.
+        </p>
+        <nav>
+          <a href="#g0">Commands, work and records</a><a href="#g1"
+          >Requests, session and storage</a><a href="#g2"
+          >Page meaning and data</a><a href="#g3">Tests of behaviour</a><a
+            href="#g4"
+          >Test support</a>
+        </nav>
+        <h3 id="g0">Commands, work and records</h3>
+        <table class="files">
+          <thead>
+            <tr>
+              <th scope="col">File and lines</th>
+              <th scope="col">Judgment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L45-L60"
+                >main.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L45-L60"
+                  >45–60</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L149-L198"
+                  >149–198</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L276-L303"
+                  >276–303</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.ts#L329-L372"
+                  >329–372</a></small>
+              </th>
+              <td>
+                Keep the top. Cut the second reading of settings for display,
+                the conversion of the result to measurements and the long shared
+                help. <code>live</code> should build what the chosen command
+                needs.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.ts#L38-L60"
+                >config.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.ts#L38-L60"
+                  >38–60</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.ts#L75-L84"
+                  >75–84</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.ts#L175-L205"
+                  >175–205</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.ts#L233-L249"
+                  >233–249</a></small>
+              </th>
+              <td>
+                Use each default constant in its setting and its help. The retry
+                comment promises the run ends after six. The two-hour default
+                and the hourly production override are both real. Label which
+                one help describes.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/scrape.ts#L11-L40"
+                >scrape.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/scrape.ts#L11-L40"
+                  >11–40</a></small>
+              </th>
+              <td>
+                Best guide to the work. The opening comment repeats the body and
+                overstates what failures preserve. The write precedes warnings.
+                Decide what must succeed before replacement and make the order
+                say it.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/list-pages.ts#L9-L42"
+                >list-pages.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/list-pages.ts#L9-L42"
+                  >9–42</a></small>
+              </th>
+              <td>
+                Keep page one special. It determines the count and ceiling
+                before more requests start. Label progress for the remaining
+                pages accordingly.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/review-pages.ts#L16-L25"
+                >review-pages.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/review-pages.ts#L16-L25"
+                  >16–25</a></small>
+              </th>
+              <td>
+                Keep the early shelf check. Attach each response to the row that
+                supplied its review id. A reader should see the pairing at the
+                call.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/book-pages.ts#L13-L23"
+                >book-pages.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/book-pages.ts#L13-L23"
+                  >13–23</a></small>
+              </th>
+              <td>
+                Thin. It gets a body and passes it to the parser. Try folding
+                this into the step that completes one reviewed row. Avoid
+                creating a general page factory.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/monitoring.ts#L16-L25"
+                >monitoring.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/monitoring.ts#L16-L25"
+                  >16–25</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/monitoring.ts#L117-L161"
+                  >117–161</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/monitoring.ts#L168-L182"
+                  >168–182</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/monitoring.ts#L192-L221"
+                  >192–221</a></small>
+              </th>
+              <td>
+                Keep timing an attempt even if stopped. Remove the job of
+                launching all the tasks. “Unbounded” here starts tasks freely.
+                The request permits still bound actual requests.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.ts#L95-L124"
+                >run-log.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.ts#L95-L124"
+                  >95–124</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.ts#L126-L159"
+                  >126–159</a></small>
+              </th>
+              <td>
+                Keep recovery of an unfinished log and the reason for the flush
+                order. Move the decision to write the result out of logger
+                cleanup. A setup failure needs a visible fallback.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/runs-log.ts#L155-L183"
+                >runs-log.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/runs-log.ts#L155-L183"
+                  >155–183</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/runs-log.ts#L190-L229"
+                  >190–229</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/runs-log.ts#L259-L277"
+                  >259–277</a></small>
+              </th>
+              <td>
+                Keep formatting and redaction. It currently joins failure and
+                rejected-file measurements by strings. Supply the result
+                explicitly. Clarify what the request totals omit.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.ts#L47-L65"
+                >change-capture/capture.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.ts#L47-L65"
+                  >47–65</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.ts#L102-L121"
+                  >102–121</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.ts#L140-L157"
+                  >140–157</a></small>
+              </th>
+              <td>
+                A good wrapper. It makes a fresh comparison per run and
+                tolerates a missing prior file. Remove the unsupported claim
+                about publication on failure. Label local comparisons.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/changes.ts#L33-L50"
+                >change-capture/changes.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/changes.ts#L33-L50"
+                  >33–50</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/changes.ts#L120-L138"
+                  >120–138</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/changes.ts#L151-L196"
+                  >151–196</a></small>
+              </th>
+              <td>
+                Worth hiding. Keeping the longest sequence still in order avoids
+                reporting every shifted entry as moved. It checks unique review
+                ids on the old document. The new entries rely on the producer.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3 id="g1">Requests, session and storage</h3>
+        <table class="files">
+          <thead>
+            <tr>
+              <th scope="col">File and lines</th>
+              <th scope="col">Judgment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L19-L28"
+                >request-policy.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L19-L28"
+                  >19–28</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L93-L135"
+                  >93–135</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L225-L232"
+                  >225–232</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.ts#L252-L344"
+                  >252–344</a></small>
+              </th>
+              <td>
+                An excellent small public operation, hard to read inside. Expose
+                the two retry decisions next to each other. Preserve the shared
+                wait, later extensions and one responsible session check.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.ts#L39-L105"
+                >page-source.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.ts#L39-L105"
+                  >39–105</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.ts#L114-L141"
+                  >114–141</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.ts#L165-L190"
+                  >165–190</a></small>
+              </th>
+              <td>
+                A useful boundary for live, saved and recorded pages. Keep
+                cancellation of unread responses. Saved pages skip live sign-in
+                recognition. A passing replay cannot establish that recognition
+                still works.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/session.ts#L22-L53"
+                >session.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/session.ts#L22-L53"
+                  >22–53</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/session.ts#L83-L126"
+                  >83–126</a></small>
+              </th>
+              <td>
+                Keep “read once, check again, expose current headers”. Separate
+                initial retries from checks after a pause. The first read should
+                spend the same remaining time as the rest of the work.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/browser.ts#L19-L60"
+                >browser.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/browser.ts#L19-L60"
+                  >19–60</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/browser.ts#L129-L179"
+                  >129–179</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/browser.ts#L241-L268"
+                  >241–268</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/browser.ts#L274-L315"
+                  >274–315</a></small>
+              </th>
+              <td>
+                Keep the actual browser operations and cleanup here. The sign-in
+                path needs the tab’s saved state. The home-page result also
+                exposes it without a reader. Narrow that result first.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/login.ts#L59-L104"
+                >login.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/login.ts#L59-L104"
+                  >59–104</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/login.ts#L106-L116"
+                  >106–116</a></small>
+              </th>
+              <td>
+                Strong order. Check a pending file before making it current. An
+                inconclusive check protects the old session. Cut the description
+                down to user actions, success and recovery.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/rejected-pages.ts#L51-L73"
+                >rejected-pages.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/rejected-pages.ts#L51-L73"
+                  >51–73</a></small>
+              </th>
+              <td>
+                One catch covers both saving and deleting old files. A failed
+                cleanup can say “not kept” after a successful write. Say which
+                failed. A signed-in page that later fails parsing is outside
+                this store.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/outputs.ts#L35-L66"
+                >outputs.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/outputs.ts#L35-L66"
+                  >35–66</a></small>
+              </th>
+              <td>
+                Keep this deep module. Its single write operation checks a
+                temporary file beside the destination before replacing it. The
+                comment explains the same-file-system constraint well.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/publisher.ts#L17-L20"
+                >publisher.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/publisher.ts#L17-L20"
+                  >17–20</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/publisher.ts#L29-L68"
+                  >29–68</a></small>
+              </th>
+              <td>
+                Keep credential checks before traffic. The disabled
+                implementation crashes if called. If branching once at setup
+                removes that impossible call cleanly, remove it. Preserve the
+                difference between sending and receiving confirmation.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.ts#L83-L91"
+                >e2e.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.ts#L83-L91"
+                  >83–91</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.ts#L100-L112"
+                  >100–112</a></small>
+              </th>
+              <td>
+                Keep one offline command that exercises the real scrape. Guard
+                the only old recording before clearing a leftover directory.
+                Masking interruptions alone cannot roll back a failed rename.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/errors.ts#L8-L33"
+                >errors.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/errors.ts#L8-L33"
+                  >8–33</a></small>
+              </th>
+              <td>
+                Keep one conversion from pure failures. The tag is precise but
+                step and mode are open strings. Preserve evidence of unexpected
+                exceptions instead of treating every unknown as a routine page
+                error.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3 id="g2">Page meaning and data</h3>
+        <table class="files">
+          <thead>
+            <tr>
+              <th scope="col">File and lines</th>
+              <th scope="col">Judgment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/goodreads.ts#L110-L120"
+                >domain/goodreads.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/goodreads.ts#L110-L120"
+                  >110–120</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/goodreads.ts#L297-L314"
+                  >297–314</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/goodreads.ts#L346-L368"
+                  >346–368</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/goodreads.ts#L435-L445"
+                  >435–445</a></small>
+              </th>
+              <td>
+                Keep field meanings and the evidence for using a work link from
+                the book page. Remove historical counts from the reading path.
+                Distinguish a TypeScript type from a check run on the final
+                file. CUE does that last job.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-parse.ts#L61-L118"
+                >domain/list-parse.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-parse.ts#L61-L118"
+                  >61–118</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-parse.ts#L185-L240"
+                  >185–240</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-parse.ts#L297-L337"
+                  >297–337</a></small>
+              </th>
+              <td>
+                The title check confirms a recognisable form. It does not
+                establish whose page this is. Stop returning an unused name and
+                counts. Shared date and error helpers make unrelated parsers
+                depend on this file.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-check.ts#L18-L20"
+                >domain/list-check.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-check.ts#L18-L20"
+                  >18–20</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/list-check.ts#L41-L138"
+                  >41–138</a></small>
+              </th>
+              <td>
+                Keep independent totals, shelf and tag checks. A page shift can
+                leave row counts unchanged. Uniqueness by edition does not prove
+                uniqueness by review id. Check both before relying on
+                review-keyed updates.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-parse.ts#L49-L72"
+                >domain/review-parse.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-parse.ts#L49-L72"
+                  >49–72</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-parse.ts#L88-L116"
+                  >88–116</a></small>
+              </th>
+              <td>
+                Keep the exact review markup and a separate error for malformed
+                values. Treat an empty timeline after a markup change as a
+                serious case to test.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-check.ts#L9-L14"
+                >domain/review-check.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-check.ts#L9-L14"
+                  >9–14</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/review-check.ts#L23-L55"
+                  >23–55</a></small>
+              </th>
+              <td>
+                Good full list of mismatches. The intermediate type subtracts
+                book fields from a finished item. Express what a review
+                contributes directly if that is easier to read. Stop relying on
+                a second array in lockstep.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-parse.ts#L39-L40"
+                >domain/book-parse.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-parse.ts#L39-L40"
+                  >39–40</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-parse.ts#L71-L120"
+                  >71–120</a></small>
+              </th>
+              <td>
+                Strong edition check. The script match assumes exact attribute
+                order and spacing. Test equivalent markup before loosening it.
+                Check the primary contributor link as explicitly as the other
+                references.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-check.ts#L16-L51"
+                >domain/book-check.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/book-check.ts#L16-L51"
+                  >16–51</a></small>
+              </th>
+              <td>
+                Keep the rule for missing update time and the public field
+                order. One reviewed entry plus one book would say more than two
+                whole arrays and an asserted index.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/timeline.ts#L6-L14"
+                >domain/timeline.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/timeline.ts#L6-L14"
+                  >6–14</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/timeline.ts#L34-L60"
+                  >34–60</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/timeline.ts#L108-L132"
+                  >108–132</a></small>
+              </th>
+              <td>
+                A good home for “this edition” and “finished without a date”.
+                Protect the distinction between a partial date and an impossible
+                day. A shared date rule should not require knowing list markup.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/warnings.ts#L24-L43"
+                >domain/warnings.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/warnings.ts#L24-L43"
+                  >24–43</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/warnings.ts#L71-L95"
+                  >71–95</a></small>
+              </th>
+              <td>
+                Clear list of the two active warnings. Preserve both as
+                observations. A duplicated work can be real. The count of
+                changed shelving days is useful evidence of a page change.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/classify.ts#L22-L36"
+                >domain/classify.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/classify.ts#L22-L36"
+                  >22–36</a></small>
+              </th>
+              <td>
+                Keep one ordered recognition rule for the browser and live
+                requests. A challenge wins over signed-in text. Test a page
+                containing both if these markers change.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/page-state.ts#L4-L18"
+                >domain/page-state.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/page-state.ts#L4-L18"
+                  >4–18</a></small>
+              </th>
+              <td>
+                One mapping avoids repeating failure names. Its default groups
+                an unknown page with other situations under “layout-change”.
+                Narrow the accepted states or place the mapping beside
+                recognition.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/failure.ts#L5-L37"
+                >domain/failure.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/failure.ts#L5-L37"
+                  >5–37</a></small>
+              </th>
+              <td>
+                The pure error is useful. Its list of steps includes login and
+                setup. Keep only the cases pure rules need. Align the names used
+                for recovery with the single conversion at the boundary.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/outputs.ts#L6-L17"
+                >domain/outputs.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/outputs.ts#L6-L17"
+                  >6–17</a></small>
+              </th>
+              <td>
+                The JSON spelling is a public rule. The number of lines shown
+                from a CUE error is a writer concern. Both helpers could sit
+                privately beside the writer if that eliminates a lookup.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/page-files.ts#L6-L17"
+                >domain/page-files.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/domain/page-files.ts#L6-L17"
+                  >6–17</a></small>
+              </th>
+              <td>
+                Keep stable recording names. This is a storage convention. List
+                page number alone works for one user and one query. Two sorts of
+                page one would collide.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3 id="g3">Tests of behaviour</h3>
+        <table class="files">
+          <thead>
+            <tr>
+              <th scope="col">File and lines</th>
+              <th scope="col">Judgment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L76-L166"
+                >main.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L76-L166"
+                  >76–166</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L269-L288"
+                  >269–288</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L429-L451"
+                  >429–451</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L686-L743"
+                  >686–743</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/main.test.ts#L761-L787"
+                  >761–787</a></small>
+              </th>
+              <td>
+                The run tests see real blocks, stops and isolation across runs.
+                The long setup mixes command parsing with runs. Keep one
+                complete sample block. Assert only the relevant differences in
+                other cases.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.test.ts#L8-L41"
+                >config.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.test.ts#L8-L41"
+                  >8–41</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.test.ts#L73-L82"
+                  >73–82</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/config.test.ts#L99-L101"
+                  >99–101</a></small>
+              </th>
+              <td>
+                Preserve independent expected defaults and overrides. Build the
+                pair of retention settings here. The production export exists
+                only for this test.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/cron.test.ts#L59-L122"
+                >cron.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/cron.test.ts#L59-L122"
+                  >59–122</a></small>
+              </th>
+              <td>
+                Excellent use of a controlled clock. First fire, missed times, a
+                failure, a defect and a stop are observable promises. Keep the
+                real scheduling function in the test.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.test.ts#L15-L20"
+                >change-capture/capture.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.test.ts#L15-L20"
+                  >15–20</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.test.ts#L169-L219"
+                  >169–219</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/change-capture/capture.test.ts#L262-L313"
+                  >262–313</a></small>
+              </th>
+              <td>
+                Keep the insertion and movement examples. The small local test
+                helper buys isolation. The import check guards a deliberate
+                exception. Avoid making such tests a rule for every folder.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.test.ts#L67-L89"
+                >e2e.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.test.ts#L67-L89"
+                  >67–89</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/e2e.test.ts#L134-L168"
+                  >134–168</a></small>
+              </th>
+              <td>
+                Good independent file names and differing-output checks. A
+                failed scrape before the swap misses the vulnerable second move.
+                Simulate that failure and a restart.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/list-pages.test.ts#L19-L42"
+                >list-pages.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/list-pages.test.ts#L19-L42"
+                  >19–42</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/list-pages.test.ts#L81-L114"
+                  >81–114</a></small>
+              </th>
+              <td>
+                Good list coverage. A stalled body and stalled headers test
+                transport cancellation. If touching these, keep the assertions
+                at the lowest level that can actually observe cancellation.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/review-pages.test.ts#L9-L27"
+                >review-pages.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/review-pages.test.ts#L9-L27"
+                  >9–27</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/review-pages.test.ts#L29-L58"
+                  >29–58</a></small>
+              </th>
+              <td>
+                The three dated finishes are an excellent example. Building the
+                full list when the file loads makes a single malformed case
+                expensive to understand. Use a small list for the local cases.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/scrape.test.ts#L88-L159"
+                >scrape.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/scrape.test.ts#L88-L159"
+                  >88–159</a></small>
+              </th>
+              <td>
+                Keep the frozen output comparison and refusal to overwrite after
+                a failed check. They protect the combined result. Pair them with
+                focused bad-markup examples when a new failure appears.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/login.test.ts#L115-L164"
+                >login.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/login.test.ts#L115-L164"
+                  >115–164</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/login.test.ts#L223-L296"
+                  >223–296</a></small>
+              </th>
+              <td>
+                Keep real temporary files with a fake browser. The status,
+                permissions and survival of the old session matter more than the
+                sequence of browser helper calls.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/session.test.ts#L61-L109"
+                >session.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/session.test.ts#L61-L109"
+                  >61–109</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/session.test.ts#L221-L280"
+                  >221–280</a></small>
+              </th>
+              <td>
+                Keep checks of which credentials later requests see and when
+                reading stops. Add elapsed setup time only when consolidating
+                the deadline.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.test.ts#L33-L76"
+                >page-source.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.test.ts#L33-L76"
+                  >33–76</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/page-source.test.ts#L92-L125"
+                  >92–125</a></small>
+              </th>
+              <td>
+                Right level for an unread body, wait headers in two formats,
+                session headers and redirects. A file replay has no way to see
+                these.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.test.ts#L173-L190"
+                >request-policy.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.test.ts#L173-L190"
+                  >173–190</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.test.ts#L213-L241"
+                  >213–241</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.test.ts#L373-L410"
+                  >373–410</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.test.ts#L530-L582"
+                  >530–582</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/request-policy.test.ts#L650-L673"
+                  >650–673</a></small>
+              </th>
+              <td>
+                High value despite length. Late holds and concurrent challenges
+                expose mistakes that easy success cases miss. Keep the observed
+                starts and checks. Make the batch reset example the starting
+                point for reading policy.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/pause.test.ts#L54-L88"
+                >pause.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/pause.test.ts#L54-L88"
+                  >54–88</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/pause.test.ts#L89-L122"
+                  >89–122</a></small>
+              </th>
+              <td>
+                Keep these two whole-run consequences. Work resumes after a
+                challenge or preserves the previous file when time is short.
+                Leave combinations of waiting rules to the policy tests.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/publisher.test.ts#L69-L102"
+                >publisher.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/publisher.test.ts#L69-L102"
+                  >69–102</a></small>
+              </th>
+              <td>
+                Keep exact bytes, content type and secret protection. A server
+                error is different from a lost reply after accepting bytes.
+                Cover the latter when fixing reporting.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/rejected-pages.test.ts#L73-L109"
+                >rejected-pages.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/rejected-pages.test.ts#L73-L109"
+                  >73–109</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/rejected-pages.test.ts#L147-L176"
+                  >147–176</a></small>
+              </th>
+              <td>
+                Strong evidence for which bodies survive and how many. A failure
+                deleting an old file after saving a new one would expose the
+                misleading warning.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.test.ts#L70-L105"
+                >run-log.test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.test.ts#L70-L105"
+                  >70–105</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.test.ts#L129-L193"
+                  >129–193</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/run-log.test.ts#L194-L202"
+                  >194–202</a></small>
+              </th>
+              <td>
+                Keep unfinished-run recovery, redaction and the failed append.
+                Verify the last block is in the archived file when changing how
+                it is produced.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3 id="g4">Test support</h3>
+        <table class="files">
+          <thead>
+            <tr>
+              <th scope="col">File and lines</th>
+              <th scope="col">Judgment</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/effect-test.ts#L5-L12"
+                >effect-test.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/effect-test.ts#L5-L12"
+                  >5–12</a></small>
+              </th>
+              <td>
+                Keep the shared lifetime and controlled clock. It removes
+                genuine repetition and lets tests name the behaviour first.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/fake-browser.ts#L44-L55"
+                >testing/fake-browser.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/fake-browser.ts#L44-L55"
+                  >44–55</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/fake-browser.ts#L117-L145"
+                  >117–145</a></small>
+              </th>
+              <td>
+                Resource counts make leaks visible. Keep the smallest event list
+                needed to prove browser behaviour. Avoid freezing every call in
+                order.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/fake-goodreads.ts#L109-L154"
+                >testing/fake-goodreads.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/fake-goodreads.ts#L109-L154"
+                  >109–154</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/fake-goodreads.ts#L326-L342"
+                  >326–342</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/fake-goodreads.ts#L421-L485"
+                  >421–485</a></small>
+              </th>
+              <td>
+                Useful model of lists and linked pages. Generated pages can
+                agree with a wrong parser. Keep the independent frozen file and
+                real recording. Resist teaching this fake every oddity.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/requests.ts#L12-L19"
+                >testing/requests.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/requests.ts#L12-L19"
+                  >12–19</a></small>
+              </th>
+              <td>
+                Useful short setup. It disables the rate cap and omits real
+                session checks. Choose it for parsing and transport cases. Never
+                infer production timing from it.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/saved-pages.ts#L25-L36"
+                >testing/saved-pages.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/saved-pages.ts#L25-L36"
+                  >25–36</a></small>
+              </th>
+              <td>
+                Uses production file naming to set up examples. That is safe
+                because the separate replay test also spells the actual expected
+                names independently.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a
+                  href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/scripted.ts#L49-L95"
+                >testing/scripted.ts</a><small><a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/scripted.ts#L49-L95"
+                  >49–95</a> · <a
+                    href="https://github.com/daneroo/scrobble-books-data/blob/a4f62330612844b59e647e692ce09af1332b678c/apps/scrape/src/testing/scripted.ts#L105-L127"
+                  >105–127</a></small>
+              </th>
+              <td>
+                The controlled replies and start times earn their place. A
+                second URL reader and another literal 100 risk drifting from the
+                fake site. Share the fake’s routing only if both can still
+                express their distinct failures.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <footer>
+      Reviewed at a4f623306 · 12 December 2026. Offline replay produced
+      identical JSON for 1,464 entries from 2,943 saved pages. No live scrape,
+      login, publication or deployment. The risk examples are code review
+      findings. The proposed changes have not been implemented.
+    </footer>
+  </body>
+</html>

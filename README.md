@@ -7,8 +7,7 @@ Tracking reading data
 This repo archives the latest version of my reading data, scraped from Goodreads
 and committed to `main`.
 
-Goodreads retired the RSS feed (404 since 2026-10-28) and shows GitHub's servers
-a captcha, so the scraper (`apps/scrape`) runs outside GitHub.
+[Why the scraper now runs outside GitHub Actions](docs/history.md)
 
 **Publishing:** a passing run with `--publish` uploads `goodreads.json` to one
 public S3 object, <https://im-scrobble-books.s3.amazonaws.com/goodreads.json>.
@@ -31,6 +30,19 @@ Browse the data in the browser (flatgithub.com is gone):
   [`mirror-scrape-s3.yml`](https://github.com/daneroo/scrobble-books-data/actions/workflows/mirror-scrape-s3.yml):
   the record, copied every 2 hours.
 
+## Usage
+
+```text
+just login                                         sign in (for prod - run locally)
+just docker-start | docker-logs | docker-stop      the service (prod)
+
+# local dev
+bun run scraper run [--publish] [-c N] [--rate R]  one run now
+bun run scraper cron [--publish] …                 a run at each fire time
+bun run e2e record | replay                        the end-to-end test for offline validation
+bun run ci | fmt | test | setup | browser:install  development
+```
+
 ## Layout
 
 - `apps/scrape` — the logged-in scraper, in Effect, the one app of the bun
@@ -47,18 +59,6 @@ Browse the data in the browser (flatgithub.com is gone):
 - `thoughts/BACKLOG.md` — idea inbox
 - `docs/` — lasting reference (agent docs)
 - `docs/goodreads-schema.html` — the `goodreads.json` schema, field by field
-
-## Usage
-
-```text
-just login                                         sign in (production)
-just docker-start | docker-logs | docker-stop      the service
-
-bun run scraper run [--publish] [-c N] [--rate R]  one run now
-bun run scraper cron [--publish] …                 a run at each fire time
-bun run e2e record | replay                        the offline end-to-end test
-bun run ci | fmt | test | setup | browser:install  development
-```
 
 ## Development
 
