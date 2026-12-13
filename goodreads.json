@@ -14,7 +14,7 @@
     "bookPublished": "1969-07-01",
     "numPages": "336",
     "workId": "3634570",
-    "userUpdatedAt": "2026-12-12T09:18:04.529Z",
+    "userUpdatedAt": "2026-12-13T06:56:49.266Z",
     "userReadCount": 2,
     "userFirstReadAt": "2020-01-05T08:00:00.000Z",
     "userLastReadAt": "2024-03-22T07:00:00.000Z",
@@ -69,6 +69,10 @@
       {
         "dateText": "December 12, 2026",
         "event": "48.0%"
+      },
+      {
+        "dateText": "December 12, 2026",
+        "event": "61.0%"
       }
     ]
   },
@@ -2527,7 +2531,7 @@
     "userAddedAt": "2026-04-19T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "3.9",
+    "averageRating": "4.0",
     "bookPublished": "2015-12-13",
     "numPages": "219",
     "workId": "48317351",
@@ -10827,7 +10831,7 @@
     "userFirstReadAt": "2025-11-13T08:00:00.000Z",
     "userLastReadAt": "2025-11-13T08:00:00.000Z",
     "userReview": "",
-    "bookDescription": "<b>An “adventure tale for puzzle lovers and Indiana Jones fans alike” (<i>The Washington Post</i>) following three free-spirited Victorians on their twenty-year quest to decipher cuneiform, the oldest writing in the world—from the <i>New York Times</i> bestselling author of <i>The Bad-Ass Librarians of Timbuktu</i>.</b><br /><br />It was one of history’s great vanishing acts. Around 3,400 BCE, a scribe in the mud-walled city-state of Uruk picked up a reed stylus to press tiny symbols into clay. For the next three thousand years, wedge-shape cuneiform script would record the military conquests, scientific discoveries, and epic literature of the great kingdoms of Mesopotamia. And then…the meaning of the characters was lost.<br /> <br />London, 1857. In an era obsessed with human progress, mysterious palaces emerging from the desert sands have captured the Victorian public’s imagination. Assyria, Babylon, the mighty Persian Empire… these civilizations had gone down in the annals as the great antagonists to ancient Greece and ancient Israel. What did these “bad guys” of Western history have to say for themselves? What were their values, their rituals, their understandings of their place in the universe? What was it like simply to be human at the dawn of recorded history?<br /> <br />Enter a swashbuckling archaeologist, a suave military officer turned diplomat, and a cloistered Irish rector, all vying for glory in a race to decipher the script that would enable humans to peer farther back into our history than ever before. From the ruins of Persepolis to lawless outposts of the crumbling Ottoman Empire, let <i>The Mesopotamian Riddle</i> whisk you off on “an epic intellectual adventure” (<i>The Wall Street Journal</i>) through the golden age of archaeology in an epic quest to understand where we came from—and where we perhaps might go.",
+    "bookDescription": "<b>An “adventure tale for puzzle lovers and Indiana Jones fans alike” (<i>The Washington Post</i>) following three free-spirited Victorians on their twenty-year quest to decipher cuneiform, the oldest writing in the world—from the <i>New York Times</i> bestselling author of <i>The Bad-Ass Librarians of Timbuktu</i>.</b><br /><br />It was one of history’s great vanishing acts. Around 3,400 BCE, a scribe in the mud-walled city-state of Uruk picked up a reed stylus to press tiny symbols into clay. For the next three thousand years, wedge-shape cuneiform script would record the military conquests, scientific discoveries, and epic literature of the great kingdoms of Mesopotamia. And then…the meaning of the characters was lost.<br /> <br /> London, 1857. In an era obsessed with human progress, mysterious palaces emerging from the desert sands have captured the Victorian public’s imagination. Assyria, Babylon, the mighty Persian Empire—these civilizations had gone down in the annals as the great antagonists to ancient Greece and ancient Israel. What did these “bad guys” of Western history have to say for themselves? What were their values, their rituals, their understandings of their place in the universe? What was it like simply to be human at the dawn of recorded history?<br /> <br /> Enter a swashbuckling archaeologist, a suave military officer turned diplomat, and a cloistered Irish rector, all vying for glory in a race to decipher the script that would enable humans to peer farther back into our history than ever before. From the ruins of Persepolis to lawless outposts of the crumbling Ottoman Empire, let <i>The Mesopotamian Riddle</i> whisk you off on “an epic intellectual adventure” (<i>The Wall Street Journal</i>) through the golden age of archaeology in an epic quest to understand where we came from—and where we perhaps might go.",
     "authorName": "Joshua Hammer",
     "timeline": [
       {
@@ -19562,7 +19566,7 @@
     "userAddedAt": "2025-02-18T08:00:00.000Z",
     "userShelf": "to-read",
     "userTags": [],
-    "averageRating": "3.7",
+    "averageRating": "3.6",
     "bookPublished": "1832-01-01",
     "numPages": "304",
     "workId": "21921961",
@@ -46704,7 +46708,7 @@
     "userAddedAt": "2022-02-08T08:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "3.6",
+    "averageRating": "3.5",
     "bookPublished": "2022-02-03",
     "numPages": "352",
     "workId": "90761654",
@@ -51701,7 +51705,7 @@
     "userShelf": "on-deck",
     "userTags": [],
     "averageRating": "4.0",
-    "bookPublished": "2000-03-09",
+    "bookPublished": "2000-01-05",
     "numPages": "585",
     "workId": "219037",
     "userUpdatedAt": "2021-07-10T07:00:00.000Z",
@@ -62061,7 +62065,7 @@
   },
   {
     "id": "924226825",
-    "title": "The Long Hard Road Out of Hell",
+    "title": "The Long Hard Road Out of Hell: From a frightened Ohio schoolboy to Anton LaVey's ordained Antichrist—the raw, uncensored memoir of shock rock's most feared icon.",
     "bookId": "19121625",
     "bookURL": "https://www.goodreads.com/book/show/19121625-the-long-hard-road-out-of-hell",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1386044127l/19121625._SY75_.jpg",
