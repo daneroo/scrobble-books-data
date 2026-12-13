@@ -21,9 +21,10 @@
   `/implement-spec`. The coordinator thread runs one implementer thread per
   ticket (`/implement #N`), one at a time, and reports back to the owner. One
   spec branch, no worktrees. `/code-review` may run reviewers in parallel.
-- Ask for required human steps during implementation. After checks pass, commit,
-  push, comment with each criterion’s result, evidence and outstanding human
-  steps, then close the ticket.
+- Ask for required human steps during implementation. After checks pass, commit
+  and push. Update the ticket’s original checklist. Tick only verified criteria.
+  Comment with evidence for each result. Leave pending checks and accepted
+  exceptions unticked and explain them before closing the ticket.
 - Use `gh` on `daneroo/scrobble-books-data`. See
   [issues](docs/agents/issue-tracker.md) and
   [labels](docs/agents/triage-labels.md).
