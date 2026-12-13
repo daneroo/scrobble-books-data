@@ -69,7 +69,7 @@ bun run fmt      # fix formatting (and the lint fixes it can) when ci fails
 bun run outdated # dependency updates (bun run outdated:fix to apply)
 bun run git:log  # scrape commits per day
 bun run scraper --help  # the scraper: run, cron, login (each with --help)
-bun run e2e --help      # the offline end-to-end test: record, replay
+bun run e2e --help      # E2E scraper: record live, replay offline
 ```
 
 dprint and the linters skip the vendored agent skills, the lockfiles, the saved
