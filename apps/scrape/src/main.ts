@@ -13,7 +13,7 @@ import {
   Option,
   Schedule
 } from "effect"
-import { Command, Flag } from "effect/cli"
+import { CliConfig, Command, Flag, GlobalFlag } from "effect/cli"
 import { Chromium } from "./browser.ts"
 import { type Before, type BeforeFailed, beforeSource, captureChanges } from "./change-capture/capture.ts"
 import * as config from "./config.ts"
@@ -29,10 +29,10 @@ import * as RunLog from "./run-log.ts"
 import { scrape } from "./scrape.ts"
 import { Session } from "./session.ts"
 
-/** Build the command once, after the flags and help text are defined. */
+/** Build the command once, after the flags are defined. */
 function scraperCommand() {
   return Command.make("scraper").pipe(
-    Command.withDescription("The scraper. Each subcommand's --help says what it does, and runs nothing."),
+    Command.withDescription("The Goodreads scraper"),
     Command.withSubcommands([
       runCommand(),
       cronCommand(),
@@ -43,16 +43,14 @@ function scraperCommand() {
 
 function runCommand() {
   return Command.make("run", flags, (flags) => Effect.flatMap(liveSetup(flags), oneRun)).pipe(
-    Command.withDescription(RUN_HELP),
-    Command.withShortDescription("One run, now: scrape, then with --publish upload")
+    Command.withDescription("Scrape once, now; --publish uploads to S3")
   )
 }
 
 function cronCommand() {
   return Command.make("cron", flags, startCron).pipe(
     Command.provide(cronLogger),
-    Command.withDescription(CRON_HELP),
-    Command.withShortDescription("A run at each fire time of SCRAPE_SCHEDULE, until stopped")
+    Command.withDescription("Run on SCRAPE_SCHEDULE (default 4 */2 * * *) until stopped")
   )
 }
 
@@ -344,48 +342,29 @@ export const PATHS = {
  */
 export const flags = {
   publish: Flag.Boolean("publish").pipe(
-    Flag.withDescription(
-      "After a passing scrape, upload data/scrape/goodreads.json to S3 (the key in secrets/S3.env), changed or not. A failed run uploads nothing; a failed upload fails the run."
-    ),
+    Flag.withDescription("Upload goodreads.json to S3 after a passing run"),
     Flag.withDefault(false)
   ),
   concurrency: Flag.Int("concurrency").pipe(
     Flag.withAlias("c"),
-    Flag.withDescription(
-      `Requests in flight at most; 1 is strictly sequential. Overrides SCRAPE_CONCURRENCY; default ${config.DEFAULT_CONCURRENCY}.`
-    ),
+    Flag.withDescription(`Requests in flight at most (default ${config.DEFAULT_CONCURRENCY}, SCRAPE_CONCURRENCY)`),
     Flag.optional
   ),
   rate: Flag.String("rate").pipe(
-    Flag.withDescription(
-      `The maximum number of requests started per second (e.g. 2, or 0.5 for one every 2 s), or "none" for no cap. Overrides SCRAPE_RATE; default ${config.DEFAULT_RATE}.`
-    ),
+    Flag.withDescription(`Requests started per second, or "none" (default ${config.DEFAULT_RATE}, SCRAPE_RATE)`),
     Flag.optional
   )
 }
 
-/** What a run does and writes, for both commands' `--help`. */
-const SHARED_RUN_HELP =
-  `A run uses the saved Goodreads session, secrets/session/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run just login, on the host), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape/goodreads.json (not the repo's, which is the mirror's), checked by CUE first; with --publish, it uploads it. Any failure is named and fails the run; one before that write leaves that file as it was, while a failed upload, after it, keeps the new one. A run not ended within SCRAPE_RUN_TIMEOUT (default 55m) is stopped and fails.
-
-A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the pause ends before the run's timeout.
-
-Change capture: when the run starts, the public S3 object (a plain anonymous GET of the object the mirror reads, at most 30 s; a failure never stops the run) is the "before". When the run ends, one block is appended to data/scrape/changes.log (kept forever, never pruned): what changed from the before to the records the run wrote, or "no changes"; "no before: <why>"; "run failed (<why>): nothing published"; or "run stopped: nothing published". A changes block: a header (time, the before's source and Last-Modified, book counts), WARN: lines first (more than 10 books added or removed, or one field changed on more than 50 books; also logged as warnings, never stopping anything), + added and ~ changed (each changed field on its own line, old → new; a list, an object or a string over 80 characters only as its length) in the new order, then - removed, titles cut at 30 characters, then "order: N moved" for books that moved relative to the others, with their old and new positions.
-
-The run record: stdout shows each stage's progress at most every 10 s, retries, timeouts, pauses and failures; data/scrape/logs/ gets one log per run with every line (each attempt's included), run.log while it runs, then run-until-<end>.log, the last SCRAPE_LOGS_KEPT (default 100) kept. Every run, passing, failed or stopped (SIGINT, SIGTERM), ends with its block, appended to data/scrape/runs.log (kept forever, never pruned) and logged: start and end (UTC), PASS, FAIL or STOPPED, time taken, books written, published, not published or upload failed (its reason); attempts by outcome; requests ok on the first try, retried then ok, or out of attempts; pauses by cause, the time paused, and Retry-After holds with the time held; the session's first read (first try or after retries) and its checks after pauses, ok or failed; each stage's latency (p50, p95, max); a failure's message, and the rejected page kept for it, if any; last, the memory the process holds after the run (rss and heap, after Chromium closed and a forced garbage collection). A run that finds the log of one that did not end first appends a DID NOT END block for it: its start, last write and last log line. A rejected page (a 200 that is not a usable page: unknown, signed out, or a WAF challenge) has its body kept in data/scrape/rejected/, across runs, the last SCRAPE_REJECTED_KEPT (default 100); the log names each.
-
-GOODREADS_USER is read from secrets/GOODREADS.env, the S3 key from secrets/S3.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
-
-const RUN_HELP = `One run, now; exits 1 if it fails. ${SHARED_RUN_HELP}`
-
-const CRON_HELP =
-  `A run at each fire time of SCRAPE_SCHEDULE (default 4 */2 * * *, minute 4 of every second hour), in UTC, in this one process, until SIGTERM or SIGINT. No run at start: the first waits for the first fire time. A run still going at a fire time skips it: the next run is at the first fire time after it ends. A failed run is recorded, and the next fire time still runs. SIGTERM or SIGINT between runs exits at once, writing nothing; during a run, it stops the run (Chromium closes, STOPPED in runs.log, "run stopped" in changes.log), then exits. Each run is as scraper run's, with the same options: ${SHARED_RUN_HELP}`
-
 export const command = scraperCommand()
+
+/** Both entry points' global flags: --help, --version and --log-level; no --wizard, whose prompts can start a command. */
+export const globalFlags = CliConfig.make({ builtIns: [GlobalFlag.Help, GlobalFlag.Version, GlobalFlag.LogLevel] })
 
 if (import.meta.main) {
   command.pipe(
     Command.run({ version: "0.0.0" }),
+    Effect.provideService(CliConfig.CliConfig, globalFlags),
     Effect.provide(BunServices.layer),
     // a run logs its own failure, to stdout and its log file; login prints its own
     BunRuntime.runMain({ disableErrorReporting: true })

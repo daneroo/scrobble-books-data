@@ -246,7 +246,7 @@ effectTest(
         Effect.provide(BunServices.layer)
       )
       const text = (yield* TestConsole.logLines).map(String).join("\n")
-      expect(text).toContain("Signs in to Goodreads")
+      expect(text).toContain("Sign in by hand and save the session")
       expect(chromium.events()).toEqual([])
     }).pipe(Effect.provide(TestConsole.layer))
 )

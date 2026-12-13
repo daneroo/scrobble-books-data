@@ -106,12 +106,5 @@ export const login = Effect.fn("login")(function*(dir: string) {
 /** `scraper login` on the session folder `dir` (default `secrets/session/`); `--help` runs nothing. */
 export const command = (dir = SESSION_DIR) =>
   Command.make("login", {}, () => login(dir)).pipe(
-    Command.withDescription(
-      `Signs in to Goodreads for the scraper: writes the saved session, secrets/session/auth.json (Playwright storage state; folder mode 700, files mode 600), which every run reads and never writes. Run it outside any container, on any machine with a screen.
-
-First it checks auth.json headless, as a run reads it. Signed in: prints "signed in, nothing to do" and exits 0, no browser. Challenged by the WAF, or anything else it cannot tell: says so and exits 1, no browser; try again later. Signed out, or no file: a visible browser opens at the Goodreads home page, preloaded with the old auth.json if there is one. Sign in, then close the window.
-
-Closing it saves the session (if the browser quit or crashed instead, the last snapshot of its cookies, taken in memory after every page load and every 5 s) as auth.<UTC time>-pending.json and checks it headless, then names it by what it shows (-signed-in, -signed-out, -waf-challenge…). Signed in, it becomes auth.json; otherwise auth.json is unchanged, and the file is kept as a failed one (the last ${FAILED_KEPT} kept). Prints the status only, never the session. Exits 0 signed in or signed out, 1 when a check could not tell or the sign-in failed.`
-    ),
-    Command.withShortDescription("Sign in by hand, on the host: writes secrets/session/auth.json")
+    Command.withDescription("Sign in by hand and save the session")
   )

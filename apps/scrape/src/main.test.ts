@@ -732,6 +732,8 @@ effectTest(
 const spawned = async (args: ReadonlyArray<string>) => {
   const child = Bun.spawn([process.execPath, "run", ...args], {
     cwd: `${import.meta.dir}/../../..`,
+    // a regression that made --help run a browser fails instead of opening one on the real session
+    env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "/nonexistent" },
     stdout: "pipe",
     stderr: "pipe"
   })
@@ -739,32 +741,74 @@ const spawned = async (args: ReadonlyArray<string>) => {
   return { code: await child.exited, stdout, stderr }
 }
 
-// each root command and subcommand's --help: what it describes, and that it
-// runs nothing (no log line, no login status, nothing on stderr but the
-// script's own line)
+// each of the 7 help screens: its one agreed line (#128), and that it runs
+// nothing (no log line, no login status, nothing on stderr but the script's
+// own line)
 test.each([
-  [["scraper"], ["USAGE\n  scraper <subcommand>", "run ", "cron ", "login "]],
-  [["scraper", "run"], ["USAGE\n  scraper run", "data/scrape/runs.log"]],
-  [["scraper", "cron"], ["USAGE\n  scraper cron", "SCRAPE_SCHEDULE"]],
-  [["scraper", "login"], ["USAGE\n  scraper login", "Signs in to Goodreads"]],
-  [["e2e"], ["USAGE\n  e2e <subcommand>", "replay ", "record "]]
-])("bun run %p --help describes itself and runs nothing", async (args, says) => {
+  [["scraper"], "The Goodreads scraper"],
+  [["scraper", "run"], "Scrape once, now; --publish uploads to S3"],
+  [["scraper", "cron"], "Run on SCRAPE_SCHEDULE (default 4 */2 * * *) until stopped"],
+  [["scraper", "login"], "Sign in by hand and save the session"],
+  [["e2e"], "E2E scraper: record live, replay offline"],
+  [["e2e", "replay"], "Rerun the scraper offline on the recording and compare"],
+  [["e2e", "record"], "Replace the recording with a live scrape"]
+])("bun run %p --help says its one line and runs nothing", async (args, line) => {
   const { code, stdout, stderr } = await spawned([...args, "--help"])
   expect(code).toBe(0)
-  expect(stdout).toStartWith("DESCRIPTION")
-  for (const text of says) expect(stdout).toContain(text)
+  expect(stdout).toStartWith(`DESCRIPTION\n  ${line}\n\nUSAGE\n  ${args.join(" ")} `)
   expect(stdout).not.toContain("level=")
   expect(stdout).not.toContain("no saved session (")
   expect(stderr.trim().split("\n")).toHaveLength(1)
 })
 
-test("run --help lists the options with their defaults and the environment variable each overrides", async () => {
-  const { stdout } = await spawned(["scraper", "run", "--help"])
-  for (const option of ["--publish", "--concurrency, -c integer", "--rate string"]) {
-    expect(stdout).toContain(option)
+/** The rows of the help section headed `title`, each split into its columns. */
+const rows = (help: string, title: string) =>
+  (help.split(`\n${title}\n`)[1] ?? "").trimEnd().split("\n\n")[0]!.split("\n").map((line) =>
+    line.trim().split(/\s{2,}/)
+  )
+
+test.each([
+  [["scraper"], [
+    ["run", "Scrape once, now; --publish uploads to S3"],
+    ["cron", "Run on SCRAPE_SCHEDULE (default 4 */2 * * *) until stopped"],
+    ["login", "Sign in by hand and save the session"]
+  ]],
+  [["e2e"], [
+    ["replay", "Rerun the scraper offline on the recording and compare"],
+    ["record", "Replace the recording with a live scrape"]
+  ]]
+])("bun run %p --help lists each subcommand with its own one line", async (args, subcommands) => {
+  const { stdout } = await spawned([...args, "--help"])
+  expect(rows(stdout, "SUBCOMMANDS")).toEqual(subcommands)
+})
+
+test.each([["run"], ["cron"]])(
+  "scraper %s --help shows the three flags with their defaults and the environment variable each overrides",
+  async (subcommand) => {
+    const { stdout } = await spawned(["scraper", subcommand, "--help"])
+    expect(rows(stdout, "FLAGS")).toEqual([
+      ["--publish", "Upload goodreads.json to S3 after a passing run"],
+      ["--concurrency, -c integer", "Requests in flight at most (default 3, SCRAPE_CONCURRENCY)"],
+      ["--rate string", "Requests started per second, or \"none\" (default 6, SCRAPE_RATE)"]
+    ])
   }
-  expect(stdout).toContain("strictly sequential. Overrides SCRAPE_CONCURRENCY; default 3.")
-  expect(stdout).toContain("for no cap. Overrides SCRAPE_RATE; default 6.")
+)
+
+test.each([
+  [["scraper"]],
+  [["scraper", "run"]],
+  [["scraper", "cron"]],
+  [["scraper", "login"]],
+  [["e2e"]],
+  [["e2e", "replay"]],
+  [["e2e", "record"]]
+])("bun run %p --help has only --help, --version and --log-level as global flags", async (args) => {
+  const { stdout } = await spawned([...args, "--help"])
+  expect(rows(stdout, "GLOBAL FLAGS").map(([flag]) => flag!.split(/[ ,]/)[0])).toEqual([
+    "--help",
+    "--version",
+    "--log-level"
+  ])
 })
 
 /** The options `scraper run` parses from `args`. */
