@@ -47,11 +47,10 @@
 
 - Read relevant [ADRs](docs/adr/) and flag conflicts. Use
   [glossary](GLOSSARY.md) terms. See [domain docs](docs/agents/domain.md).
-- Before structural changes read
-  [the brief](thoughts/ARCHITECTURE-opus-5.5.html). Before tooling changes read
-  [tooling](docs/tooling.md).
-- For Effect v4, use `AGENTS.md`, `ai-docs/` and `src/` in
-  `apps/scrape/node_modules/effect/` over skills or memory. Migration notes live
-  in `~/.cache/effect-4.2.0`. Use `effectTest` with `bun test`.
+- Before tooling changes read [tooling](docs/tooling.md).
+- For Effect v4 work and questions, use the
+  [Effect skill](.agents/skills/effect/SKILL.md) over Context7. Migration notes
+  live in `~/.cache/effect-<version>`, the version pinned in
+  `apps/scrape/package.json`. Use `effectTest` with `bun test`.
 - End relative imports in `.ts`. Keep `apps/scrape/src/change-capture/` free of
   imports from the rest of the app. Never format or hand-edit fixtures.
