@@ -29,183 +29,68 @@ import * as RunLog from "./run-log.ts"
 import { scrape } from "./scrape.ts"
 import { Session } from "./session.ts"
 
-// The top level. A run is the work (scrape, then publish), watched by
-// change capture (`changes.log`) and the run record (`runs.log`), in this
-// one Bun process (apart from Chromium). The `scraper` entry point:
-// `scraper run` does one run now; `scraper cron` one at each fire time;
-// `scraper login` signs in (`login.ts`).
-
-/**
- * One run at each fire time of `schedule`, until stopped (SIGTERM,
- * SIGINT). `Schedule.cron` counts from the end of the last run to the next
- * fire time: the first run waits for the first fire time, and a run still
- * going at a fire time skips it. A failed run (a defect included) is
- * recorded, then set aside, so the next fire time still runs.
- */
-export const cron = <E, R>(schedule: Cron.Cron, run: Effect.Effect<unknown, E, R>) =>
-  Effect.schedule(run.pipe(Effect.ignoreCause, Effect.andThen(logNextRun(schedule))), Schedule.cron(schedule)).pipe(
-    // a parsed schedule never fails to parse
-    Effect.orDie
+/** Build the command once, after the flags and help text are defined. */
+function scraperCommand() {
+  return Command.make("scraper").pipe(
+    Command.withDescription("The scraper. Each subcommand's --help says what it does, and runs nothing."),
+    Command.withSubcommands([
+      runCommand(),
+      cronCommand(),
+      login.command().pipe(Command.provide(Chromium.playwright))
+    ])
   )
+}
 
-/**
- * One run: the work, ended at the run timeout, watched by change capture,
- * then by the run record. It fails as the work failed.
- */
-export const oneRun = <R>(setup: Setup<R>) =>
-  work(setup).pipe(
+function runCommand() {
+  return Command.make("run", flags, (flags) => Effect.flatMap(liveSetup(flags), oneRun)).pipe(
+    Command.withDescription(RUN_HELP),
+    Command.withShortDescription("One run, now: scrape, then with --publish upload")
+  )
+}
+
+function cronCommand() {
+  return Command.make("cron", flags, startCron).pipe(
+    Command.provide(cronLogger),
+    Command.withDescription(CRON_HELP),
+    Command.withShortDescription("A run at each fire time of SCRAPE_SCHEDULE, until stopped")
+  )
+}
+
+function startCron(flags: Flags) {
+  return Effect.gen(function*() {
+    // Validate both settings before waiting for the first fire time.
+    const schedule = yield* config.schedule
+    const timeout = yield* config.runTimeout
+    const next = yield* nextFireTime(schedule)
+    yield* Effect.logInfo(
+      `cron: schedule ${Cron.format(schedule)} (UTC), run timeout ${Duration.format(timeout)}; next run ${next}`
+    )
+    const setup = yield* liveSetup(flags)
+    return yield* cron(schedule, oneRun(setup))
+  }).pipe(
+    Effect.catchTag("ConfigError", (e) =>
+      Effect.gen(function*() {
+        yield* Effect.logError(`cron: ${e.message}; see --help`)
+        return yield* Effect.fail(e)
+      }))
+  )
+}
+
+/** Change capture and the run record finish even if the scrape or upload times out. */
+export function oneRun<R>(setup: Setup<R>) {
+  return scrapeAndPublish(setup).pipe(
     withinRunTimeout,
     captureChanges({ log: setup.paths.changes, before: setup.before }),
     recordRun(setup)
   )
-
-// What the top level is made of.
-
-/** The repository root: the app's data goes in its `data/scrape/` (gitignored). */
-const ROOT = `${import.meta.dir}/../../..`
-
-/** Where a run reads and writes. */
-export type Paths = {
-  /** `goodreads.json`, written only by a passing scrape (CUE first). */
-  readonly output: string
-  /** One log per run. */
-  readonly logs: string
-  /** One block per run: the run record (`runs-log.ts`). */
-  readonly runs: string
-  /** One block per run: change capture (`change-capture/`). */
-  readonly changes: string
 }
 
 /**
- * Where a real run reads and writes, all in `data/scrape/`: never the
- * repo's `goodreads.json`, which is the mirror's.
+ * Each run builds and releases its own layers, including Chromium.
+ * A failed upload fails the run and leaves the new goodreads.json in place.
+ * Keep the "work" span name for existing traces and failure diagnostics.
  */
-export const PATHS = {
-  output: `${ROOT}/data/scrape/goodreads.json`,
-  /** The last `SCRAPE_LOGS_KEPT` (default 100) kept. */
-  logs: `${ROOT}/data/scrape/logs`,
-  /** Appended, never pruned. */
-  runs: `${ROOT}/data/scrape/runs.log`,
-  /** Appended, never pruned. */
-  changes: `${ROOT}/data/scrape/changes.log`,
-  /** Rejected pages' bodies, kept across runs: the last `SCRAPE_REJECTED_KEPT` (default 100). */
-  rejected: `${ROOT}/data/scrape/rejected`
-}
-
-/** What a run runs on: the same for a real run and a test. */
-export type Setup<R> = {
-  readonly flags: Flags
-  /** The Goodreads user, from `GOODREADS_USER`; `""` if unset. */
-  readonly user: string
-  /** What the work runs on, built inside it: each run builds its own. */
-  readonly layer: Layer.Layer<RequestPolicy | Outputs | Publisher, ScrapeError | Config.ConfigError, R>
-  /** Change capture's "before". */
-  readonly before: Effect.Effect<Before, BeforeFailed>
-  readonly paths: Paths
-}
-
-/**
- * The options of `scraper run` and `scraper cron`. `-c` and `--rate` are optional: given, each
- * overrides its environment variable (`withFlags`); left out, the
- * environment's value is used, else the default (`config.ts`).
- */
-export const flags = {
-  publish: Flag.Boolean("publish").pipe(
-    Flag.withDescription(
-      "After a passing scrape, upload data/scrape/goodreads.json to S3 (the key in secrets/S3.env), changed or not. A failed run uploads nothing; a failed upload fails the run."
-    ),
-    Flag.withDefault(false)
-  ),
-  concurrency: Flag.Int("concurrency").pipe(
-    Flag.withAlias("c"),
-    Flag.withDescription(
-      `Requests in flight at most; 1 is strictly sequential. Overrides SCRAPE_CONCURRENCY; default ${config.DEFAULT_CONCURRENCY}.`
-    ),
-    Flag.optional
-  ),
-  rate: Flag.String("rate").pipe(
-    Flag.withDescription(
-      `The maximum number of requests started per second (e.g. 2, or 0.5 for one every 2 s), or "none" for no cap. Overrides SCRAPE_RATE; default ${config.DEFAULT_RATE}.`
-    ),
-    Flag.optional
-  )
-}
-
-export type Flags = {
-  readonly publish: boolean
-  /** `-c`, if given. */
-  readonly concurrency: Option.Option<number>
-  /** `--rate`, if given. */
-  readonly rate: Option.Option<string>
-}
-
-/**
- * What a real run runs on: Goodreads, signed in with the saved session
- * (read when built: signed out, the run fails before any request), its
- * rejected pages kept in `PATHS.rejected`; the request policy with `-c` and
- * `--rate` over the other settings (`config.ts`, from the environment);
- * `goodreads.json` at `output`; with `--publish`, the S3 upload.
- */
-export const live = (flags: Flags, output = PATHS.output) => {
-  const pages = PageSource.live.pipe(Layer.provide(RejectedPages.layer(PATHS.rejected)))
-  return withPublisher(
-    flags.publish,
-    Layer.mergeAll(
-      RequestPolicy.layer.pipe(Layer.provide(pages), Layer.provide(Session.saved)),
-      Outputs.layer({ path: output })
-    )
-  ).pipe(Layer.provide(withFlags(flags)))
-}
-
-/**
- * `layer` and the upload: with `--publish`, the S3 upload, built before
- * `layer` (`provideMerge`; `mergeAll` builds side by side), so a missing S3
- * variable fails the run before the session is read or any request; without,
- * none.
- */
-export const withPublisher = <A, E, R>(publish: boolean, layer: Layer.Layer<A, E, R>) =>
-  publish ? layer.pipe(Layer.provideMerge(Publisher.s3())) : Layer.merge(layer, Publisher.none)
-
-/** The settings `-c` and `--rate` stand for, only those given. */
-const flagSettings = (flags: Pick<Flags, "concurrency" | "rate">) =>
-  ConfigProvider.fromUnknown({
-    ...Option.match(flags.concurrency, { onNone: () => ({}), onSome: (c) => ({ SCRAPE_CONCURRENCY: String(c) }) }),
-    ...Option.match(flags.rate, { onNone: () => ({}), onSome: (rate) => ({ SCRAPE_RATE: rate }) })
-  })
-
-/**
- * The config, each of `-c` and `--rate` given over `SCRAPE_CONCURRENCY` and
- * `SCRAPE_RATE`; a flag left out leaves its variable, else its default, in
- * effect; every other setting as it was (by default, the environment). A
- * bad `--rate` fails the run as a `ConfigError` when its request policy is
- * built, before any request.
- */
-export const withFlags = (flags: Pick<Flags, "concurrency" | "rate">) =>
-  ConfigProvider.layerAdd(flagSettings(flags), { asPrimary: true })
-
-/**
- * `-c 3 --rate 6`: the concurrency and rate in effect, as `withFlags` makes
- * them over the current config; a bad value is said, and fails the run
- * when its request policy is built.
- */
-const inEffect = (flags: Pick<Flags, "concurrency" | "rate">) =>
-  Effect.gen(function*() {
-    const provider = ConfigProvider.orElse(flagSettings(flags), yield* ConfigProvider.ConfigProvider)
-    return yield* Config.all({ concurrency: config.concurrency, rate: config.rate }).parse(provider).pipe(
-      Effect.map(({ concurrency, rate }) => `-c ${concurrency} --rate ${rate}`),
-      Effect.orElseSucceed(() => "-c or --rate: a bad value")
-    )
-  })
-
-/**
- * The work of a run: its settings, logged, then `scrape` for `user` on
- * `layer`, then, with `--publish`, the upload; the records written. It
- * fails on any failure: no `GOODREADS_USER`, the config, the session, the
- * scrape, or the upload (after the passing scrape: `goodreads.json` stays
- * written). Its layers are built inside it and closed when it ends,
- * Chromium included, so a failure to build them is the run's.
- */
-const work = Effect.fn("work")(function*<R>({ flags, user, layer, paths }: Setup<R>) {
+const scrapeAndPublish = Effect.fn("work")(function*<R>({ flags, user, layer, paths }: Setup<R>) {
   const yesNo = (value: boolean) => (value ? "yes" : "no")
   yield* Effect.logInfo(
     `run: ${yield* inEffect(flags)}, --publish ${yesNo(flags.publish)}; goodreads.json: ${paths.output}`
@@ -240,9 +125,20 @@ const work = Effect.fn("work")(function*<R>({ flags, user, layer, paths }: Setup
   )
 })
 
-/** A bad setting fails the run as `bad-config`, before any request. */
-const badConfig = (e: Config.ConfigError) =>
-  Effect.fail(new ScrapeError({ step: "setup", mode: "bad-config", detail: `${e.message}; see --help` }))
+/**
+ * One run at each fire time of `schedule`, until stopped (SIGTERM,
+ * SIGINT). `Schedule.cron` counts from the end of the last run to the next
+ * fire time: the first run waits for the first fire time, and a run still
+ * going at a fire time skips it. A failed run (a defect included) is
+ * recorded, then set aside, so the next fire time still runs.
+ */
+export function cron<E, R>(schedule: Cron.Cron, run: Effect.Effect<unknown, E, R>) {
+  return Effect.schedule(run.pipe(Effect.ignoreCause, Effect.andThen(logNextRun(schedule))), Schedule.cron(schedule))
+    .pipe(
+      // a parsed schedule never fails to parse
+      Effect.orDie
+    )
+}
 
 /**
  * `run`, failed as a run `timeout` if it has not ended within
@@ -266,6 +162,10 @@ const withinRunTimeout = <A, R>(run: Effect.Effect<A, ScrapeError, R>) =>
       })
     )
   )
+
+/** A bad setting fails the run as `bad-config`, before any request. */
+const badConfig = (e: Config.ConfigError) =>
+  Effect.fail(new ScrapeError({ step: "setup", mode: "bad-config", detail: `${e.message}; see --help` }))
 
 /**
  * The run record around `run`, for each run its own: a fresh metric
@@ -302,8 +202,9 @@ const recordEnd = <A>(exit: Exit.Exit<A, ScrapeError>) => {
   )
 }
 
-/** `2026-11-16T16:04:00Z`: a time to the second. */
-const stamp = (millis: number) => new Date(millis).toISOString().replace(/\.\d+Z$/, "Z")
+/** `cron: next run 2026-11-16T16:04:00Z`. */
+const logNextRun = (schedule: Cron.Cron) =>
+  nextFireTime(schedule).pipe(Effect.flatMap((next) => Effect.logInfo(`cron: next run ${next}`)))
 
 /** The fire time `Schedule.cron` waits for next, from now: never now itself. */
 const nextFireTime = (schedule: Cron.Cron) =>
@@ -312,12 +213,11 @@ const nextFireTime = (schedule: Cron.Cron) =>
     return stamp(next === now ? Cron.next(schedule, next).getTime() : next)
   })
 
-/** `cron: next run 2026-11-16T16:04:00Z`. */
-const logNextRun = (schedule: Cron.Cron) =>
-  nextFireTime(schedule).pipe(Effect.flatMap((next) => Effect.logInfo(`cron: next run ${next}`)))
+/** `2026-11-16T16:04:00Z`: a time to the second. */
+const stamp = (millis: number) => new Date(millis).toISOString().replace(/\.\d+Z$/, "Z")
 
-/** The user, from `GOODREADS_USER` (`secrets/GOODREADS.env`); `""` if unset. */
-const goodreadsUser = Config.String("GOODREADS_USER").pipe(Config.withDefault(""))
+/** The cron's own lines, between runs, in logfmt to stdout, as the runs' own. */
+const cronLogger = Logger.layer([Logger.consoleLogFmt])
 
 /** A real run's setup: the live layers, the S3 "before", the paths in `data/scrape/`. */
 const liveSetup = (flags: Flags) =>
@@ -325,8 +225,147 @@ const liveSetup = (flags: Flags) =>
     return { flags, user: yield* goodreadsUser, layer: live(flags), before: beforeSource, paths: PATHS }
   })
 
+/** The user, from `GOODREADS_USER` (`secrets/GOODREADS.env`); `""` if unset. */
+const goodreadsUser = Config.String("GOODREADS_USER").pipe(Config.withDefault(""))
+
+/**
+ * What a real run runs on: Goodreads, signed in with the saved session
+ * (read when built: signed out, the run fails before any request), its
+ * rejected pages kept in `PATHS.rejected`; the request policy with `-c` and
+ * `--rate` over the other settings (`config.ts`, from the environment);
+ * `goodreads.json` at `output`; with `--publish`, the S3 upload.
+ */
+export function live(flags: Flags, output = PATHS.output) {
+  const pages = PageSource.live.pipe(Layer.provide(RejectedPages.layer(PATHS.rejected)))
+  return withPublisher(
+    flags.publish,
+    Layer.mergeAll(
+      RequestPolicy.layer.pipe(Layer.provide(pages), Layer.provide(Session.saved)),
+      Outputs.layer({ path: output })
+    )
+  ).pipe(Layer.provide(withFlags(flags)))
+}
+
+/**
+ * `layer` and the upload: with `--publish`, the S3 upload, built before
+ * `layer` (`provideMerge`; `mergeAll` builds side by side), so a missing S3
+ * variable fails the run before the session is read or any request; without,
+ * none.
+ */
+export const withPublisher = <A, E, R>(publish: boolean, layer: Layer.Layer<A, E, R>) =>
+  publish ? layer.pipe(Layer.provideMerge(Publisher.s3())) : Layer.merge(layer, Publisher.none)
+
+/**
+ * `-c 3 --rate 6`: the concurrency and rate in effect, as `withFlags` makes
+ * them over the current config; a bad value is said, and fails the run
+ * when its request policy is built.
+ */
+const inEffect = (flags: Pick<Flags, "concurrency" | "rate">) =>
+  Effect.gen(function*() {
+    const provider = ConfigProvider.orElse(flagSettings(flags), yield* ConfigProvider.ConfigProvider)
+    return yield* Config.all({ concurrency: config.concurrency, rate: config.rate }).parse(provider).pipe(
+      Effect.map(({ concurrency, rate }) => `-c ${concurrency} --rate ${rate}`),
+      Effect.orElseSucceed(() => "-c or --rate: a bad value")
+    )
+  })
+
+/**
+ * The config, each of `-c` and `--rate` given over `SCRAPE_CONCURRENCY` and
+ * `SCRAPE_RATE`; a flag left out leaves its variable, else its default, in
+ * effect; every other setting as it was (by default, the environment). A
+ * bad `--rate` fails the run as a `ConfigError` when its request policy is
+ * built, before any request.
+ */
+export const withFlags = (flags: Pick<Flags, "concurrency" | "rate">) =>
+  ConfigProvider.layerAdd(flagSettings(flags), { asPrimary: true })
+
+/** The settings `-c` and `--rate` stand for, only those given. */
+const flagSettings = (flags: Pick<Flags, "concurrency" | "rate">) =>
+  ConfigProvider.fromUnknown({
+    ...Option.match(flags.concurrency, { onNone: () => ({}), onSome: (c) => ({ SCRAPE_CONCURRENCY: String(c) }) }),
+    ...Option.match(flags.rate, { onNone: () => ({}), onSome: (rate) => ({ SCRAPE_RATE: rate }) })
+  })
+
+/** Inputs to oneRun for both live runs and tests. */
+export type Setup<R> = {
+  readonly flags: Flags
+  /** The Goodreads user, from `GOODREADS_USER`; `""` if unset. */
+  readonly user: string
+  /** Each run builds its own services from this layer. */
+  readonly layer: Layer.Layer<RequestPolicy | Outputs | Publisher, ScrapeError | Config.ConfigError, R>
+  /** Change capture's "before". */
+  readonly before: Effect.Effect<Before, BeforeFailed>
+  readonly paths: Paths
+}
+
+export type Flags = {
+  readonly publish: boolean
+  /** `-c`, if given. */
+  readonly concurrency: Option.Option<number>
+  /** `--rate`, if given. */
+  readonly rate: Option.Option<string>
+}
+
+/** Where a run reads and writes. */
+export type Paths = {
+  /** `goodreads.json`, written only by a passing scrape (CUE first). */
+  readonly output: string
+  /** One log per run. */
+  readonly logs: string
+  /** One block per run: the run record (`runs-log.ts`). */
+  readonly runs: string
+  /** One block per run: change capture (`change-capture/`). */
+  readonly changes: string
+}
+
+/** The repository root: the app's data goes in its `data/scrape/` (gitignored). */
+const ROOT = `${import.meta.dir}/../../..`
+
+/**
+ * Where a real run reads and writes, all in `data/scrape/`: never the
+ * repo's `goodreads.json`, which is the mirror's.
+ */
+export const PATHS = {
+  output: `${ROOT}/data/scrape/goodreads.json`,
+  /** The last `SCRAPE_LOGS_KEPT` (default 100) kept. */
+  logs: `${ROOT}/data/scrape/logs`,
+  /** Appended, never pruned. */
+  runs: `${ROOT}/data/scrape/runs.log`,
+  /** Appended, never pruned. */
+  changes: `${ROOT}/data/scrape/changes.log`,
+  /** Rejected pages' bodies, kept across runs: the last `SCRAPE_REJECTED_KEPT` (default 100). */
+  rejected: `${ROOT}/data/scrape/rejected`
+}
+
+/**
+ * The options of `scraper run` and `scraper cron`. `-c` and `--rate` are optional: given, each
+ * overrides its environment variable (`withFlags`); left out, the
+ * environment's value is used, else the default (`config.ts`).
+ */
+export const flags = {
+  publish: Flag.Boolean("publish").pipe(
+    Flag.withDescription(
+      "After a passing scrape, upload data/scrape/goodreads.json to S3 (the key in secrets/S3.env), changed or not. A failed run uploads nothing; a failed upload fails the run."
+    ),
+    Flag.withDefault(false)
+  ),
+  concurrency: Flag.Int("concurrency").pipe(
+    Flag.withAlias("c"),
+    Flag.withDescription(
+      `Requests in flight at most; 1 is strictly sequential. Overrides SCRAPE_CONCURRENCY; default ${config.DEFAULT_CONCURRENCY}.`
+    ),
+    Flag.optional
+  ),
+  rate: Flag.String("rate").pipe(
+    Flag.withDescription(
+      `The maximum number of requests started per second (e.g. 2, or 0.5 for one every 2 s), or "none" for no cap. Overrides SCRAPE_RATE; default ${config.DEFAULT_RATE}.`
+    ),
+    Flag.optional
+  )
+}
+
 /** What a run does and writes, for both commands' `--help`. */
-const RUN_HELP =
+const SHARED_RUN_HELP =
   `A run uses the saved Goodreads session, secrets/session/auth.json, read in a fresh headless Chromium and never written (it never signs in; signed out or missing: run just login, on the host), fetches every list page, checks that every book is there exactly once, then every book's review page (its shelf must equal the list's) and book page, and writes data/scrape/goodreads.json (not the repo's, which is the mirror's), checked by CUE first; with --publish, it uploads it. Any failure is named and fails the run; one before that write leaves that file as it was, while a failed upload, after it, keeps the new one. A run not ended within SCRAPE_RUN_TIMEOUT (default 55m) is stopped and fails.
 
 A WAF challenge or throttling pauses every request for 80 s, or until the time any Retry-After asks if later (no request starts before it, during a pause or after), checks the session, then goes on from memory, as long as the pause ends before the run's timeout.
@@ -337,46 +376,12 @@ The run record: stdout shows each stage's progress at most every 10 s, retries, 
 
 GOODREADS_USER is read from secrets/GOODREADS.env, the S3 key from secrets/S3.env; every other number from the environment (src/config.ts); -c or --rate, when given, over SCRAPE_CONCURRENCY or SCRAPE_RATE.`
 
-const runCommand = Command.make("run", flags, (flags) => Effect.flatMap(liveSetup(flags), oneRun)).pipe(
-  Command.withDescription(`One run, now; exits 1 if it fails. ${RUN_HELP}`),
-  Command.withShortDescription("One run, now: scrape, then with --publish upload")
-)
+const RUN_HELP = `One run, now; exits 1 if it fails. ${SHARED_RUN_HELP}`
 
-/** The cron's own lines, between runs, in logfmt to stdout, as the runs' own. */
-const logger = Logger.layer([Logger.consoleLogFmt])
+const CRON_HELP =
+  `A run at each fire time of SCRAPE_SCHEDULE (default 4 */2 * * *, minute 4 of every second hour), in UTC, in this one process, until SIGTERM or SIGINT. No run at start: the first waits for the first fire time. A run still going at a fire time skips it: the next run is at the first fire time after it ends. A failed run is recorded, and the next fire time still runs. SIGTERM or SIGINT between runs exits at once, writing nothing; during a run, it stops the run (Chromium closes, STOPPED in runs.log, "run stopped" in changes.log), then exits. Each run is as scraper run's, with the same options: ${SHARED_RUN_HELP}`
 
-const cronCommand = Command.make("cron", flags, (flags) =>
-  Effect.gen(function*() {
-    // a bad schedule or run timeout fails the cron at once, before any run
-    const schedule = yield* config.schedule
-    const timeout = yield* config.runTimeout
-    yield* Effect.logInfo(
-      `cron: schedule ${Cron.format(schedule)} (UTC), run timeout ${
-        Duration.format(timeout)
-      }; next run ${yield* nextFireTime(
-        schedule
-      )}`
-    )
-    return yield* cron(schedule, oneRun(yield* liveSetup(flags)))
-  }).pipe(
-    Effect.catchTag("ConfigError", (e) =>
-      Effect.gen(function*() {
-        yield* Effect.logError(`cron: ${e.message}; see --help`)
-        return yield* Effect.fail(e)
-      }))
-  )).pipe(
-    Command.provide(logger),
-    Command.withDescription(
-      `A run at each fire time of SCRAPE_SCHEDULE (default 4 */2 * * *, minute 4 of every second hour), in UTC, in this one process, until SIGTERM or SIGINT. No run at start: the first waits for the first fire time. A run still going at a fire time skips it: the next run is at the first fire time after it ends. A failed run is recorded, and the next fire time still runs. SIGTERM or SIGINT between runs exits at once, writing nothing; during a run, it stops the run (Chromium closes, STOPPED in runs.log, "run stopped" in changes.log), then exits. Each run is as scraper run's, with the same options: ${RUN_HELP}`
-    ),
-    Command.withShortDescription("A run at each fire time of SCRAPE_SCHEDULE, until stopped")
-  )
-
-/** `scraper`: the one entry point, `run`, `cron` and `login`; each `--help` runs nothing. */
-export const command = Command.make("scraper").pipe(
-  Command.withDescription("The scraper. Each subcommand's --help says what it does, and runs nothing."),
-  Command.withSubcommands([runCommand, cronCommand, login.command().pipe(Command.provide(Chromium.playwright))])
-)
+export const command = scraperCommand()
 
 if (import.meta.main) {
   command.pipe(
