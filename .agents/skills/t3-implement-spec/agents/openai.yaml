@@ -1,0 +1,4 @@
+interface:
+  display_name: "T3 Implement Spec · @daneroo"
+  short_description: "Run tickets in visible T3 Code threads one at a time"
+  default_prompt: "Use $t3-implement-spec to implement the specified parent issue in a new T3 Code thread per ticket, sequentially on one branch."
