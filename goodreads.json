@@ -6,18 +6,18 @@
     "bookURL": "https://www.goodreads.com/book/show/44492285-dune-messiah",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1577043824l/44492285._SY75_.jpg",
     "isbn": "0593098234",
-    "userRating": 4,
+    "userRating": 5,
     "userAddedAt": "2019-12-27T08:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "3.9",
     "bookPublished": "1969-07-01",
     "numPages": "336",
     "workId": "3634570",
-    "userUpdatedAt": "2026-12-13T06:56:49.266Z",
-    "userReadCount": 2,
+    "userUpdatedAt": "2026-12-15T06:34:27.808Z",
+    "userReadCount": 3,
     "userFirstReadAt": "2020-01-05T08:00:00.000Z",
-    "userLastReadAt": "2024-03-22T07:00:00.000Z",
+    "userLastReadAt": "2026-12-14T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "Book Two in the Magnificent Dune Chronicles--the Bestselling Science Fiction Adventure of All Time<br /><br /><i>Dune Messiah</i> continues the story of Paul Atreides, better known--and feared--as the man christened Muad'Dib. As Emperor of the Known Universe, he possesses more power than a single man was ever meant to wield. Worshipped as a religious icon by the fanatical Fremens, Paul faces the enmity of the political houses he displaced when he assumed the throne--and a conspiracy conducted within his own sphere of influence.<br /><br />And even as House Atreides begins to crumble around him from the machinations of his enemies, the true threat to Paul comes to his lover, Chani, and the unborn heir to his family's dynasty...<br /><br /><i>Includes an introduction by Brian Herbert</i>",
     "authorName": "Frank Herbert",
@@ -73,6 +73,18 @@
       {
         "dateText": "December 12, 2026",
         "event": "61.0%"
+      },
+      {
+        "dateText": "December 14, 2026",
+        "event": "83.0%"
+      },
+      {
+        "dateText": "December 14, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 14, 2026",
+        "event": "Finished Reading"
       }
     ]
   },
@@ -859,7 +871,7 @@
     "userFirstReadAt": "2026-11-13T08:00:00.000Z",
     "userLastReadAt": "2026-11-13T08:00:00.000Z",
     "userReview": "",
-    "bookDescription": "<b>A <i>NEW YORK TIMES</i> BESTSELLER<br /><br />\"Like seeing soccer through Messi's eyes. Full of piercing insight and genial wisdom, <i>Six Math Essentials</i> made me feel like a kid riding on the shoulders of the world's smartest grown-up.\" ―Ben Orlin, bestselling author of <i>Math with Bad Drawings</i><br /><br />The “Mozart of mathematics” invites readers on a brief tour of six core ideas―numbers, algebra, geometry, probability, analysis, and dynamics―that capture the beauty and power of mathematical thinking for everyone.<br /><br /></b>In <i>Six Math Essentials</i>, the renowned mathematician and Fields Medalist Terence Tao introduces readers to six central concepts that have guided mathematicians from antiquity to the frontiers of what we know today and now help us make sense of our complex world. This slim, elegant volume explores numbers as the gateway to quantitative thinking; algebra as the gateway to abstraction; geometry as a way to calculate beyond what we can see; probability as a tool to navigate uncertainty with rigorous thinking; analysis as a means to tame the very large or the very small; and dynamics as the mathematics of change. <i>Six Math Essentials</i>―Tao’s first popular math book―provides a glimpse into the workings of Tao’s incomparable mind and how he thinks about the creativity and interconnectedness of the mathematical enterprise. Contrary to popular perception, math, he insists, isn’t magic―it's a powerful way of thinking that anyone can learn.",
+    "bookDescription": "<b><i>NEW YORK TIMES</i> BESTSELLER<br /><br />\"Like seeing soccer through Messi's eyes. Full of piercing insight and genial wisdom, <i>Six Math Essentials</i> made me feel like a kid riding on the shoulders of the world's smartest grown-up.\" ―Ben Orlin, bestselling author of <i>Math with Bad Drawings</i></b><br /><br /><b>The “</b><b>Mozart </b><b>of mathematics” </b><b>invites readers on a brief tour of six core ideas―numbers, algebra, geometry, probability, analysis, and dynamics―that capture the beauty and power of mathematical thinking for everyone.</b><br /><br />In <i>Six Math Essentials</i>, the renowned mathematician and Fields Medalist Terence Tao introduces readers to six central concepts that have guided mathematicians from antiquity to the frontiers of what we know today and now help us make sense of our complex world. This slim, elegant volume explores numbers as the gateway to quantitative thinking; algebra as the gateway to abstraction; geometry as a way to calculate beyond what we can see; probability as a tool to navigate uncertainty with rigorous thinking; analysis as a means to tame the very large or the very small; and dynamics as the mathematics of change. <i>Six Math Essentials</i>―Tao’s first popular math book―provides a glimpse into the workings of Tao’s incomparable mind and how he thinks about the creativity and interconnectedness of the mathematical enterprise. Contrary to popular perception, math, he insists, isn’t magic―it's a powerful way of thinking that anyone can learn.",
     "authorName": "Terence Tao",
     "timeline": [
       {
@@ -1718,7 +1730,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "One of Rosemary Sutcliff's acclaimed books set in Roman Britain. The Eagle of the Ninth tells the story of a young Roman officer who sets out to discover the truth behind the mysterious disappearance of the Ninth Legion, who marched into the mists of northern Britain and never came back.<br /><br />Rosemary Sutcliff spent most of her life in a wheelchair, suffering from the wasting Still's disease. She wrote her first book for children, The Queen's Story, in 1950 and went on to become a highly respected name in the field of children's literature. She received an OBE in 1975 and died at the<br />age of 72 in 1992.",
+    "bookDescription": "One of Rosemary Sutcliff's acclaimed books set in Roman Britain. The Eagle of the Ninth tells the story of a young Roman officer who sets out to discover the truth behind the mysterious disappearance of the Ninth Legion, who marched into the mists of northern Britain and never came back. Rosemary Sutcliff spent most of her life in a wheelchair, suffering from the wasting Still's disease. She wrote her first book for children, The Queen's Story, in 1950 and went on to become a highly respected name in the field of children's literature. She received an OBE in 1975 and died at the age of 72 in 1992.",
     "authorName": "Rosemary Sutcliff",
     "timeline": [
       {
@@ -2082,7 +2094,7 @@
     "userFirstReadAt": "2026-10-08T07:00:00.000Z",
     "userLastReadAt": "2026-10-08T07:00:00.000Z",
     "userReview": "",
-    "bookDescription": "<b><i>NEW YORK TIMES</i> BESTSELLER </b>• <b><i>TIME </i>MUST-READ BOOK OF 2026</b><b> </b>• <b><i>KIRKUS REVIEWS </i>BEST NONFICTION BOOKS OF THE YEAR </b>• <b>AUDIBLE BEST OF NONFICTION 2026 </b><br /> <br /><b>“A haunting picture of the political project pursued and abetted by a confederacy of Silicon Valley elites. Their goal is nothing less than to destroy liberal democracy....In the fractured attention economy in which we all now reside, it’s easy to know these disparate facts and still have only a vague understanding of their larger significance. It is the mastery of such diverse particulars that makes Gil Durán’s new book, <i>The Nerd Reich</i>, so valuable.” —<i>The New York Review of Books</i></b><br /> <br /> <b>A fearless and urgent chronicle of the tech-authoritarian movement from its early days in San Francisco politics to its current moment on the international stage, exploring the wild and dystopian ambition of the technocrats at its center, and offering a road map to resistance.</b><br /><br />When Silicon Valley says it is ‘‘moving fast and breaking things,’’ the world interprets the chaos as a necessary cost of innovation. Gil Durán reveals something far more a decades-long campaign to replace elected governments with corporate rule.<br /> <br /> Drawing on insider political experience and new investigations, Durán traces this ideology from its philosophical roots in <i>The Sovereign Individual</i> by James Dale Davidson and Lord William Rees-Mogg. He introduces its modern apostles—Peter Thiel, Marc Andreessen, Balaji Srinivasan, and Elon Musk—and shows how the promise of technological liberation has transformed into a global movement for digital feudalism, powered by cryptocurrency, artificial intelligence, and the algorithmic propaganda of social media.<br /> <br /> <i>The Nerd Reich</i> explains the origins, strategies, and ambitions of Silicon Valley’s war on democracy for the first time. From San Francisco’s weaponized elections and secret billionaire projects to the White House, Durán exposes how the world’s richest men are building a new political order.<br /> <br /> <i>The Nerd Reich</i> is more than a hidden history, it’s an urgent democracy is being dismantled not by coups or tanks, but by code, capital, and the illusion of innovation. Durán insists there is still time to fight back—if we act now.",
+    "bookDescription": "<b><i>NEW YORK TIMES</i> BESTSELLER </b>• <b><i>TIME </i>MUST-READ BOOK OF 2026</b><b> </b>• <b><i>KIRKUS REVIEWS </i>BEST NONFICTION BOOKS OF THE YEAR</b><br /> <br /> <b>“A haunting picture of the political project pursued and abetted by a confederacy of Silicon Valley elites. Their goal is nothing less than to destroy liberal democracy....In the fractured attention economy in which we all now reside, it’s easy to know these disparate facts and still have only a vague understanding of their larger significance. It is the mastery of such diverse particulars that makes Gil Durán’s new book, <i>The Nerd Reich</i>, so valuable.” —<i>The New York Review of Books</i></b><br /> <br /> <b>A fearless and urgent chronicle of the tech-authoritarian movement from its early days in San Francisco politics to its current moment on the international stage, exploring the wild and dystopian ambition of the technocrats at its center, and offering a road map to resistance.</b><br /><br />When Silicon Valley says it is ‘‘moving fast and breaking things,’’ the world interprets the chaos as a necessary cost of innovation. Gil Durán reveals something far more a decades-long campaign to replace elected governments with corporate rule.<br /> <br /> Drawing on insider political experience and new investigations, Durán traces this ideology from its philosophical roots in <i>The Sovereign Individual</i> by James Dale Davidson and Lord William Rees-Mogg. He introduces its modern apostles—Peter Thiel, Marc Andreessen, Balaji Srinivasan, and Elon Musk—and shows how the promise of technological liberation has transformed into a global movement for digital feudalism, powered by cryptocurrency, artificial intelligence, and the algorithmic propaganda of social media.<br /> <br /> <i>The Nerd Reich</i> explains the origins, strategies, and ambitions of Silicon Valley’s war on democracy for the first time. From San Francisco’s weaponized elections and secret billionaire projects to the White House, Durán exposes how the world’s richest men are building a new political order.<br /> <br /> <i>The Nerd Reich</i> is more than a hidden history, it’s an urgent democracy is being dismantled not by coups or tanks, but by code, capital, and the illusion of innovation. Durán insists there is still time to fight back—if we act now.",
     "authorName": "Gil Duran",
     "timeline": [
       {
@@ -25837,7 +25849,7 @@
     "title": "Light in August",
     "bookId": "10979",
     "bookURL": "https://www.goodreads.com/book/show/10979.Light_in_August",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1757102411l/10979._SY75_.jpg",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1797275415l/10979._SY75_.jpg",
     "isbn": "0679732268",
     "userRating": 0,
     "userAddedAt": "2024-04-12T07:00:00.000Z",
@@ -26312,7 +26324,7 @@
     "userAddedAt": "2024-07-15T07:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "4.4",
+    "averageRating": "4.3",
     "bookPublished": "2024-07-16",
     "numPages": "494",
     "workId": "197870335",
