@@ -1,5 +1,87 @@
 [
   {
+    "id": "9185419975",
+    "title": "On Time: The Physics That Makes the Universe Tick",
+    "bookId": "243808950",
+    "bookURL": "https://www.goodreads.com/book/show/243808950-on-time",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1765785265l/243808950._SX50_.jpg",
+    "isbn": "0691267030",
+    "userRating": 0,
+    "userAddedAt": "2026-12-16T08:00:00.000Z",
+    "userShelf": "on-deck",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "",
+    "numPages": "360",
+    "workId": "268670557",
+    "userUpdatedAt": "2026-12-16T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "<b>From quantum physicist, <i>New York Times</i> bestselling author, and BBC host Jim Al-Khalili, essential insights into the meaning and fundamental nature of time</b><br /><br />While we have come a long way toward deciphering the laws of the universe, many physicists still regard time to be one of the greatest unsolved mysteries. <i>On Time</i> provides answers to the questions about time that philosophers and scientists have been asking for millennia, such as whether it has a beginning and an end, why it only points toward the future and not the past, whether it can be stretched and squeezed or even reversed, and whether it is even real.<br /><br />In this mind-altering book, Jim Al-Khalili tackles the enduring problems of time head-on, carefully examining them across the three central pillars of physics—quantum mechanics, general relativity, and thermodynamics. He shows how, in each domain, time can be understood as a coordinate or label, as an inseparable dimension of space-time, or as a direction or “arrow.” He explains why it can be difficult to reconcile these different perspectives and describes how theorists at the frontiers of physics are attempting to do just that. Al-Khalili makes the persuasive case that time is real, not illusory, and that a master arrow of time is not merely a trick of our senses but is rather a fundamental feature of reality that was baked into the structure of our universe from the very beginning.<br /><br />Sharing fresh insights into some of the most complex and profound questions in science, <i>On Time</i> will forever change the way you think about the passage of time and your place within it.",
+    "authorName": "Jim Al-Khalili",
+    "timeline": [
+      {
+        "dateText": "December 16, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 16, 2026",
+        "event": "Shelved as: on-deck"
+      }
+    ]
+  },
+  {
+    "id": "4161745691",
+    "title": "Peace",
+    "bookId": "60213",
+    "bookURL": "https://www.goodreads.com/book/show/60213.Peace",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1391052690l/60213._SY75_.jpg",
+    "isbn": "",
+    "userRating": 0,
+    "userAddedAt": "2021-08-07T07:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "1975-05",
+    "numPages": "272",
+    "workId": "58579",
+    "userUpdatedAt": "2026-12-15T08:00:00.000Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "Mesmerizing sci-fi from the author the Denver Post calls \"one of the literary giants of science fiction.\" <br /><br />The melancholy memoir of Alden Dennis Weer, an embittered old man living in a small midwestern town, reveals a miraculous dimension. For Weer's imagination has the power to obliterate time and reshape reality, transcending even death itself.",
+    "authorName": "Gene Wolfe",
+    "timeline": [
+      {
+        "dateText": "",
+        "event": "Finished Reading"
+      },
+      {
+        "dateText": "August 7, 2021",
+        "event": "Shelved as: to-read"
+      },
+      {
+        "dateText": "August 7, 2021",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "January 28, 2024",
+        "event": "Shelved as: on-deck"
+      },
+      {
+        "dateText": "December 15, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 15, 2026",
+        "event": "27.0%"
+      }
+    ]
+  },
+  {
     "id": "3103683687",
     "title": "Dune Messiah (Dune, #2)",
     "bookId": "44492285",
@@ -625,7 +707,7 @@
     "userAddedAt": "2026-11-23T08:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "3.4",
+    "averageRating": "3.5",
     "bookPublished": "",
     "numPages": "320",
     "workId": "282470484",
@@ -21789,7 +21871,7 @@
     "userAddedAt": "2024-12-15T08:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "3.9",
+    "averageRating": "3.8",
     "bookPublished": "1935-11-30",
     "numPages": "423",
     "workId": "1711698",
@@ -31085,43 +31167,6 @@
       {
         "dateText": "January 29, 2024",
         "event": "Shelved"
-      }
-    ]
-  },
-  {
-    "id": "4161745691",
-    "title": "Peace",
-    "bookId": "60213",
-    "bookURL": "https://www.goodreads.com/book/show/60213.Peace",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1391052690l/60213._SY75_.jpg",
-    "isbn": "",
-    "userRating": 0,
-    "userAddedAt": "2021-08-07T07:00:00.000Z",
-    "userShelf": "on-deck",
-    "userTags": [],
-    "averageRating": "4.1",
-    "bookPublished": "1975-05",
-    "numPages": "272",
-    "workId": "58579",
-    "userUpdatedAt": "2024-01-28T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "Mesmerizing sci-fi from the author the Denver Post calls \"one of the literary giants of science fiction.\" <br /><br />The melancholy memoir of Alden Dennis Weer, an embittered old man living in a small midwestern town, reveals a miraculous dimension. For Weer's imagination has the power to obliterate time and reshape reality, transcending even death itself.",
-    "authorName": "Gene Wolfe",
-    "timeline": [
-      {
-        "dateText": "August 7, 2021",
-        "event": "Shelved as: to-read"
-      },
-      {
-        "dateText": "August 7, 2021",
-        "event": "Shelved"
-      },
-      {
-        "dateText": "January 28, 2024",
-        "event": "Shelved as: on-deck"
       }
     ]
   },
