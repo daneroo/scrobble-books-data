@@ -1,5 +1,42 @@
 [
   {
+    "id": "6215236891",
+    "title": "The Fifth Head of Cerberus",
+    "bookId": "845501",
+    "bookURL": "https://www.goodreads.com/book/show/845501.The_Fifth_Head_of_Cerberus",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1383352739l/845501._SY75_.jpg",
+    "isbn": "0312890206",
+    "userRating": 0,
+    "userAddedAt": "2024-01-29T08:00:00.000Z",
+    "userShelf": "on-deck",
+    "userTags": [],
+    "averageRating": "4.0",
+    "bookPublished": "1972-04",
+    "numPages": "252",
+    "workId": "831027",
+    "userUpdatedAt": "2026-12-18T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "Back in print for the first time in more than a decade, Gene Wolfe's <i>The Fifth Head of Cerberus</i> is a universally acknowledged masterpiece of science fiction by one of the field's most brilliant writers.<br /><br />Far out from Earth, two sister planets, Saint Anne and Saint Croix, circle each other in an eternal dance. It is said a race of shapeshifters once lived here, only to perish when men came. But one man believes they can still be found, somewhere in the back of the beyond.<br /><br />In <i>The Fifth Head of Cerberus,</i> Wolfe skillfully interweaves three bizarre tales to create a mesmerizing pattern: the harrowing account of the son of a mad genius who discovers his hideous heritage; a young man's mythic dreamquest for his darker half; the bizarre chronicle of a scientists' nightmarish imprisonment. Like an intricate, braided knot, the pattern at last unfolds to reveal astonishing truths about this strange and savage alien landscape.",
+    "authorName": "Gene Wolfe",
+    "timeline": [
+      {
+        "dateText": "January 29, 2024",
+        "event": "Shelved as: to-read"
+      },
+      {
+        "dateText": "January 29, 2024",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 18, 2026",
+        "event": "Shelved as: on-deck"
+      }
+    ]
+  },
+  {
     "id": "4161745691",
     "title": "Peace",
     "bookId": "60213",
@@ -14,7 +51,7 @@
     "bookPublished": "1975-05",
     "numPages": "272",
     "workId": "58579",
-    "userUpdatedAt": "2026-12-16T08:00:00.000Z",
+    "userUpdatedAt": "2026-12-17T08:00:00.000Z",
     "userReadCount": 1,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -49,6 +86,10 @@
       {
         "dateText": "December 16, 2026",
         "event": "39.0%"
+      },
+      {
+        "dateText": "December 17, 2026",
+        "event": "88.0%"
       }
     ]
   },
@@ -796,7 +837,7 @@
   },
   {
     "id": "6426924398",
-    "title": "Tree: My Encounters with Trees",
+    "title": "Tree: My Encounters with Trees – A Beloved Japanese Classic on Nature, Healing, and Finding Peace, Featured in Wim Wenders’ Acclaimed Film Perfect Days",
     "bookId": "247691896",
     "bookURL": "https://www.goodreads.com/book/show/247691896-tree",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1788365421l/247691896._SY75_.jpg",
@@ -6022,7 +6063,7 @@
   },
   {
     "id": "8080554465",
-    "title": "The Breath of the Gods: The History and Future of the Wind",
+    "title": "The Breath of the Gods: The History and Future of the Wind – A Thought-Provoking Natural History of Hurricanes, Tornadoes, and Gales―from NYT Bestselling Author Simon Winchester",
     "bookId": "228125668",
     "bookURL": "https://www.goodreads.com/book/show/228125668-the-breath-of-the-gods",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1740674403l/228125668._SX50_.jpg",
@@ -31130,39 +31171,6 @@
     "userReview": "",
     "bookDescription": "This brilliant and concise account of the lives and ideas of the world's great philosophers —Plato, Aristotle, Bacon, Spinoza, Voltaire, Kant, Schopenhauer, Spencer, Nietzsche, Bergson, Croce, Russell, Santayana, James, and Dewey—is \"a delight\" ( The New York Times ) and remains one of the most important books of our time.<br /><br />Will Durant chronicles the ideas of the great thinkers, the economic and intellectual environments which influenced them, and the personal traits and adventures out of which each philosophy grew. Durant’s insight and wit never cease to dazzle; The Story of Philosophy is an essential book for anyone who wishes to understand the history and development of philosophical ideas in the Western world.",
     "authorName": "Will Durant",
-    "timeline": [
-      {
-        "dateText": "January 29, 2024",
-        "event": "Shelved as: to-read"
-      },
-      {
-        "dateText": "January 29, 2024",
-        "event": "Shelved"
-      }
-    ]
-  },
-  {
-    "id": "6215236891",
-    "title": "The Fifth Head of Cerberus",
-    "bookId": "845501",
-    "bookURL": "https://www.goodreads.com/book/show/845501.The_Fifth_Head_of_Cerberus",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1383352739l/845501._SY75_.jpg",
-    "isbn": "0312890206",
-    "userRating": 0,
-    "userAddedAt": "2024-01-29T08:00:00.000Z",
-    "userShelf": "to-read",
-    "userTags": [],
-    "averageRating": "4.0",
-    "bookPublished": "1972-04",
-    "numPages": "252",
-    "workId": "831027",
-    "userUpdatedAt": "2024-01-29T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "Back in print for the first time in more than a decade, Gene Wolfe's <i>The Fifth Head of Cerberus</i> is a universally acknowledged masterpiece of science fiction by one of the field's most brilliant writers.<br /><br />Far out from Earth, two sister planets, Saint Anne and Saint Croix, circle each other in an eternal dance. It is said a race of shapeshifters once lived here, only to perish when men came. But one man believes they can still be found, somewhere in the back of the beyond.<br /><br />In <i>The Fifth Head of Cerberus,</i> Wolfe skillfully interweaves three bizarre tales to create a mesmerizing pattern: the harrowing account of the son of a mad genius who discovers his hideous heritage; a young man's mythic dreamquest for his darker half; the bizarre chronicle of a scientists' nightmarish imprisonment. Like an intricate, braided knot, the pattern at last unfolds to reveal astonishing truths about this strange and savage alien landscape.",
-    "authorName": "Gene Wolfe",
     "timeline": [
       {
         "dateText": "January 29, 2024",
