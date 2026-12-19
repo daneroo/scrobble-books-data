@@ -1,38 +1,38 @@
 [
   {
-    "id": "6215236891",
-    "title": "The Fifth Head of Cerberus",
-    "bookId": "845501",
-    "bookURL": "https://www.goodreads.com/book/show/845501.The_Fifth_Head_of_Cerberus",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1383352739l/845501._SY75_.jpg",
-    "isbn": "0312890206",
+    "id": "7089009989",
+    "title": "General Theory of Employment, Interest, and Money (Great Minds)",
+    "bookId": "303615",
+    "bookURL": "https://www.goodreads.com/book/show/303615.General_Theory_of_Employment_Interest_and_Money",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1415594896l/303615._SY75_.jpg",
+    "isbn": "1573921394",
     "userRating": 0,
-    "userAddedAt": "2024-01-29T08:00:00.000Z",
-    "userShelf": "on-deck",
+    "userAddedAt": "2024-12-15T08:00:00.000Z",
+    "userShelf": "currently-reading",
     "userTags": [],
-    "averageRating": "4.0",
-    "bookPublished": "1972-04",
-    "numPages": "252",
-    "workId": "831027",
-    "userUpdatedAt": "2026-12-18T08:00:00.000Z",
+    "averageRating": "3.8",
+    "bookPublished": "1935-11-30",
+    "numPages": "423",
+    "workId": "1711698",
+    "userUpdatedAt": "2026-12-19T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "Back in print for the first time in more than a decade, Gene Wolfe's <i>The Fifth Head of Cerberus</i> is a universally acknowledged masterpiece of science fiction by one of the field's most brilliant writers.<br /><br />Far out from Earth, two sister planets, Saint Anne and Saint Croix, circle each other in an eternal dance. It is said a race of shapeshifters once lived here, only to perish when men came. But one man believes they can still be found, somewhere in the back of the beyond.<br /><br />In <i>The Fifth Head of Cerberus,</i> Wolfe skillfully interweaves three bizarre tales to create a mesmerizing pattern: the harrowing account of the son of a mad genius who discovers his hideous heritage; a young man's mythic dreamquest for his darker half; the bizarre chronicle of a scientists' nightmarish imprisonment. Like an intricate, braided knot, the pattern at last unfolds to reveal astonishing truths about this strange and savage alien landscape.",
-    "authorName": "Gene Wolfe",
+    "bookDescription": "Distinguished British economist John Maynard Keynes (1883-1946) set off a series of movements that drastically altered the ways in which economists view the world. In his most important work, The General Theory of Employment, Interest, and Money (1936), Keynes critiqued the laissez-faire policies of his day, particularly the proposition that a normally functioning market economy would bring full employment. Keynes's forward-looking work transformed economics from merely a descriptive and analytic discipline into one that is policy oriented. For Keynes, enlightened government intervention in a nation's economic life was essential to curbing what he saw as the inherent inequalities and instabilities of unregulated capitalism.",
+    "authorName": "John Maynard Keynes",
     "timeline": [
       {
-        "dateText": "January 29, 2024",
-        "event": "Shelved as: to-read"
+        "dateText": "December 15, 2024",
+        "event": "Shelved as: on-deck"
       },
       {
-        "dateText": "January 29, 2024",
+        "dateText": "December 15, 2024",
         "event": "Shelved"
       },
       {
-        "dateText": "December 18, 2026",
-        "event": "Shelved as: on-deck"
+        "dateText": "December 19, 2026",
+        "event": "Started Reading"
       }
     ]
   },
@@ -43,18 +43,18 @@
     "bookURL": "https://www.goodreads.com/book/show/60213.Peace",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1391052690l/60213._SY75_.jpg",
     "isbn": "",
-    "userRating": 0,
+    "userRating": 4.5,
     "userAddedAt": "2021-08-07T07:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "4.1",
     "bookPublished": "1975-05",
     "numPages": "272",
     "workId": "58579",
-    "userUpdatedAt": "2026-12-17T08:00:00.000Z",
-    "userReadCount": 1,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
+    "userUpdatedAt": "2026-12-19T06:51:13.530Z",
+    "userReadCount": 2,
+    "userFirstReadAt": "2026-12-18T08:00:00.000Z",
+    "userLastReadAt": "2026-12-18T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "Mesmerizing sci-fi from the author the Denver Post calls \"one of the literary giants of science fiction.\" <br /><br />The melancholy memoir of Alden Dennis Weer, an embittered old man living in a small midwestern town, reveals a miraculous dimension. For Weer's imagination has the power to obliterate time and reshape reality, transcending even death itself.",
     "authorName": "Gene Wolfe",
@@ -90,6 +90,51 @@
       {
         "dateText": "December 17, 2026",
         "event": "88.0%"
+      },
+      {
+        "dateText": "December 18, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 18, 2026",
+        "event": "Finished Reading"
+      }
+    ]
+  },
+  {
+    "id": "6215236891",
+    "title": "The Fifth Head of Cerberus",
+    "bookId": "845501",
+    "bookURL": "https://www.goodreads.com/book/show/845501.The_Fifth_Head_of_Cerberus",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1383352739l/845501._SY75_.jpg",
+    "isbn": "0312890206",
+    "userRating": 0,
+    "userAddedAt": "2024-01-29T08:00:00.000Z",
+    "userShelf": "on-deck",
+    "userTags": [],
+    "averageRating": "4.0",
+    "bookPublished": "1972-04",
+    "numPages": "252",
+    "workId": "831027",
+    "userUpdatedAt": "2026-12-18T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "Back in print for the first time in more than a decade, Gene Wolfe's <i>The Fifth Head of Cerberus</i> is a universally acknowledged masterpiece of science fiction by one of the field's most brilliant writers.<br /><br />Far out from Earth, two sister planets, Saint Anne and Saint Croix, circle each other in an eternal dance. It is said a race of shapeshifters once lived here, only to perish when men came. But one man believes they can still be found, somewhere in the back of the beyond.<br /><br />In <i>The Fifth Head of Cerberus,</i> Wolfe skillfully interweaves three bizarre tales to create a mesmerizing pattern: the harrowing account of the son of a mad genius who discovers his hideous heritage; a young man's mythic dreamquest for his darker half; the bizarre chronicle of a scientists' nightmarish imprisonment. Like an intricate, braided knot, the pattern at last unfolds to reveal astonishing truths about this strange and savage alien landscape.",
+    "authorName": "Gene Wolfe",
+    "timeline": [
+      {
+        "dateText": "January 29, 2024",
+        "event": "Shelved as: to-read"
+      },
+      {
+        "dateText": "January 29, 2024",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 18, 2026",
+        "event": "Shelved as: on-deck"
       }
     ]
   },
@@ -19705,7 +19750,7 @@
     "userAddedAt": "2025-02-18T08:00:00.000Z",
     "userShelf": "to-read",
     "userTags": [],
-    "averageRating": "3.6",
+    "averageRating": "3.7",
     "bookPublished": "1832-01-01",
     "numPages": "304",
     "workId": "21921961",
@@ -21898,39 +21943,6 @@
       {
         "dateText": "December 15, 2024",
         "event": "Shelved as: to-read"
-      },
-      {
-        "dateText": "December 15, 2024",
-        "event": "Shelved"
-      }
-    ]
-  },
-  {
-    "id": "7089009989",
-    "title": "General Theory of Employment, Interest, and Money (Great Minds)",
-    "bookId": "303615",
-    "bookURL": "https://www.goodreads.com/book/show/303615.General_Theory_of_Employment_Interest_and_Money",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1415594896l/303615._SY75_.jpg",
-    "isbn": "1573921394",
-    "userRating": 0,
-    "userAddedAt": "2024-12-15T08:00:00.000Z",
-    "userShelf": "on-deck",
-    "userTags": [],
-    "averageRating": "3.8",
-    "bookPublished": "1935-11-30",
-    "numPages": "423",
-    "workId": "1711698",
-    "userUpdatedAt": "2024-12-15T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "Distinguished British economist John Maynard Keynes (1883-1946) set off a series of movements that drastically altered the ways in which economists view the world. In his most important work, The General Theory of Employment, Interest, and Money (1936), Keynes critiqued the laissez-faire policies of his day, particularly the proposition that a normally functioning market economy would bring full employment. Keynes's forward-looking work transformed economics from merely a descriptive and analytic discipline into one that is policy oriented. For Keynes, enlightened government intervention in a nation's economic life was essential to curbing what he saw as the inherent inequalities and instabilities of unregulated capitalism.",
-    "authorName": "John Maynard Keynes",
-    "timeline": [
-      {
-        "dateText": "December 15, 2024",
-        "event": "Shelved as: on-deck"
       },
       {
         "dateText": "December 15, 2024",
