@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "@effect/platform-bun": "4.2.0",
+    "@effect/platform-bun": "4.2.1",
     "cheerio": "1.2.0",
     "effect": "4.2.0",
     "playwright": "1.65.1",
