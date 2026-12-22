@@ -1,5 +1,38 @@
 [
   {
+    "id": "9200874993",
+    "title": "The Price of Tomorrow: Why Deflation is the Key to an Abundant Future",
+    "bookId": "50157837",
+    "bookURL": "https://www.goodreads.com/book/show/50157837-the-price-of-tomorrow",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1577711076l/50157837._SY75_.jpg",
+    "isbn": "1999257405",
+    "userRating": 0,
+    "userAddedAt": "2026-12-21T08:00:00.000Z",
+    "userShelf": "on-deck",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "2020",
+    "numPages": "232",
+    "workId": "75102790",
+    "userUpdatedAt": "2026-12-21T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "<strong>\"Your world view will transform instantly\" </strong>- Salim Ismail, Best Selling Author of 'Exponential Organizations'<br /><br />We live in an extraordinary time. Technological advances are happening at a rate faster than our ability to understand them, and in a world that moves faster than we can imagine, we cannot afford to stand still. These advances bring efficiency and abundance—and they are profoundly deflationary. Our economic systems were built for a pre-technology era when labour and capital were inextricably linked, an era that counted on growth and inflation, an era where we made money from inefficiency. That era is over, but we keep on pretending that those economic systems still work. The only thing driving growth in the world today is easy credit, which is being created at a pace that is hard to comprehend—and with it, debt that we will never be able to pay back. As we try to artificially drive an economic system built for the past, we are creating more than just economic trouble. On our current path, our world will become profoundly more polarized and unsafe. We need to build a new framework for our local and global economies, and soon; we need to accept deflation and embrace the abundance it can bring. Otherwise, the same technology that has the power to bring abundance to us and our world will instead destroy it. In this extraordinary contrarian book, Jeff Booth, a leading mind and CEO in e-commerce and technology for 20 years, details the technological and economic realities shaping our present and our future, and the choices we face as we go forward—a potentially alarming, but deeply hopeful situation.",
+    "authorName": "Jeff Booth",
+    "timeline": [
+      {
+        "dateText": "December 21, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 21, 2026",
+        "event": "Shelved as: on-deck"
+      }
+    ]
+  },
+  {
     "id": "7089009989",
     "title": "General Theory of Employment, Interest, and Money (Great Minds)",
     "bookId": "303615",
@@ -7434,7 +7467,7 @@
     "userAddedAt": "2026-03-27T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "4.3",
+    "averageRating": "4.2",
     "bookPublished": "2016-01-11",
     "numPages": "299",
     "workId": "48683561",
