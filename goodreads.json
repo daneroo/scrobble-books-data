@@ -1,5 +1,54 @@
 [
   {
+    "id": "7089009989",
+    "title": "General Theory of Employment, Interest, and Money (Great Minds)",
+    "bookId": "303615",
+    "bookURL": "https://www.goodreads.com/book/show/303615.General_Theory_of_Employment_Interest_and_Money",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1415594896l/303615._SY75_.jpg",
+    "isbn": "1573921394",
+    "userRating": 0,
+    "userAddedAt": "2024-12-15T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "3.8",
+    "bookPublished": "1935-11-30",
+    "numPages": "423",
+    "workId": "1711698",
+    "userUpdatedAt": "2026-12-22T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "Distinguished British economist John Maynard Keynes (1883-1946) set off a series of movements that drastically altered the ways in which economists view the world. In his most important work, The General Theory of Employment, Interest, and Money (1936), Keynes critiqued the laissez-faire policies of his day, particularly the proposition that a normally functioning market economy would bring full employment. Keynes's forward-looking work transformed economics from merely a descriptive and analytic discipline into one that is policy oriented. For Keynes, enlightened government intervention in a nation's economic life was essential to curbing what he saw as the inherent inequalities and instabilities of unregulated capitalism.",
+    "authorName": "John Maynard Keynes",
+    "timeline": [
+      {
+        "dateText": "December 15, 2024",
+        "event": "Shelved as: on-deck"
+      },
+      {
+        "dateText": "December 15, 2024",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 19, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 19, 2026",
+        "event": "13.0%"
+      },
+      {
+        "dateText": "December 20, 2026",
+        "event": "28.0%"
+      },
+      {
+        "dateText": "December 22, 2026",
+        "event": "77.0%"
+      }
+    ]
+  },
+  {
     "id": "9200874993",
     "title": "The Price of Tomorrow: Why Deflation is the Key to an Abundant Future",
     "bookId": "50157837",
@@ -29,51 +78,6 @@
       {
         "dateText": "December 21, 2026",
         "event": "Shelved as: on-deck"
-      }
-    ]
-  },
-  {
-    "id": "7089009989",
-    "title": "General Theory of Employment, Interest, and Money (Great Minds)",
-    "bookId": "303615",
-    "bookURL": "https://www.goodreads.com/book/show/303615.General_Theory_of_Employment_Interest_and_Money",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1415594896l/303615._SY75_.jpg",
-    "isbn": "1573921394",
-    "userRating": 0,
-    "userAddedAt": "2024-12-15T08:00:00.000Z",
-    "userShelf": "currently-reading",
-    "userTags": [],
-    "averageRating": "3.8",
-    "bookPublished": "1935-11-30",
-    "numPages": "423",
-    "workId": "1711698",
-    "userUpdatedAt": "2026-12-20T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "Distinguished British economist John Maynard Keynes (1883-1946) set off a series of movements that drastically altered the ways in which economists view the world. In his most important work, The General Theory of Employment, Interest, and Money (1936), Keynes critiqued the laissez-faire policies of his day, particularly the proposition that a normally functioning market economy would bring full employment. Keynes's forward-looking work transformed economics from merely a descriptive and analytic discipline into one that is policy oriented. For Keynes, enlightened government intervention in a nation's economic life was essential to curbing what he saw as the inherent inequalities and instabilities of unregulated capitalism.",
-    "authorName": "John Maynard Keynes",
-    "timeline": [
-      {
-        "dateText": "December 15, 2024",
-        "event": "Shelved as: on-deck"
-      },
-      {
-        "dateText": "December 15, 2024",
-        "event": "Shelved"
-      },
-      {
-        "dateText": "December 19, 2026",
-        "event": "Started Reading"
-      },
-      {
-        "dateText": "December 19, 2026",
-        "event": "13.0%"
-      },
-      {
-        "dateText": "December 20, 2026",
-        "event": "28.0%"
       }
     ]
   },
