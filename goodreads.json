@@ -14,7 +14,7 @@
     "bookPublished": "1934",
     "numPages": "544",
     "workId": "59859",
-    "userUpdatedAt": "2026-12-23T08:00:00.000Z",
+    "userUpdatedAt": "2026-12-24T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -29,6 +29,10 @@
       {
         "dateText": "December 23, 2026",
         "event": "Shelved"
+      },
+      {
+        "dateText": "December 24, 2026",
+        "event": "14.0%"
       }
     ]
   },
