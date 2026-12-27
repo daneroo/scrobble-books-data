@@ -14,7 +14,7 @@
     "bookPublished": "1934",
     "numPages": "544",
     "workId": "59859",
-    "userUpdatedAt": "2026-12-25T08:00:00.000Z",
+    "userUpdatedAt": "2026-12-26T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -41,6 +41,10 @@
       {
         "dateText": "December 25, 2026",
         "event": "27.0%"
+      },
+      {
+        "dateText": "December 26, 2026",
+        "event": "72.0%"
       }
     ]
   },
@@ -33064,7 +33068,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "Save 10% when you order the complete set! A monumental 4-volume reference, 15 years in the making, The World of Mathematics was specially designed to make mathematics more accessible to the inexperienced. It comprises non-technical essays on every aspect of the vast subject, including articles by scores of eminent mathematicians and other thinkers.",
+    "bookDescription": "<b>Save 10% when you order the complete set! </b>A monumental 4-volume reference, 15 years in the making, <i>The World of Mathematics</i> was specially designed to make mathematics more accessible to the inexperienced. It comprises non-technical essays on every aspect of the vast subject, including articles by scores of eminent mathematicians and other thinkers.",
     "authorName": "James Roy Newman",
     "timeline": [
       {
