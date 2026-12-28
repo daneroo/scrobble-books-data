@@ -1,6 +1,6 @@
 import { BunServices } from "@effect/platform-bun"
 import { afterAll, beforeAll, expect, test } from "bun:test"
-import { ConfigProvider, Effect, Layer, type Result } from "effect"
+import { ConfigProvider, Effect, Layer, Metric, type Result } from "effect"
 import { cp, mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -28,8 +28,14 @@ afterAll(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
+/** `effect`'s result, on metrics of its own: other test files' counts are not in them. */
 const run = <A, E>(effect: Effect.Effect<A, E, BunServices.BunServices>) =>
-  effect.pipe(Effect.provide(BunServices.layer), Effect.result, Effect.runPromise)
+  effect.pipe(
+    Effect.provide(BunServices.layer),
+    Effect.provideService(Metric.MetricRegistry, new Map()),
+    Effect.result,
+    Effect.runPromise
+  )
 
 /** `replay` on the recording in `recording`, run as `bun run e2e replay` runs it. */
 const replayed = (recording: string) => run(replay(recording).pipe(Effect.provide(replaying(recording))))
