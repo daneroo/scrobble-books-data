@@ -1,23 +1,64 @@
 [
   {
+    "id": "8908926484",
+    "title": "Broken China: How the Economic Miracle Shattered and What it Means for the World",
+    "bookId": "248051399",
+    "bookURL": "https://www.goodreads.com/book/show/248051399-broken-china",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1771158598l/248051399._SY75_.jpg",
+    "isbn": "1509570675",
+    "userRating": 0,
+    "userAddedAt": "2026-08-31T07:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "4.3",
+    "bookPublished": "2026-07-09",
+    "numPages": "272",
+    "workId": "282294714",
+    "userUpdatedAt": "2026-12-28T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "Economic competition between the United States and China has been a defining issue of the twenty-first century. But after years of rapid growth, China's economy has faltered. How did its long-term economic outlook change so quickly? And can Beijing change course and preserve China's political ambition for global economic primacy?<br /><br />In <i>Broken China</i>, Logan Wright offers an unflinching account of how China's economy hit the wall. Drawing on extensive experience analyzing the Chinese financial sector on the ground, he argues that China's economic slowdown is rooted in its financial system, and an unprecedented credit expansion finally coming to an end. Opposing the prevailing myth that its leaders think and plan many years ahead, this book posits that there was no long-term plan that included the credit boom and bust that now constrains Beijing's options. Rather than crisis or collapse, Wright argues, China is suffering from a decay of its economic policy tools. As its domestic and foreign sectors face increasing pressure, the last thing Beijing needs is global pushback against Chinese exports. With no clear path to recovery, China's economy is broken, the consequences of which will reverberate around the world.",
+    "authorName": "Logan Wright",
+    "timeline": [
+      {
+        "dateText": "August 31, 2026",
+        "event": "Shelved as: on-deck"
+      },
+      {
+        "dateText": "August 31, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 28, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 28, 2026",
+        "event": "30.0%"
+      }
+    ]
+  },
+  {
     "id": "9206100087",
     "title": "The Logic of Scientific Discovery",
     "bookId": "61550",
     "bookURL": "https://www.goodreads.com/book/show/61550.The_Logic_of_Scientific_Discovery",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1405192590l/61550._SY75_.jpg",
     "isbn": "0415278449",
-    "userRating": 0,
+    "userRating": 4,
     "userAddedAt": "2026-12-23T08:00:00.000Z",
-    "userShelf": "currently-reading",
+    "userShelf": "read",
     "userTags": [],
     "averageRating": "4.0",
     "bookPublished": "1934",
     "numPages": "544",
     "workId": "59859",
-    "userUpdatedAt": "2026-12-26T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
+    "userUpdatedAt": "2026-12-28T08:30:03.481Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-12-28T08:00:00.000Z",
+    "userLastReadAt": "2026-12-28T08:00:00.000Z",
     "userReview": "",
     "bookDescription": "When first published in 1959, this book revolutionized contemporary thinking about science and knowledge. It remains the one of the most widely read books about science to come out of the twentieth century.<br /><br /><i>(Note: the book was first published in 1934, in German, with the title <b>Logik der Forschung</b>. It was \"reformulated\" into English in 1959. See Wikipedia for details.)</i>",
     "authorName": "Karl Popper",
@@ -45,6 +86,14 @@
       {
         "dateText": "December 26, 2026",
         "event": "72.0%"
+      },
+      {
+        "dateText": "December 28, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 28, 2026",
+        "event": "Finished Reading"
       }
     ]
   },
@@ -2856,39 +2905,6 @@
       {
         "dateText": "September 29, 2026",
         "event": "Finished Reading"
-      }
-    ]
-  },
-  {
-    "id": "8908926484",
-    "title": "Broken China: How the Economic Miracle Shattered and What it Means for the World",
-    "bookId": "248051399",
-    "bookURL": "https://www.goodreads.com/book/show/248051399-broken-china",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1771158598l/248051399._SY75_.jpg",
-    "isbn": "1509570675",
-    "userRating": 0,
-    "userAddedAt": "2026-08-31T07:00:00.000Z",
-    "userShelf": "on-deck",
-    "userTags": [],
-    "averageRating": "4.3",
-    "bookPublished": "2026-07-09",
-    "numPages": "272",
-    "workId": "282294714",
-    "userUpdatedAt": "2026-08-31T07:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "Economic competition between the United States and China has been a defining issue of the twenty-first century. But after years of rapid growth, China's economy has faltered. How did its long-term economic outlook change so quickly? And can Beijing change course and preserve China's political ambition for global economic primacy?<br /><br />In <i>Broken China</i>, Logan Wright offers an unflinching account of how China's economy hit the wall. Drawing on extensive experience analyzing the Chinese financial sector on the ground, he argues that China's economic slowdown is rooted in its financial system, and an unprecedented credit expansion finally coming to an end. Opposing the prevailing myth that its leaders think and plan many years ahead, this book posits that there was no long-term plan that included the credit boom and bust that now constrains Beijing's options. Rather than crisis or collapse, Wright argues, China is suffering from a decay of its economic policy tools. As its domestic and foreign sectors face increasing pressure, the last thing Beijing needs is global pushback against Chinese exports. With no clear path to recovery, China's economy is broken, the consequences of which will reverberate around the world.",
-    "authorName": "Logan Wright",
-    "timeline": [
-      {
-        "dateText": "August 31, 2026",
-        "event": "Shelved as: on-deck"
-      },
-      {
-        "dateText": "August 31, 2026",
-        "event": "Shelved"
       }
     ]
   },
@@ -18419,7 +18435,7 @@
     "userFirstReadAt": "2025-04-08T07:00:00.000Z",
     "userLastReadAt": "2025-04-08T07:00:00.000Z",
     "userReview": "",
-    "bookDescription": "Come nei Racconti di Canterbury un eterogeneo gruppo di pellegrini diretti a un santuario narra, su invito dell’oste di una locanda, alcune storie, ognuna delle quali è espressione di un codice culturale e di un itinerario spirituale, così nel Racconto dell’Antenato altri “pellegrini” – non solo esseri umani ma anche animali, funghi, piante, batteri – compiono oggi, su invito di Richard Dawkins, un viaggio ugualmente rivelatore nel nostro passato.<br />In ciascuno dei trentanove “rendez-vous” del percorso a ritroso che ci conduce fino a quattro miliardi di anni fa, i viandanti incontrano nuovi gruppi con cui hanno un antenato in comune, e la folla diventa sempre più imponente a mano a mano che ci si avvicina alla meta. Alla fine il pellegrinaggio giunge alla sua Canterbury, ossia all’evento cruciale della vita sulla terra: l’unione di un organismo unicellulare – il futuro protozoo – con un batterio per formare la cellula nucleata. Da quel momento, tutti gli esseri viventi percorrono insieme l’ultimo tratto verso la comune origine biologica.<br />La cronaca del viaggio, però, è solo il contenitore dei singoli racconti. Se i pellegrini di Geoffrey Chaucer narravano le vicende del loro ambiente sociale, i protagonisti di questa straordinaria avventura illustrano i processi biologici legati allo sviluppo della vita sulla terra. Uniche per ricchezza e varietà, tali storie non solo tracciano l’autoritratto filogenetico del narratore, ma descrivono anche le più recenti acquisizioni della biologia molecolare, che hanno consentito di gettare nuova luce sul processo evolutivo e di riformulare stimolanti interrogativi. In che modo i nostri progenitori si sono propagati dall’Africa negli altri continenti? La stazione eretta venne adottata per liberare le mani e trasportare il cibo? A indurre l’aumento delle dimensioni del cervello fu forse l’acquisita abilità manuale? Quanto differiscono geneticamente le razze umane? E poi, esiste davvero la “razza”? A queste e molte altre domande Dawkins risponde con sapienza scientifica e finezza letteraria, invitandoci a riflettere sull’intima relazione esistente fra tutti gli esseri viventi e sullo stretto legame fra le varie e mirabili espressioni della realtà biologica, unificate da un solo “eroe”, quel “tema musicale ricorrente, quasi un leitmotiv wagneriano” che ha nome dna.",
+    "bookDescription": "Loosely based on the form of Chaucer's <i>Canterbury Tales</i>, Dawkins's tale takes us modern humans back through four billion years of life on our planet. As the pilgrimage progresses, we join with other organisms at the forty \"rendezvous points\" where we find a common ancestor. The band of pilgrims swells into a vast crowd as we join first with other primates, then with other mammals, and so on back to the first primordial organism.<br /><br />Dawkins's brilliant, inventive approach allows us to view the connections between ourselves and all other life in a bracingly novel way. It also lets him shed bright new light on the most compelling aspects of evolutionary history and sexual selection, speciation, convergent evolution, extinction, genetics, plate tectonics, geographical dispersal, and more.<br /><br /><i>The Ancestor's Tale</i> is at once a far-reaching survey of the latest, best thinking on biology and a fascinating history of life on Earth. Here Dawkins shows us how remarkable we are, how astonishing our history, and how intimate our relationship with the rest of the living world.",
     "authorName": "Richard Dawkins",
     "timeline": [
       {
@@ -32498,7 +32514,7 @@
     "userAddedAt": "2023-08-29T07:00:00.000Z",
     "userShelf": "read",
     "userTags": [],
-    "averageRating": "3.8",
+    "averageRating": "3.7",
     "bookPublished": "2012-01-01",
     "numPages": "304",
     "workId": "19180940",
@@ -62248,7 +62264,7 @@
   },
   {
     "id": "924226825",
-    "title": "The Long Hard Road Out of Hell: From a frightened Ohio schoolboy to Anton LaVey's ordained Antichrist—the raw, uncensored memoir of shock rock's most feared icon.",
+    "title": "The Long Hard Road Out of Hell",
     "bookId": "19121625",
     "bookURL": "https://www.goodreads.com/book/show/19121625-the-long-hard-road-out-of-hell",
     "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1386044127l/19121625._SY75_.jpg",
