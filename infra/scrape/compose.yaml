@@ -35,4 +35,3 @@ services:
     ]
     environment:
       HOME: /tmp # the host user has no home in the image
-      SCRAPE_SCHEDULE: "4 * * * *" # minute 4 of every hour, UTC

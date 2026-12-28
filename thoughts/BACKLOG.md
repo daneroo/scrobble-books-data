@@ -29,8 +29,9 @@ Not covered by a ticket or a climb candidate.
       `userUpdatedAt` is out of the file's order (the list's, by Goodreads'
       "date updated"); ~45 expected (2026-11-21); a jump means Goodreads changed
       something.
-- [ ] schedule — back from hourly to every 2 hours (P3's D8: hourly to gather
-      observations faster).
+- [ ] schedule — did going back to every 2 hours reduce WAF challenges? Compare
+      `runs.log` with the baseline in
+      [scrape stability](../docs/scrape-stability.md#hourly-to-every-2-hours).
 - [ ] shared-tooling — one shared source for the tooling configs (dprint,
       markdownlint, tsconfig, oxlint, VS Code settings) that each repo's stubs
       extend, perhaps with the CI assembly (prosodio has a similar idea). And

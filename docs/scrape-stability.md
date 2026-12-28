@@ -68,6 +68,25 @@ Latency of fetched pages (ms), ~the same at every setting:
   are always held by `-c`; review and book pages by `--rate` at the settings
   above, chosen at the book ceiling (`-c` ÷ 1.33 s).
 
+## Hourly to every 2 hours
+
+Production ran hourly from 2026-12-10. WAF challenges rose sharply at about
+22:00Z on 2026-12-14, cause unknown. To test whether our volume (~3,000 requests
+per run) matters, production goes back to every 2 hours. The change starts where
+the runs in `runs.log` become 2 hours apart.
+
+Hourly baseline, per run, from `runs.log` (UTC days, the 27th to 22:04Z):
+
+| Days      | Runs | Failed | WAF avg / median | Minutes avg / median | Paused avg |
+| --------- | ---- | ------ | ---------------- | -------------------- | ---------- |
+| Dec 11–13 | 72   | 4      | 0.8 / 1          | 20.6 / 20.6          | 1.1 min    |
+| Dec 15–23 | 216  | 25     | 8.8 / 6          | 35.7 / 33.1          | 13.4 min   |
+| Dec 24–27 | 95   | 1      | 6.1 / 5          | 33.8 / 32.1          | 9.4 min    |
+
+Compare with Dec 24–27, not the worst days: challenges were already easing. Use
+WAF challenges and minutes per run; failures are too rare to judge in a few
+days.
+
 ## Next
 
 - Faster runs by fetching less: an incremental run (list pages, then only the

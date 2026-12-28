@@ -7,7 +7,7 @@ import { cron } from "./main.ts"
 // The cron (`main.ts`) with a scripted run in place of a real one, on the
 // test clock: when runs start, and what a stop does.
 
-/** Minute 4 of every hour, UTC: production's schedule (compose.yaml). */
+/** Minute 4 of every hour, UTC. */
 const HOURLY = Cron.parseUnsafe("4 * * * *", "UTC")
 
 /** The test clock's start: 10:30 UTC. */
