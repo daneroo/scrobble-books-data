@@ -1,5 +1,42 @@
 [
   {
+    "id": "9230547581",
+    "title": "The Dragon Keeper (Rain Wild Chronicles, #1)",
+    "bookId": "4703450",
+    "bookURL": "https://www.goodreads.com/book/show/4703450-the-dragon-keeper",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1330079386l/4703450._SX50_.jpg",
+    "isbn": "0007273746",
+    "userRating": 0,
+    "userAddedAt": "2026-12-31T08:00:00.000Z",
+    "userShelf": "currently-reading",
+    "userTags": [],
+    "averageRating": "4.0",
+    "bookPublished": "2009-06-25",
+    "numPages": "553",
+    "workId": "4767778",
+    "userUpdatedAt": "2026-12-31T08:00:00.000Z",
+    "userReadCount": 0,
+    "userFirstReadAt": "",
+    "userLastReadAt": "",
+    "userReview": "",
+    "bookDescription": "Too much time has passed since the powerful dragon Tintaglia helped the people of the Trader cities stave off an invasion of their enemies. The Traders have forgotten their promises, weary of the labor and expense of tending earthbound dragons who were hatched weak and deformed by a river turned toxic. If neglected, the creatures will rampage--or die--so it is decreed that they must move farther upriver toward Kelsingra, the mythical homeland whose location is locked deep within the dragons' uncertain ancestral memories.<br /><br />Thymara, an unschooled forest girl, and Alise, wife of an unloving and wealthy Trader, are among the disparate group entrusted with escorting the dragons to their new home. And on an extraordinary odyssey with no promise of return, many lessons will be learned--as dragons and tenders alike experience hardships, betrayals . . . and joys beyond their wildest imaginings.",
+    "authorName": "Robin Hobb",
+    "timeline": [
+      {
+        "dateText": "December 31, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 31, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 31, 2026",
+        "event": "5.0%"
+      }
+    ]
+  },
+  {
     "id": "9225737622",
     "title": "Go Tell It on the Mountain",
     "bookId": "17143",
@@ -62545,7 +62582,7 @@
     "userFirstReadAt": "2014-01-20T08:00:00.000Z",
     "userLastReadAt": "2014-01-20T08:00:00.000Z",
     "userReview": "I enjoyed going through this introductory material.<br /><br />The material is well laid out, and will get you to a fully deployed ruby/sinatra app, backed by a MySQL database in no-time flat.<br /><br />This material is specifically aimed towards newcomers to the AppFog PaaS.",
-    "bookDescription": "Getting to grips with the AppFog service is easily achieved with this hands-on guide, which walks you through creating and deploying applications to the cloud. You'll be developing your first application in minutes. Overview In Detail AppFog is the leading platform-as-a-service provider of PHP, Ruby, Node.js, and Java solutions. It is used by developers worldwide to deploy tens of thousands of applications. AppFog delivers a reliable, scalable, and fast platform for deploying applications in the cloud. This book is a hands-on guide that will walk you through creating and deploying applications to the cloud using AppFog, which will allow you to get your application deployed without the hassle of setting up servers. This book demonstrates how to use the AppFog service to build an application and have it running in the Cloud. It will walk you through the initial AppFog setup process and explain how to create your first application in minutes. You will also discover how to use services such as databases to make your applications more powerful. You will also learn how to create applications from scratch. You will find out everything you need to know to get an application running in the cloud for the first time. What you will learn from this book Approach This book is a practical, hands-on guide to implementing and deploying apps on the AppFog platform. Who this book is written for Implementing AppFog is for developers who want to be able to upload applications to the cloud, and for implementation specialists, who implement and deploy apps on the AppFog platform. It is best to have Ruby installed, but we will walk you through the installation process if you do not already have it. It would be ideal to have some knowledge of cloud computing and know about the basics of database and network deployment.",
+    "bookDescription": "This book is a practical, hands-on guide to implementing and deploying apps on the AppFog platform. Implementing AppFog is for developers who want to be able to upload applications to the cloud, and for implementation specialists, who implement and deploy apps on the AppFog platform. It is best to have Ruby installed, but we will walk you through the installation process if you do not already have it. It would be ideal to have some knowledge of cloud computing and know about the basics of database and network deployment.",
     "authorName": "Matthew Nohr",
     "timeline": [
       {
