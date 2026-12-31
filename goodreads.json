@@ -1,5 +1,50 @@
 [
   {
+    "id": "9225737622",
+    "title": "Go Tell It on the Mountain",
+    "bookId": "17143",
+    "bookURL": "https://www.goodreads.com/book/show/17143.Go_Tell_It_on_the_Mountain",
+    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1701361318l/17143._SX50_.jpg",
+    "isbn": "0141185910",
+    "userRating": 4,
+    "userAddedAt": "2026-12-29T08:00:00.000Z",
+    "userShelf": "read",
+    "userTags": [],
+    "averageRating": "4.1",
+    "bookPublished": "1953-05-18",
+    "numPages": "256",
+    "workId": "1027995",
+    "userUpdatedAt": "2026-12-31T07:05:42.906Z",
+    "userReadCount": 1,
+    "userFirstReadAt": "2026-12-30T08:00:00.000Z",
+    "userLastReadAt": "2026-12-30T08:00:00.000Z",
+    "userReview": "",
+    "bookDescription": "I had to deal with what hurt me most. I had to deal with my father.'<br /><br />Drawing on James Baldwin's own boyhood in a religious community in 1930s Harlem, his first novel tells the story of young Johnny Grimes. Johnny is destined to become a preacher like his father, Gabriel, at the Temple of the Fire Baptized, where the church swells with song and it is as if 'the Holy Ghost were riding on the air'. But he feels only scalding hatred for Gabriel, whose fear and fanaticism lead him to abuse his family. Johnny vows that, for him, things will be different. This blazing tale is full of passion and guilt, of secret sinners and prayers singing on the wind.",
+    "authorName": "James Baldwin",
+    "timeline": [
+      {
+        "dateText": "December 29, 2026",
+        "event": "Started Reading"
+      },
+      {
+        "dateText": "December 29, 2026",
+        "event": "Shelved"
+      },
+      {
+        "dateText": "December 30, 2026",
+        "event": "56.0%"
+      },
+      {
+        "dateText": "December 30, 2026",
+        "event": "99.0%"
+      },
+      {
+        "dateText": "December 30, 2026",
+        "event": "Finished Reading"
+      }
+    ]
+  },
+  {
     "id": "9226286623",
     "title": "The Curse of Chalion (World of the Five Gods, #1)",
     "bookId": "61886",
@@ -66,39 +111,6 @@
       {
         "dateText": "December 30, 2026",
         "event": "Shelved as: on-deck"
-      }
-    ]
-  },
-  {
-    "id": "9225737622",
-    "title": "Go Tell It on the Mountain",
-    "bookId": "17143",
-    "bookURL": "https://www.goodreads.com/book/show/17143.Go_Tell_It_on_the_Mountain",
-    "bookImageURL": "https://i.gr-assets.com/images/S/compressed.photo.goodreads.com/books/1701361318l/17143._SX50_.jpg",
-    "isbn": "0141185910",
-    "userRating": 0,
-    "userAddedAt": "2026-12-29T08:00:00.000Z",
-    "userShelf": "currently-reading",
-    "userTags": [],
-    "averageRating": "4.1",
-    "bookPublished": "1953-05-18",
-    "numPages": "256",
-    "workId": "1027995",
-    "userUpdatedAt": "2026-12-29T08:00:00.000Z",
-    "userReadCount": 0,
-    "userFirstReadAt": "",
-    "userLastReadAt": "",
-    "userReview": "",
-    "bookDescription": "I had to deal with what hurt me most. I had to deal with my father.'<br /><br />Drawing on James Baldwin's own boyhood in a religious community in 1930s Harlem, his first novel tells the story of young Johnny Grimes. Johnny is destined to become a preacher like his father, Gabriel, at the Temple of the Fire Baptized, where the church swells with song and it is as if 'the Holy Ghost were riding on the air'. But he feels only scalding hatred for Gabriel, whose fear and fanaticism lead him to abuse his family. Johnny vows that, for him, things will be different. This blazing tale is full of passion and guilt, of secret sinners and prayers singing on the wind.",
-    "authorName": "James Baldwin",
-    "timeline": [
-      {
-        "dateText": "December 29, 2026",
-        "event": "Started Reading"
-      },
-      {
-        "dateText": "December 29, 2026",
-        "event": "Shelved"
       }
     ]
   },
