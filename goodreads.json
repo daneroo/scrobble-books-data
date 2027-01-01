@@ -14,7 +14,7 @@
     "bookPublished": "2009-06-25",
     "numPages": "553",
     "workId": "4767778",
-    "userUpdatedAt": "2026-12-31T08:00:00.000Z",
+    "userUpdatedAt": "2027-01-01T08:00:00.000Z",
     "userReadCount": 0,
     "userFirstReadAt": "",
     "userLastReadAt": "",
@@ -33,6 +33,10 @@
       {
         "dateText": "December 31, 2026",
         "event": "5.0%"
+      },
+      {
+        "dateText": "January 1, 2027",
+        "event": "21.0%"
       }
     ]
   },
@@ -19770,7 +19774,7 @@
     "userAddedAt": "2025-02-26T08:00:00.000Z",
     "userShelf": "to-read",
     "userTags": [],
-    "averageRating": "4.4",
+    "averageRating": "4.3",
     "bookPublished": "2010",
     "numPages": "416",
     "workId": "10001160",
@@ -24501,7 +24505,7 @@
     "userFirstReadAt": "",
     "userLastReadAt": "",
     "userReview": "",
-    "bookDescription": "L'interprétation bachelardienne du concept d'espace en philosophie. L'originalité de la philosophie de Bachelard tient à la place donnée, dans ses recherches, à l'imagination et à la poésie. En proposant «de considérer l''imagination comme une puissance majeure de la nature humaine», il a ainsi ouvert de nouveaux espaces à la réflexion philosophique, dont s'inspirent toujours de nombreux philosophes.",
+    "bookDescription": "Since its first publication in English in 1964, French philosopher Gaston Bachelard's Poetics of Space remains one of the most appealing and lyrical explorations of home. Bachelard takes us on a journey, from cellar to attic, to show how our perceptions of houses and other shelters shape our thoughts, memories, and dreams.\"A magical book. . . . The Poetics of Space is a prism through which all worlds from literary creation to housework to aesthetics to carpentry take on enhanced-and enchanted-significances. Every reader of it will never see ordinary spaces in ordinary ways. Instead the reader will see with the soul of the eye, the glint of Gaston Bachelard.\" -from the new foreword by John R. Stilgoe",
     "authorName": "Gaston Bachelard",
     "timeline": [
       {
@@ -39769,7 +39773,7 @@
     "userAddedAt": "2022-12-06T08:00:00.000Z",
     "userShelf": "on-deck",
     "userTags": [],
-    "averageRating": "4.0",
+    "averageRating": "3.9",
     "bookPublished": "",
     "numPages": "0",
     "workId": "94617098",
